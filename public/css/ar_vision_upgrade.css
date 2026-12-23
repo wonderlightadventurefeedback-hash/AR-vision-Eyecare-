@@ -1236,13 +1236,155 @@
     box-sizing: border-box !important;
   }
 
-  /* Add top spacing so fixed header never overlaps the hero/first section */
-  main#main-content,
-  #desktop-home {
-    padding-top: 62px !important;
+  /* 1. AI Chat FAB: clean circle icon on mobile, hide "AI Assistant" text so nothing clips as "Ass" */
+  #lk-live-chat-fab {
+    bottom: calc(70px + env(safe-area-inset-bottom)) !important;
+    right: 12px !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+    overflow: hidden !important;
+    gap: 0 !important;
+    z-index: 9996 !important;
   }
 
-  /* Neutralize desktop header center links that collide with logo + pill */
+  #lk-live-chat-fab span {
+    display: none !important;
+  }
+
+  #lk-live-chat-fab img {
+    width: 30px !important;
+    height: 30px !important;
+    margin: 0 !important;
+  }
+
+  #lk-live-chat-box,
+  #lk-chat-box {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: calc(72px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    height: min(70vh, 520px) !important;
+    z-index: 9997 !important;
+  }
+
+  /* 2. Subpages (catalog, cart, wishlist, etc.): keep their own header clean, hide floating pill over top strip */
+  body.workable-page .arv-glass-nav-pill {
+    display: none !important;
+  }
+
+  body.workable-page .lk-top-strip {
+    flex-direction: column !important;
+    gap: 2px !important;
+    text-align: center !important;
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+
+  body.workable-page .lk-header {
+    position: sticky !important;
+    top: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 8px 10px !important;
+    background: #ffffff !important;
+    z-index: 1000 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06) !important;
+  }
+
+  body.workable-page .lk-nav-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  body.workable-page .lk-header-actions .lk-icon-btn {
+    display: none !important; /* Home/Shop/Eye Test/Cart/Account are in bottom nav */
+  }
+
+  body.workable-page .lk-search-btn {
+    padding: 7px 10px !important;
+    font-size: 12px !important;
+    max-width: 185px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Scrollable category strip — no ugly cut-off text */
+  body.workable-page .lk-nav-links {
+    order: 3 !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    gap: 14px !important;
+    padding: 4px 2px 2px !important;
+    margin: 0 !important;
+  }
+
+  body.workable-page .lk-nav-links::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  body.workable-page .lk-nav-links li {
+    flex-shrink: 0 !important;
+  }
+
+  body.workable-page .lk-nav-links a {
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Breadcrumb strip wraps neatly instead of colliding */
+  body.workable-page .lk-catalog-container {
+    margin-top: 0 !important;
+    padding: 12px 12px 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    background: #F5EEF2 !important;
+  }
+
+  body.workable-page > div[style*="background:#f1f5f9"] {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+  }
+
+  body.workable-page > div[style*="background:#f1f5f9"] > div {
+    flex-wrap: wrap !important;
+    gap: 6px 12px !important;
+  }
+
+  /* Compact scrollable Filters panel on mobile so products show immediately */
+  body.workable-page .lk-sidebar {
+    width: 100% !important;
+    position: static !important;
+    padding: 14px 16px !important;
+    max-height: 220px !important;
+    overflow-y: auto !important;
+    margin: 0 !important;
+  }
+
+  /* 3. Homepage header: compact single-row, zero olive gap above hero */
+  body:not(.workable-page) main#main-content,
+  body:not(.workable-page) #desktop-home {
+    padding-top: 58px !important;
+    margin-top: 0 !important;
+    background: #F5EEF2 !important;
+  }
+
   header#header nav,
   header[data-analytics-section="header"] nav,
   header#header .sc-37933dc4-4,
@@ -1257,14 +1399,15 @@
     top: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    height: 60px !important;
-    min-height: 60px !important;
-    padding: 0 12px !important;
+    height: 58px !important;
+    min-height: 58px !important;
+    padding: 0 10px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
     z-index: 10000 !important;
     box-sizing: border-box !important;
+    background: linear-gradient(90deg, #3A004D 0%, #5A2859 50%, #3A004D 100%) !important;
   }
 
   .sc-37933dc4-2,
@@ -1277,25 +1420,33 @@
 
   .ar-vision-logo-img {
     height: 36px !important;
-    max-width: 108px !important;
+    max-width: 102px !important;
     width: auto !important;
   }
 
-  /* Keep floating glass pill cleanly aligned right inside the 60px header */
-  .arv-glass-nav-pill {
+  /* Clean homepage floating pill — never clips purple crystal icons */
+  body:not(.workable-page) .arv-glass-nav-pill {
     position: fixed !important;
-    top: 10px !important;
-    right: 10px !important;
-    height: 40px !important;
-    padding: 3px 5px !important;
+    top: 8px !important;
+    right: 8px !important;
+    height: 42px !important;
+    padding: 3px 6px !important;
     gap: 4px !important;
     z-index: 10005 !important;
-    max-width: calc(100vw - 130px) !important;
+    max-width: calc(100vw - 122px) !important;
     box-sizing: border-box !important;
-    overflow: hidden !important;
+    align-items: center !important;
+    overflow: visible !important;
   }
 
-  /* Un-fix the 1728px desktop canvas & huge absolute-positioned showcase blocks */
+  body:not(.workable-page) .arv-glass-nav-pill .ar-crystal-icon {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+  }
+
+  /* 4. Un-fix the 1728px desktop canvas & huge absolute-positioned showcase blocks */
   .dFrrLi {
     width: 100% !important;
     min-width: 0 !important;
@@ -1319,7 +1470,7 @@
     transform: none !important;
   }
 
-  /* Prevent sections & cards from overflowing or overlapping vertically */
+  /* Prevent sections & cards from overflowing or showing olive gaps */
   #desktop-home > section,
   main#main-content > section,
   section[data-analytics-section] {
@@ -1329,26 +1480,52 @@
     max-width: 100vw !important;
     height: auto !important;
     min-height: 0 !important;
+    margin-top: 0 !important;
     margin-left: 0 !important;
     margin-right: 0 !important;
     overflow-x: hidden !important;
     box-sizing: border-box !important;
   }
 
-  /* Make hero video/banner fit cleanly without cropping or overflowing */
+  /* Hero video & controls: compact, tucked away so they never cover EXPLORE COLLECTION */
   section[data-analytics-section="hero"] {
     min-height: 240px !important;
-    max-height: 460px !important;
+    max-height: 440px !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
     overflow: hidden !important;
   }
 
   section[data-analytics-section="hero"] video,
   section[data-analytics-section="hero"] img {
     width: 100% !important;
-    height: auto !important;
-    max-height: 460px !important;
+    height: 280px !important;
     object-fit: cover !important;
     display: block !important;
+  }
+
+  section[data-analytics-section="hero"] button {
+    transform: scale(0.76) !important;
+    transform-origin: bottom right !important;
+  }
+
+  /* Category tabs ("Eyeglasses | Sunglasses") scroll horizontally without clipping */
+  section[data-analytics-section="categories"] [role="tablist"],
+  section[data-analytics-section="categories"] ul {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    gap: 18px !important;
+    max-width: 100% !important;
+  }
+
+  section[data-analytics-section="categories"] button,
+  section[data-analytics-section="categories"] [role="tab"] {
+    font-size: 18px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
 
   /* Stack footer columns cleanly without horizontal squeezing or overlap */
@@ -1375,7 +1552,7 @@
     padding: 0 !important;
   }
 
-  /* Ensure mobile bottom navigation is crisp, single-row, and never overlapped */
+  /* Crisp single-row mobile bottom navigation */
   .arv-mobile-bottom-nav {
     display: grid !important;
     grid-template-columns: repeat(5, 1fr) !important;
@@ -1432,8 +1609,8 @@
 }
 
 @media (max-width: 480px) {
-  .arv-glass-nav-pill {
-    max-width: calc(100vw - 118px) !important;
+  body:not(.workable-page) .arv-glass-nav-pill {
+    max-width: calc(100vw - 114px) !important;
     padding: 2px 4px !important;
   }
 
