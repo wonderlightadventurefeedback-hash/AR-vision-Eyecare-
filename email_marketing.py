@@ -842,13 +842,13 @@ def _send_via_smtp(settings, to_email, subject, html_body, attachments=None):
     for att_port, mode in attempts:
         try:
             if mode == "ssl":
-                with smtplib.SMTP_SSL(host, att_port, timeout=15, context=ctx) as server:
+                with smtplib.SMTP_SSL(host, att_port, timeout=6, context=ctx) as server:
                     server.ehlo()
                     if user and pw:
                         server.login(user, pw)
                     server.sendmail(sender_email, [to_email], msg.as_string())
             else:
-                with smtplib.SMTP(host, att_port, timeout=15) as server:
+                with smtplib.SMTP(host, att_port, timeout=6) as server:
                     server.ehlo()
                     if mode == "starttls":
                         server.starttls(context=ctx)

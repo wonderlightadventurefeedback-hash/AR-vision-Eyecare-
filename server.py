@@ -592,24 +592,31 @@ class _WSGIAdapterHandler(LenskartHandler):
         self.request_version = environ.get("SERVER_PROTOCOL", "HTTP/1.1")
         self.client_address = (environ.get("REMOTE_ADDR", "127.0.0.1"), 0)
 
-        # Build headers from WSGI environ
-        from email.message import EmailMessage
-        hdrs = EmailMessage()
+        # Build headers from WSGI environ using standard HTTPMessage (allows duplicate/re-set headers safely)
+        import http.client
+        hdrs = http.client.HTTPMessage()
         if environ.get("CONTENT_TYPE"):
-            hdrs["Content-Type"] = environ["CONTENT_TYPE"]
+            hdrs.add_header("Content-Type", str(environ["CONTENT_TYPE"]))
         if environ.get("CONTENT_LENGTH"):
-            hdrs["Content-Length"] = environ["CONTENT_LENGTH"]
+            hdrs.add_header("Content-Length", str(environ["CONTENT_LENGTH"]))
         for k, v in environ.items():
             if k.startswith("HTTP_"):
                 name = k[5:].replace("_", "-").title()
-                hdrs[name] = v
+                if name.lower() in ("content-type", "content-length") and name in hdrs:
+                    continue
+                hdrs.add_header(name, str(v))
         self.headers = hdrs
 
         try:
-            clen = int(environ.get("CONTENT_LENGTH") or 0)
+            clen = int(environ.get("CONTENT_LENGTH") or hdrs.get("Content-Length") or 0)
         except ValueError:
             clen = 0
-        raw_input = environ["wsgi.input"].read(clen) if (clen > 0 and "wsgi.input" in environ) else b""
+        raw_input = b""
+        if "wsgi.input" in environ and environ["wsgi.input"] is not None:
+            try:
+                raw_input = environ["wsgi.input"].read(clen) if clen > 0 else environ["wsgi.input"].read()
+            except Exception:
+                raw_input = b""
         self.rfile = io.BytesIO(raw_input)
         self.wfile = self._body
 
