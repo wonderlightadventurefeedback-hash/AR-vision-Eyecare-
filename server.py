@@ -553,8 +553,12 @@ class _WSGIAdapterHandler(LenskartHandler):
         self.wfile = self._body
 
     def send_response(self, code, message=None):
+        import http
         self._status_code = int(code)
-        self._status_text = message or "OK"
+        try:
+            self._status_text = message or http.HTTPStatus(self._status_code).phrase
+        except ValueError:
+            self._status_text = message or "OK"
 
     def send_header(self, keyword, value):
         self._headers.append((str(keyword), str(value)))
@@ -586,7 +590,6 @@ def wsgi_app(environ, start_response):
 
 app = wsgi_app
 application = wsgi_app
-handler = wsgi_app
 
 
 if __name__ == "__main__":

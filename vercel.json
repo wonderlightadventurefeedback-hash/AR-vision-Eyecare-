@@ -3,10 +3,69 @@
   "builds": [
     {
       "src": "server.py",
-      "use": "@vercel/python"
+      "use": "@vercel/python",
+      "config": {
+        "includeFiles": [
+          "views/**",
+          "www.lenskart.com/**",
+          "app_data/**"
+        ]
+      }
+    },
+    {
+      "src": "public/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "static5.lenskart.com/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "static1.lenskart.com/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "static.lenskart.com/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "static-web-prod.lenskart.com/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "assets.lenskart.com/**",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
+    {
+      "src": "/public/(.*)",
+      "dest": "/public/$1"
+    },
+    {
+      "src": "/static5.lenskart.com/(.*)",
+      "dest": "/static5.lenskart.com/$1"
+    },
+    {
+      "src": "/static1.lenskart.com/(.*)",
+      "dest": "/static1.lenskart.com/$1"
+    },
+    {
+      "src": "/static.lenskart.com/(.*)",
+      "dest": "/static.lenskart.com/$1"
+    },
+    {
+      "src": "/static-web-prod.lenskart.com/(.*)",
+      "dest": "/static-web-prod.lenskart.com/$1"
+    },
+    {
+      "src": "/assets.lenskart.com/(.*)",
+      "dest": "/assets.lenskart.com/$1"
+    },
+    {
+      "src": "/_next/(.*)",
+      "dest": "/static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/$1"
+    },
     {
       "src": "/(.*)",
       "dest": "server.py"
