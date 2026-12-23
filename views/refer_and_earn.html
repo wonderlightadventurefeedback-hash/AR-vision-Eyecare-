@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Refer &amp; Earn — AR VISION Eye Care</title>
+  <link rel="stylesheet" href="/public/css/privacy_consent.css?v=2" />
+  <style>
+    .lk-page-wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 56px; }
+    .lk-crumb { font-size: 12.5px; color: #64748b; margin-bottom: 16px; }
+    .lk-crumb a { color: #000042; text-decoration: none; font-weight: 600; }
+    .lk-ref-hero {
+      background: linear-gradient(120deg, #000042 0%, #3A004D 58%, #00b9a9 140%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 40px 38px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 28px;
+      box-shadow: 0 18px 40px rgba(0, 0, 66, 0.16);
+    }
+    .lk-ref-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .lk-ref-hero h1 { margin: 0 0 12px; font-size: clamp(28px, 3.8vw, 44px); line-height: 1.12; color: #fff; }
+    .lk-ref-hero p { margin: 0 0 20px; font-size: 15.5px; line-height: 1.6; color: rgba(255,255,255,0.9); max-width: 540px; }
+    .lk-ref-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .lk-cta-teal {
+      background: #00b9a9; color: #000042; border: none; border-radius: 8px;
+      padding: 12px 22px; font-weight: 800; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .lk-cta-teal:hover { background: #00d0be; }
+    .lk-cta-ghost {
+      background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.65); border-radius: 8px;
+      padding: 11px 20px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .lk-code-card {
+      background: #ffffff;
+      color: #000042;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+    }
+    .lk-code-card h3 { margin: 0 0 6px; font-size: 16px; color: #000042; }
+    .lk-code-card p { margin: 0 0 12px; font-size: 12.5px; color: #475569; }
+    .lk-code-input {
+      width: 100%; box-sizing: border-box;
+      border: 2px dashed #000042; border-radius: 8px; background: #f8fafc;
+      padding: 11px 12px; font-size: 15px; font-weight: 800; letter-spacing: 0.06em; color: #000042;
+      text-align: center;
+    }
+    .lk-row { display: flex; gap: 8px; margin-top: 10px; }
+    .lk-btn-navy {
+      flex: 1; background: #000042; color: #fff; border: none; border-radius: 8px;
+      padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+    }
+    .lk-btn-navy:hover { background: #1e1e6e; }
+    .lk-btn-wa {
+      flex: 1; background: #16a34a; color: #fff; border: none; border-radius: 8px;
+      padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+    }
+    .lk-btn-wa:hover { background: #15803d; }
+    .lk-section-title { font-size: 24px; font-weight: 800; color: #000042; margin: 0 0 16px; }
+    .lk-steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 30px;
+    }
+    .lk-step {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px;
+      box-shadow: 0 4px 14px rgba(0, 0, 66, 0.04);
+    }
+    .lk-step-icon {
+      width: 44px; height: 44px; border-radius: 12px; background: #eef2ff; color: #000042;
+      display: grid; place-items: center; font-weight: 900; font-size: 18px; margin-bottom: 12px;
+    }
+    .lk-step h3 { margin: 0 0 6px; font-size: 16px; color: #000042; }
+    .lk-step p { margin: 0; font-size: 13.5px; color: #475569; line-height: 1.55; }
+    .lk-two-col { display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; align-items: start; }
+    .lk-panel {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px;
+      box-shadow: 0 4px 14px rgba(0, 0, 66, 0.04);
+    }
+    .lk-label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin: 12px 0 5px; }
+    .lk-input {
+      width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 10px 12px; font-size: 14px; background: #fff;
+    }
+    .lk-faq details {
+      border-bottom: 1px solid #e2e8f0; padding: 12px 0;
+    }
+    .lk-faq summary { font-weight: 700; font-size: 14px; color: #000042; cursor: pointer; }
+    .lk-faq p { margin: 8px 0 0; font-size: 13.5px; color: #475569; line-height: 1.55; }
+    @media (max-width: 860px) {
+      .lk-ref-hero, .lk-two-col, .lk-steps { grid-template-columns: 1fr; }
+      .lk-ref-hero { padding: 26px 20px; }
+    }
+  </style>
+</head>
+<body class="arv-policy-shell">
+  <header class="arv-policy-topbar">
+    <div class="arv-policy-topbar-inner">
+      <a href="/" class="arv-policy-brand">
+        <img src="/public/images/ar-vision-logo.png" alt="AR VISION Eye Care" />
+        <span>AR VISION Eye Care</span>
+      </a>
+      <nav class="arv-policy-nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/eyeglasses">Eyeglasses</a>
+        <a href="/sunglasses">Sunglasses</a>
+        <a href="/offers">Offers</a>
+        <a href="/refer-and-earn" style="color:#00d0be;">Refer &amp; Earn</a>
+        <a href="/partner-with-us">Partner with Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="lk-page-wrap">
+    <div class="lk-crumb"><a href="/">Home</a> &rsaquo; Refer &amp; Earn</div>
+
+    <section class="lk-ref-hero">
+      <div>
+        <span class="lk-ref-badge">AR VISION REFERRAL PROGRAM</span>
+        <h1>Share Eyewear.<br />Earn Rewards Together.</h1>
+        <p>Invite your friends and family to shop eyeglasses, sunglasses, and computer glasses at AR VISION Eye Care. Customize your referral code, share your personal link, and track your referrals easily.</p>
+        <div class="lk-ref-hero-actions">
+          <a href="#referral-form" class="lk-cta-teal">Refer a Friend Now</a>
+          <a href="/offers" class="lk-cta-ghost">Explore Current Offers</a>
+        </div>
+      </div>
+
+      <div class="lk-code-card">
+        <h3>Your Personal Referral Code</h3>
+        <p>Edit your code below anytime to customize your share link.</p>
+        <input id="ref-code-input" class="lk-code-input" type="text" maxlength="32" value="ARVISION-FRIEND" aria-label="Editable referral code" />
+        <input id="ref-link-input" class="lk-input" type="text" readonly style="margin-top:8px;font-size:12px;color:#334155;" aria-label="Shareable referral link" />
+        <div class="lk-row">
+          <button type="button" class="lk-btn-navy" id="btn-save-code">Save Code</button>
+          <button type="button" class="lk-btn-navy" id="btn-copy-link" style="background:#3A004D;">Copy Link</button>
+        </div>
+        <div class="lk-row">
+          <a id="btn-share-wa" href="#" target="_blank" rel="noopener" class="lk-btn-wa">Share on WhatsApp</a>
+          <a id="btn-share-mail" href="#" class="lk-btn-navy" style="background:#475569;">Email Invite</a>
+        </div>
+        <div id="ref-code-msg" style="margin-top:8px;font-size:12.5px;font-weight:700;text-align:center;"></div>
+      </div>
+    </section>
+
+    <h2 class="lk-section-title">How It Works</h2>
+    <section class="lk-steps">
+      <div class="lk-step">
+        <div class="lk-step-icon">1</div>
+        <h3>Customize &amp; Copy Your Link</h3>
+        <p>Create or edit your personal referral code above and copy your unique invite link.</p>
+      </div>
+      <div class="lk-step">
+        <div class="lk-step-icon">2</div>
+        <h3>Invite Friends &amp; Family</h3>
+        <p>Share your referral link via WhatsApp, email, or submit your friend's details directly below.</p>
+      </div>
+      <div class="lk-step">
+        <div class="lk-step-icon">3</div>
+        <h3>Earn Referral Benefits</h3>
+        <p>Once your referred friend places an eligible order, your referral record is updated by our team.</p>
+      </div>
+    </section>
+
+    <section class="lk-two-col" id="referral-form">
+      <div class="lk-panel">
+        <h2 class="lk-section-title" style="font-size:20px;margin-bottom:6px;">Submit a Referral</h2>
+        <p style="margin:0 0 10px;font-size:13.5px;color:#475569;">Register a friend's referral directly with AR VISION Eye Care.</p>
+        <form id="ref-submit-form">
+          <label class="lk-label" for="ref-your-name">Your Full Name</label>
+          <input id="ref-your-name" name="referrer_name" class="lk-input" required placeholder="Your name" />
+          <label class="lk-label" for="ref-your-email">Your Email</label>
+          <input id="ref-your-email" name="referrer_email" type="email" class="lk-input" required placeholder="you@example.com" />
+          <label class="lk-label" for="ref-friend-name">Friend's Name</label>
+          <input id="ref-friend-name" name="friend_name" class="lk-input" required placeholder="Friend's name" />
+          <label class="lk-label" for="ref-friend-contact">Friend's Email or Phone</label>
+          <input id="ref-friend-contact" name="friend_contact" class="lk-input" required placeholder="friend@example.com or phone" />
+          <button type="submit" class="lk-cta-teal" style="width:100%;margin-top:16px;">Submit Referral</button>
+        </form>
+        <div id="ref-form-msg" style="margin-top:10px;font-size:13px;font-weight:700;"></div>
+      </div>
+
+      <div class="lk-panel lk-faq">
+        <h2 class="lk-section-title" style="font-size:20px;margin-bottom:6px;">Frequently Asked Questions</h2>
+        <details open>
+          <summary>Can I edit my referral code?</summary>
+          <p>Yes. Edit your code in the card at the top of this page and click <strong>Save Code</strong>. Your shareable link updates immediately.</p>
+        </details>
+        <details>
+          <summary>Where can my friend use the referral?</summary>
+          <p>Your friend can open your shared link and browse <a href="/eyeglasses">Eyeglasses</a>, <a href="/sunglasses">Sunglasses</a>, or <a href="/offers">Offers</a> on AR VISION Eye Care.</p>
+        </details>
+        <details>
+          <summary>How are referral rewards confirmed?</summary>
+          <p>Submitted referrals are recorded in our system for review. Specific reward values and promotional terms can be configured by the administrator in the Admin Portal.</p>
+        </details>
+        <details>
+          <summary>Want to partner as a store or corporate?</summary>
+          <p>Visit our dedicated <a href="/partner-with-us">Partner with Us</a> page to submit a franchise, corporate, or supplier enquiry.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const codeInput = document.getElementById("ref-code-input");
+      const linkInput = document.getElementById("ref-link-input");
+      const codeMsg = document.getElementById("ref-code-msg");
+      const formMsg = document.getElementById("ref-form-msg");
+
+      let storedUser = null;
+      try { storedUser = JSON.parse(localStorage.getItem("ar_vision_user") || "null"); } catch {}
+      const savedCode = localStorage.getItem("ar_vision_custom_ref_code");
+      if (savedCode) {
+        codeInput.value = savedCode;
+      } else if (storedUser && storedUser.name) {
+        const clean = storedUser.name.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8) || "USER";
+        codeInput.value = "ARV-" + clean;
+      }
+      if (storedUser && storedUser.loggedIn) {
+        document.getElementById("ref-your-name").value = storedUser.name || "";
+        document.getElementById("ref-your-email").value = storedUser.email || "";
+      }
+
+      function syncLinks() {
+        const code = (codeInput.value || "ARVISION-FRIEND").trim().replace(/\s+/g, "-").toUpperCase();
+        const url = window.location.origin + "/?ref=" + encodeURIComponent(code);
+        linkInput.value = url;
+        const text = "Check out AR VISION Eye Care! Use my referral code " + code + ": " + url;
+        document.getElementById("btn-share-wa").href = "https://wa.me/?text=" + encodeURIComponent(text);
+        document.getElementById("btn-share-mail").href = "mailto:?subject=" + encodeURIComponent("AR VISION Eye Care Referral") + "&body=" + encodeURIComponent(text);
+        return code;
+      }
+      syncLinks();
+      codeInput.addEventListener("input", syncLinks);
+
+      document.getElementById("btn-save-code").onclick = () => {
+        const code = syncLinks();
+        codeInput.value = code;
+        try { localStorage.setItem("ar_vision_custom_ref_code", code); } catch {}
+        codeMsg.textContent = "Saved: " + code;
+        codeMsg.style.color = "#166534";
+      };
+
+      document.getElementById("btn-copy-link").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(linkInput.value);
+          codeMsg.textContent = "Referral link copied!";
+          codeMsg.style.color = "#166534";
+        } catch {
+          linkInput.select();
+          document.execCommand("copy");
+          codeMsg.textContent = "Referral link copied!";
+          codeMsg.style.color = "#166534";
+        }
+      };
+
+      document.getElementById("ref-submit-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        formMsg.textContent = "Submitting referral...";
+        formMsg.style.color = "#334155";
+        try {
+          const res = await fetch("/api/public/referral", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              referral_code: syncLinks(),
+              referrer_name: f.referrer_name.value.trim(),
+              referrer_email: f.referrer_email.value.trim(),
+              friend_name: f.friend_name.value.trim(),
+              friend_contact: f.friend_contact.value.trim(),
+            }),
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            formMsg.textContent = data.message || "Referral submitted!";
+            formMsg.style.color = "#166534";
+            f.friend_name.value = "";
+            f.friend_contact.value = "";
+          } else {
+            formMsg.textContent = (data && data.error) || "Unable to submit referral.";
+            formMsg.style.color = "#b91c1c";
+          }
+        } catch {
+          formMsg.textContent = "Network error while submitting referral.";
+          formMsg.style.color = "#b91c1c";
+        }
+      };
+    })();
+  </script>
+  <script src="/public/js/privacy_consent.js?v=1"></script>
+</body>
+</html>

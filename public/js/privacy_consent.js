@@ -415,24 +415,17 @@
 
     const existingFooter = document.querySelector("footer");
     if (existingFooter && existingFooter.parentNode) {
-      // Wire existing footer LEGAL links so they open our real pages & Cookie Settings panel
-      existingFooter.querySelectorAll("a, button").forEach((el) => {
-        const label = (el.textContent || "").trim().toLowerCase();
-        if (label === "cookie settings") {
-          el.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openModal("customize");
-          });
-        } else if (label === "terms & conditions" && el.tagName === "A") {
-          el.setAttribute("href", "/terms-and-conditions");
-        } else if (label === "privacy policy" && el.tagName === "A") {
-          el.setAttribute("href", "/privacy-policy");
-        } else if (label === "disclaimer" && el.tagName === "A") {
-          el.setAttribute("href", "/disclaimer");
-        }
-      });
       existingFooter.insertAdjacentElement("afterend", strip);
+      // Wire existing footer Cookie Settings button & update legacy Refer/Partner links
+      existingFooter.querySelectorAll('button[data-analytics-target-id="cookie-settings"]').forEach((cb) => {
+        cb.onclick = (e) => {
+          e.preventDefault();
+          openModal("customize");
+        };
+      });
+      existingFooter.querySelectorAll('a[href="/paytm-referral"]').forEach((a) => a.setAttribute("href", "/refer-and-earn"));
+      existingFooter.querySelectorAll('a[href="/franchise_enquiry"]').forEach((a) => a.setAttribute("href", "/partner-with-us"));
+      existingFooter.querySelectorAll('a[href="/terms-conditions"]').forEach((a) => a.setAttribute("href", "/terms-and-conditions"));
     } else {
       document.body.appendChild(strip);
     }

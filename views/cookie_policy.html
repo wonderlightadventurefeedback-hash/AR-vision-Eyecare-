@@ -4,7 +4,35 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Cookie Policy — AR VISION Eye Care</title>
-  <link rel="stylesheet" href="/public/css/privacy_consent.css?v=1" />
+  <link rel="stylesheet" href="/public/css/privacy_consent.css?v=2" />
+  <style>
+    .lk-legal-wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 56px; }
+    .lk-crumb { font-size: 12.5px; color: #64748b; margin-bottom: 16px; }
+    .lk-crumb a { color: #000042; text-decoration: none; font-weight: 600; }
+    .lk-legal-grid { display: grid; grid-template-columns: 260px 1fr; gap: 22px; align-items: start; }
+    .lk-legal-side {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px;
+      position: sticky; top: 18px;
+    }
+    .lk-legal-side h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
+    .lk-legal-side a, .lk-legal-side button {
+      display: block; width: 100%; text-align: left; padding: 9px 10px; border-radius: 8px;
+      color: #000042; text-decoration: none; font-size: 13.5px; font-weight: 600;
+      background: none; border: none; cursor: pointer; font-family: inherit;
+    }
+    .lk-legal-side a:hover, .lk-legal-side button:hover { background: #f1f5f9; }
+    .lk-legal-side a.active { background: #000042; color: #fff; }
+    .lk-legal-card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 34px 38px;
+      box-shadow: 0 4px 14px rgba(0, 0, 66, 0.04);
+    }
+    .lk-legal-card h1 { margin: 0 0 12px; font-size: 32px; color: #000042; }
+    @media (max-width: 860px) {
+      .lk-legal-grid { grid-template-columns: 1fr; }
+      .lk-legal-side { position: static; }
+      .lk-legal-card { padding: 24px 20px; }
+    }
+  </style>
 </head>
 <body class="arv-policy-shell">
   <header class="arv-policy-topbar">
@@ -13,50 +41,70 @@
         <img src="/public/images/ar-vision-logo.png" alt="AR VISION Eye Care" />
         <span>AR VISION Eye Care</span>
       </a>
-      <nav class="arv-policy-nav" aria-label="Policy navigation">
+      <nav class="arv-policy-nav" aria-label="Primary">
         <a href="/">Home</a>
         <a href="/privacy-policy">Privacy Policy</a>
-        <a href="/cookie-policy">Cookie Policy</a>
-        <button type="button" onclick="window.ARVConsent && window.ARVConsent.openSettings()">Cookie Settings</button>
-        <a href="/contact-us">Contact Us</a>
+        <a href="/cookie-policy" style="color:#00d0be;">Cookie Policy</a>
+        <a href="/refer-and-earn">Refer &amp; Earn</a>
+        <a href="/partner-with-us">Partner with Us</a>
       </nav>
     </div>
   </header>
 
-  <main class="arv-policy-card">
-    <div class="arv-policy-meta">
-      <span class="arv-policy-badge" id="policy-version">Version 1.0</span>
-      <span id="policy-effective">Effective Date: Loading...</span>
-      <button type="button" class="arv-cc-btn arv-cc-btn-accept" style="padding:5px 12px;min-height:auto;font-size:11.5px;" onclick="window.ARVConsent && window.ARVConsent.openSettings()">
-        Manage Cookie Settings
-      </button>
-    </div>
-    <h1 id="policy-title">Cookie Policy</h1>
-    <div class="arv-policy-content" id="policy-content">
-      <p>Loading Cookie Policy...</p>
-    </div>
+  <main class="lk-legal-wrap">
+    <div class="lk-crumb"><a href="/">Home</a> &rsaquo; Cookie Policy</div>
+    <div class="lk-legal-grid">
+      <aside class="lk-legal-side">
+        <h3>Legal &amp; Company</h3>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/cookie-policy" class="active">Cookie Policy</a>
+        <button type="button" onclick="window.ARVConsent && window.ARVConsent.openSettings()">Cookie Settings</button>
+        <a href="/terms-and-conditions">Terms &amp; Conditions</a>
+        <a href="/disclaimer">Disclaimer</a>
+        <a href="/return-refund-policy">Return &amp; Refund Policy</a>
+        <a href="/shipping-policy">Shipping Policy</a>
+        <a href="/contact-us">Contact Us</a>
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0;" />
+        <a href="/refer-and-earn">Refer &amp; Earn</a>
+        <a href="/partner-with-us">Partner with Us</a>
+      </aside>
 
-    <h2 style="margin:30px 0 8px;font-size:20px;font-weight:800;border-left:4px solid #ff6b00;padding-left:10px;">
-      Actual Cookie &amp; Storage Inventory
-    </h2>
-    <p style="font-size:13.5px;color:#4b5563;margin:0 0 12px;">
-      The table below lists only actual storage keys, scripts, and tracking endpoints discovered in the AR VISION Eye Care website.
-    </p>
-    <div class="arv-cookie-table-wrap">
-      <table class="arv-cookie-table">
-        <thead>
-          <tr>
-            <th>Cookie Category</th>
-            <th>Purpose</th>
-            <th>Example Technologies</th>
-            <th>Duration</th>
-            <th>Consent Requirement</th>
-          </tr>
-        </thead>
-        <tbody id="cookie-inventory-body">
-          <tr><td colspan="5">Loading inventory...</td></tr>
-        </tbody>
-      </table>
+      <article class="lk-legal-card">
+        <div class="arv-policy-meta">
+          <span class="arv-policy-badge" id="policy-version">Version 1.0</span>
+          <span id="policy-effective">Effective Date: Loading...</span>
+          <button type="button" class="arv-cc-btn arv-cc-btn-accept" style="padding:5px 12px;min-height:auto;font-size:11.5px;" onclick="window.ARVConsent && window.ARVConsent.openSettings()">
+            Manage Cookie Settings
+          </button>
+        </div>
+        <h1 id="policy-title">Cookie Policy</h1>
+        <div class="arv-policy-content" id="policy-content">
+          <p>Loading Cookie Policy...</p>
+        </div>
+
+        <h2 style="margin:30px 0 8px;font-size:20px;font-weight:800;border-left:4px solid #000042;padding-left:10px;color:#000042;">
+          Actual Cookie &amp; Storage Inventory
+        </h2>
+        <p style="font-size:13.5px;color:#4b5563;margin:0 0 12px;">
+          The table below lists only actual storage keys, scripts, and tracking endpoints discovered in the AR VISION Eye Care website.
+        </p>
+        <div class="arv-cookie-table-wrap">
+          <table class="arv-cookie-table">
+            <thead>
+              <tr>
+                <th>Cookie Category</th>
+                <th>Purpose</th>
+                <th>Example Technologies</th>
+                <th>Duration</th>
+                <th>Consent Requirement</th>
+              </tr>
+            </thead>
+            <tbody id="cookie-inventory-body">
+              <tr><td colspan="5">Loading inventory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
     </div>
   </main>
 

@@ -114,13 +114,20 @@ class LenskartHandler(BaseHTTPRequestHandler):
         if clean_path in ("cookie-policy", "cookie-policy.html"):
             return self.serve_template("views/cookie_policy.html", send_body)
 
+        if clean_path in ("terms-and-conditions", "terms-and-conditions.html", "terms-conditions"):
+            return self.serve_template("views/policy_page.html", send_body)
+
+        if clean_path in ("refer-and-earn", "refer-and-earn.html", "paytm-referral", "refer"):
+            return self.serve_template("views/refer_and_earn.html", send_body)
+
+        if clean_path in ("partner-with-us", "partner-with-us.html", "franchise_enquiry", "franchise-enquiry", "partner"):
+            return self.serve_template("views/partner_with_us.html", send_body)
+
         if clean_path in (
-            "terms-and-conditions", "terms-and-conditions.html",
-            "terms-conditions", "terms-conditions.html",
             "return-refund-policy", "return-refund-policy.html",
             "shipping-policy", "shipping-policy.html",
-            "contact-us", "contact-us.html",
             "disclaimer", "disclaimer.html",
+            "contact-us", "contact-us.html",
         ):
             return self.serve_template("views/policy_page.html", send_body)
 
@@ -222,6 +229,9 @@ class LenskartHandler(BaseHTTPRequestHandler):
             html = html.replace("Exclusively at Lenskart", "Exclusively at AR Vision Eye Care")
             html = html.replace("Dark Knight x Lenskart", "Dark Knight x AR Vision Eye Care")
             html = html.replace("Lenskart Coupons", "AR Vision Eye Care Coupons")
+            html = html.replace('href="/paytm-referral"', 'href="/refer-and-earn"')
+            html = html.replace('href="/franchise_enquiry"', 'href="/partner-with-us"')
+            html = html.replace('href="/terms-conditions"', 'href="/terms-and-conditions"')
 
             # Bust browser disk cache for modified Next.js header chunk
             html = html.replace("74539-e2c93b8c8d276a6f.js", "74539-e2c93b8c8d276a6f.js?v=15")

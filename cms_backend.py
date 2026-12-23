@@ -447,6 +447,21 @@ def init_db():
     enterprise_suite.init_enterprise_suite_tables(conn)
     ar_vision_upgrade.init_upgrade_tables(conn)
     privacy_consent.init_privacy_tables(conn)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS partner_enquiries (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            reference_id TEXT UNIQUE NOT NULL,
+            full_name TEXT NOT NULL,
+            business_name TEXT DEFAULT '',
+            partnership_type TEXT NOT NULL,
+            city TEXT DEFAULT '',
+            email TEXT NOT NULL,
+            phone TEXT DEFAULT '',
+            message TEXT DEFAULT '',
+            status TEXT DEFAULT 'new',
+            created_at TEXT NOT NULL
+        )
+    """)
 
     # 1. Seed default Admin account if empty
     cur.execute("SELECT COUNT(*) FROM admins")
@@ -708,6 +723,48 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             qs = urllib.parse.parse_qs(query_string or "")
             vid = (qs.get("visitor_id") or [""])[0].strip()
             return send_json(200, privacy_consent.get_latest_consent(conn, vid))
+
+        # === PARTNER WITH US & REFER & EARN (PUBLIC) ===
+        if clean_path == "api/public/partner-enquiry" and method == "POST":
+            full_name = str(body.get("full_name") or "").strip()
+            email = str(body.get("email") or "").strip()
+            phone = str(body.get("phone") or "").strip()
+            ptype = str(body.get("partnership_type") or "Franchise Partner").strip()
+            if not full_name or not email or not phone:
+                return send_json(400, {"ok": False, "error": "Full name, email, and phone are required."})
+            ref_id = f"PTN-{uuid.uuid4().hex[:8].upper()}"
+            conn.execute(
+                """INSERT INTO partner_enquiries
+                   (reference_id, full_name, business_name, partnership_type, city, email, phone, message, status, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?)""",
+                (
+                    ref_id, full_name, str(body.get("business_name") or "").strip(), ptype,
+                    str(body.get("city") or "").strip(), email, phone,
+                    str(body.get("message") or "").strip(), now_iso(),
+                ),
+            )
+            conn.commit()
+            return send_json(200, {"ok": True, "reference_id": ref_id, "message": "Partner enquiry submitted successfully!"})
+
+        if clean_path == "api/public/referral" and method == "POST":
+            ref_code = str(body.get("referral_code") or "").strip().upper()
+            r_name = str(body.get("referrer_name") or "").strip()
+            r_email = str(body.get("referrer_email") or "").strip()
+            f_name = str(body.get("friend_name") or "").strip()
+            f_contact = str(body.get("friend_contact") or "").strip()
+            if not ref_code or not r_name or not f_name or not f_contact:
+                return send_json(400, {"ok": False, "error": "Please fill in all required referral fields."})
+            try:
+                conn.execute(
+                    """INSERT INTO loyalty_referrals
+                       (referrer_name, referral_code, referee_name, status, points_awarded, created_at)
+                       VALUES (?, ?, ?, 'pending', 0, ?)""",
+                    (r_name, ref_code, f"{f_name} ({f_contact})", now_iso()),
+                )
+                conn.commit()
+            except Exception:
+                pass
+            return send_json(200, {"ok": True, "referral_code": ref_code, "message": f"Referral submitted for {f_name} with code {ref_code}!"})
 
         if clean_path == "api/public/back-in-stock" and method == "POST":
             res = ar_vision_upgrade.subscribe_back_in_stock(
@@ -4405,6 +4462,10 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             lim = (qs.get("limit") or ["100"])[0]
             off = (qs.get("offset") or ["0"])[0]
             return send_json(200, privacy_consent.get_consent_records(conn, lim, off))
+
+        if clean_path == "api/admin/partner-enquiries" and method == "GET":
+            rows = conn.execute("SELECT * FROM partner_enquiries ORDER BY id DESC LIMIT 200").fetchall()
+            return send_json(200, {"ok": True, "enquiries": [dict(r) for r in rows]})
 
         return send_json(404, {"ok": False, "error": f"Unknown API endpoint: {clean_path}"})
     finally:
