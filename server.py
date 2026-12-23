@@ -511,6 +511,84 @@ def run():
         httpd.server_close()
 
 
+class _WSGIAdapterHandler(LenskartHandler):
+    """In-memory adapter allowing LenskartHandler to run as a standard WSGI app."""
+
+    def __init__(self, environ):
+        import io
+        self._status_code = 200
+        self._status_text = "OK"
+        self._headers = []
+        self._body = io.BytesIO()
+
+        method = environ.get("REQUEST_METHOD", "GET").upper()
+        path = environ.get("PATH_INFO", "/") or "/"
+        qs = environ.get("QUERY_STRING", "")
+        full_path = f"{path}?{qs}" if qs else path
+
+        self.command = method
+        self.path = full_path
+        self.request_version = environ.get("SERVER_PROTOCOL", "HTTP/1.1")
+        self.client_address = (environ.get("REMOTE_ADDR", "127.0.0.1"), 0)
+
+        # Build headers from WSGI environ
+        from email.message import EmailMessage
+        hdrs = EmailMessage()
+        if environ.get("CONTENT_TYPE"):
+            hdrs["Content-Type"] = environ["CONTENT_TYPE"]
+        if environ.get("CONTENT_LENGTH"):
+            hdrs["Content-Length"] = environ["CONTENT_LENGTH"]
+        for k, v in environ.items():
+            if k.startswith("HTTP_"):
+                name = k[5:].replace("_", "-").title()
+                hdrs[name] = v
+        self.headers = hdrs
+
+        try:
+            clen = int(environ.get("CONTENT_LENGTH") or 0)
+        except ValueError:
+            clen = 0
+        raw_input = environ["wsgi.input"].read(clen) if (clen > 0 and "wsgi.input" in environ) else b""
+        self.rfile = io.BytesIO(raw_input)
+        self.wfile = self._body
+
+    def send_response(self, code, message=None):
+        self._status_code = int(code)
+        self._status_text = message or "OK"
+
+    def send_header(self, keyword, value):
+        self._headers.append((str(keyword), str(value)))
+
+    def end_headers(self):
+        pass
+
+
+def wsgi_app(environ, start_response):
+    h = _WSGIAdapterHandler(environ)
+    method = h.command
+    if method == "HEAD":
+        h.do_HEAD()
+    elif method == "POST":
+        h.do_POST()
+    elif method == "PUT":
+        h.do_PUT()
+    elif method == "DELETE":
+        h.do_DELETE()
+    elif method == "OPTIONS":
+        h.do_OPTIONS()
+    else:
+        h.do_GET()
+
+    status_line = f"{h._status_code} {h._status_text}"
+    start_response(status_line, h._headers)
+    return [h._body.getvalue()]
+
+
+app = wsgi_app
+application = wsgi_app
+handler = wsgi_app
+
+
 if __name__ == "__main__":
     run()
 
