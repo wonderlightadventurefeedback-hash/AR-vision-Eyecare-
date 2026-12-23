@@ -261,7 +261,114 @@ def init_ai_tables(conn):
             (json.dumps(DEFAULT_AI_SETTINGS), now_iso()),
         )
 
-    # Demo AI Knowledge Base entries auto-seeding disabled — add your own business knowledge in Admin Portal
+    # Seed accurate website & policy knowledge base entries when KB is empty
+    if cur.execute("SELECT COUNT(*) FROM ai_knowledge_base").fetchone()[0] == 0:
+        ts = now_iso()
+        website_kb = [
+            (
+                "Company Information",
+                "About AR Vision Eye Care",
+                "AR Vision Eye Care offers eyeglasses, sunglasses, computer/blue-cut lenses, contact lenses, online ordering, Wishlist, Cart, and eye test / Home Try-On booking. Browse collections at /eyeglasses, /sunglasses, /contact-lenses, /offers, and /stores.",
+                "about,company,who are you,ar vision,eye care,brand,overview,website",
+                "manual",
+                "en",
+            ),
+            (
+                "FAQs",
+                "Sign Up, Sign In & Email OTP Verification",
+                "Click Login / Sign Up in the top navigation bar to create an account or sign in. During Sign-Up, verify your email using the One-Time Password (OTP) sent to your inbox. If the OTP does not arrive, check your Spam/Junk folder, verify the email address spelling, and retry after a few seconds.",
+                "sign up,signup,sign in,signin,login,log in,register,account,otp,verification,password,not coming,email code",
+                "manual",
+                "en",
+            ),
+            (
+                "Terms & Conditions",
+                "Privacy Policy & Data Protection",
+                "You can view our latest Privacy Policy at /privacy-policy. It covers information we collect, account/order data, cookies, user rights, account deletion requests, and contact placeholders. Any business-specific details marked in [BRACKETS] can be updated by an administrator in Admin Portal → Privacy & Cookie Management.",
+                "privacy,privacy policy,personal data,data protection,delete account,gdpr,data request",
+                "manual",
+                "en",
+            ),
+            (
+                "Terms & Conditions",
+                "Cookie Policy & Cookie Settings",
+                "AR Vision Eye Care uses a Cookie Consent popup on first visit with three equal options: Accept All, Reject Optional Cookies, and Customize Cookies. You can change or withdraw consent anytime via Cookie Settings in the footer. Full details and the actual cookie/storage inventory are available at /cookie-policy.",
+                "cookie,cookies,cookie policy,cookie settings,consent,tracking,disable cookies,withdraw consent,opt out",
+                "manual",
+                "en",
+            ),
+            (
+                "Shipping & Delivery Policies",
+                "Shipping Policy & Order Tracking",
+                "Review our Shipping Policy at /shipping-policy for processing times, delivery areas, charges, and courier tracking details. Signed-in customers can ask me 'where is my order?' to check live order status from their account.",
+                "shipping,delivery,charges,fee,cost,dispatch,courier,tracking,deliver,time",
+                "manual",
+                "en",
+            ),
+            (
+                "Return & Refund Policies",
+                "Return and Refund Policy",
+                "Review our Return and Refund Policy at /return-refund-policy for return window, eligibility, and refund processing details. If you need assistance with a specific order, sign in and ask me about your order or click Human Support.",
+                "return,refund,exchange,money back,replace,cancel,cancellation,policy,damaged,wrong item",
+                "manual",
+                "en",
+            ),
+            (
+                "Product Warranty",
+                "Product Warranty & Care Support",
+                "For frame or lens warranty, repair, or coating inquiries, please contact our support team via /contact-us or click Human Support in this chat with your order number and product name.",
+                "warranty,guarantee,repair,broken,coating,peeling,service,hinge,nose pad,replacement",
+                "manual",
+                "en",
+            ),
+            (
+                "Payment Methods",
+                "Payment Methods & Receipts",
+                "You can complete checkout on /cart using the available payment options shown at checkout. Payment receipts can be viewed and downloaded from your order confirmation/receipt flow.",
+                "payment,pay,upi,gpay,phonepe,paytm,card,credit,debit,cod,cash on delivery,emi,net banking,receipt,invoice,bill",
+                "manual",
+                "en",
+            ),
+            (
+                "FAQs",
+                "Free Eye Test & Home Try-On (HTO)",
+                "You can book an eye test or Home Try-On at /HTO or browse store locations at /stores. If you have questions about power, prescription lenses, or frame sizing, check /buying-guide or ask our team via Human Support.",
+                "eye test,checkup,optometrist,home try on,hto,prescription,power,book appointment,free eye exam",
+                "manual",
+                "en",
+            ),
+            (
+                "FAQs",
+                "Back-in-Stock Alerts, Wishlist & Membership",
+                "Save favorite frames on /wishlist. If a product is out of stock, you can subscribe to Back-in-Stock email alerts on that product. Active promotions and membership perks are available on /offers.",
+                "wishlist,favorite,out of stock,notify me,restock,back in stock,alert,membership,gold,bogo,offers",
+                "manual",
+                "en",
+            ),
+            (
+                "Customer Support Information",
+                "Contact Us & Human Support",
+                "Visit /contact-us for store contact details, or type 'talk to human' / click the Human Support button in this chat to create a support ticket with your full conversation history preserved.",
+                "contact,support,helpdesk,ticket,complaint,human,agent,customer care,helpline,escalate",
+                "manual",
+                "en",
+            ),
+            (
+                "FAQs",
+                "Latest Website Updates & Features",
+                "Recent AR Vision Eye Care website updates include: (1) Cookie Consent Popup & Customization Panel with persistent Cookie Settings in the footer, (2) dedicated /privacy-policy, /cookie-policy, /terms-and-conditions, /return-refund-policy, /shipping-policy, and /contact-us pages, (3) Email OTP Sign-Up verification, (4) Back-in-Stock notifications & payment receipts, and (5) upgraded Admin Portal Privacy & Cookie Management.",
+                "update,updates,new,features,latest,what's new,changes,changelog,website update,recent",
+                "manual",
+                "en",
+            ),
+        ]
+        for cat, title, content, kw, stype, lng in website_kb:
+            cur.execute(
+                """INSERT INTO ai_knowledge_base
+                   (category, title, content, keywords, source_type, source_file, language, is_active, updated_by, updated_at, created_at)
+                   VALUES (?, ?, ?, ?, ?, '', ?, 1, 'system', ?, ?)""",
+                (cat, title, content, kw, stype, lng, ts, ts),
+            )
     conn.commit()
 
 
@@ -958,6 +1065,112 @@ def generate_ai_reply(
         confidence = max(0.88, _top_hit[1])
         kb_sources = [{"id": best_kb["id"], "title": best_kb["title"], "category": best_kb["category"]}]
         reply = f"**{best_kb['title']}**\n{best_kb['content']}"
+
+    # 3C. Live Website Updates, Privacy Policy, Cookie Policy, Auth/OTP & Eye Test Intents
+    elif any(w in q_low for w in ("privacy policy", "privacy", "personal data", "data protection", "delete my account", "account deletion", "gdpr")):
+        intent = "privacy_policy"
+        confidence = 0.96
+        pol = None
+        try:
+            pol = conn.execute("SELECT title, version, effective_date, status FROM privacy_policies WHERE slug='privacy-policy'").fetchone()
+        except Exception:
+            pass
+        ver = f"v{pol['version']}" if pol else "v1.0"
+        eff = f" (Effective: {pol['effective_date']})" if (pol and pol["effective_date"]) else ""
+        reply = (
+            f"You can read the latest **AR Vision Eye Care Privacy Policy ({ver})**{eff} at **/privacy-policy**.\n\n"
+            "It explains what information we collect, account & order data, prescription handling, cookies/tracking, "
+            "user rights, account deletion requests, and contact details. You can also manage your cookie choices anytime "
+            "via **Cookie Settings** in the footer."
+        )
+
+    elif any(w in q_low for w in ("cookie", "cookies", "cookie policy", "cookie settings", "consent", "withdraw consent", "disable tracking", "opt out")):
+        intent = "cookie_policy"
+        confidence = 0.96
+        inv_count = 0
+        ver = "v1.0"
+        try:
+            inv_count = conn.execute("SELECT COUNT(*) FROM cookie_inventory WHERE is_active=1").fetchone()[0]
+            pol = conn.execute("SELECT version FROM privacy_policies WHERE slug='cookie-policy'").fetchone()
+            if pol and pol["version"]:
+                ver = f"v{pol['version']}"
+        except Exception:
+            pass
+        reply = (
+            f"Our **Cookie Policy ({ver})** is available at **/cookie-policy** and lists **{inv_count} actual storage/tracking items** discovered on the website.\n\n"
+            "**How to manage or disable cookies:**\n"
+            "• Click **Cookie Settings** in the website footer at any time.\n"
+            "• **Strictly Necessary** cookies stay active for login, cart, and security.\n"
+            "• **Functional**, **Analytics**, and **Marketing** cookies are optional — you can enable, disable, or withdraw consent anytime."
+        )
+
+    elif any(w in q_low for w in ("sign up", "signup", "sign in", "signin", "login", "log in", "register", "create account", "otp", "verification code", "forgot password")):
+        intent = "account_auth_help"
+        confidence = 0.95
+        reply = (
+            "Here's how **Sign Up, Sign In & Email OTP Verification** work on AR Vision Eye Care:\n"
+            "• Click **Login / Sign Up** in the top navigation bar.\n"
+            "• To register, fill in your details and verify your email using the **OTP** sent to your inbox.\n"
+            "• **Not receiving the OTP?** Check your **Spam / Junk** folder, double-check the email spelling, wait a few seconds, and try requesting a new OTP.\n"
+            "• Still stuck? Click **Human Support** below and our team will assist you right away."
+        )
+
+    elif any(w in q_low for w in ("eye test", "eye exam", "checkup", "optometrist", "home try on", "home try-on", "hto", "book appointment", "appointment")):
+        intent = "eye_test_hto"
+        confidence = 0.95
+        reply = (
+            "You can easily book an **Eye Test or Home Try-On (HTO)** on AR Vision Eye Care! 👁️\n"
+            "• **Home Try-On / Eye Test:** Visit **/HTO** to schedule a visit.\n"
+            "• **In-Store Eye Exam:** Browse our store locations at **/stores**.\n"
+            "• Need help choosing lenses or frame sizes? Check **/buying-guide** or ask me!"
+        )
+
+    elif any(w in q_low for w in ("website update", "website updates", "what's new", "whats new", "new feature", "new features", "latest update", "recent changes", "changelog")):
+        intent = "website_updates"
+        confidence = 0.96
+        prod_cnt = len(catalog_prods or [])
+        cp_cnt = 0
+        st_cnt = 0
+        priv_ver = "1.0"
+        cook_ver = "1.0"
+        try:
+            cp_cnt = conn.execute("SELECT COUNT(*) FROM promo_coupons WHERE status='active'").fetchone()[0]
+            st_cnt = conn.execute("SELECT COUNT(*) FROM optical_stores WHERE status='active'").fetchone()[0]
+            pr = conn.execute("SELECT version FROM privacy_policies WHERE slug='privacy-policy'").fetchone()
+            cr = conn.execute("SELECT version FROM privacy_policies WHERE slug='cookie-policy'").fetchone()
+            if pr: priv_ver = pr["version"]
+            if cr: cook_ver = cr["version"]
+        except Exception:
+            pass
+        reply = (
+            "Here are the latest **AR Vision Eye Care website updates** (synced live):\n"
+            f"• **Privacy Policy (v{priv_ver})** & **Cookie Policy (v{cook_ver})** with full Cookie Consent Popup and footer **Cookie Settings**.\n"
+            "• Dedicated legal & info pages: **/privacy-policy**, **/cookie-policy**, **/terms-and-conditions**, **/return-refund-policy**, **/shipping-policy**, and **/contact-us**.\n"
+            "• **Email OTP Sign-Up verification**, **Back-in-Stock alerts**, and **payment receipts**.\n"
+            f"• **Live catalog & offers:** {prod_cnt} active product(s), {cp_cnt} active coupon(s), and {st_cnt} active store(s).\n\n"
+            "Ask me about any feature, policy, or product!"
+        )
+
+    elif any(w in q_low for w in ("shipping policy", "shipping charge", "shipping charges", "delivery charge", "delivery charges", "delivery time", "how long to deliver")):
+        intent = "shipping_policy"
+        confidence = 0.94
+        reply = (
+            "You can view our latest **Shipping Policy** at **/shipping-policy** for processing times, delivery areas, charges, and courier tracking details.\n\n"
+            "Already placed an order? Sign in and ask me **'where is my order?'** to check your live order status!"
+        )
+
+    elif any(w in q_low for w in ("return policy", "refund policy", "return and refund", "exchange policy", "how to return", "money back")):
+        intent = "return_refund_policy"
+        confidence = 0.94
+        reply = (
+            "You can view our latest **Return and Refund Policy** at **/return-refund-policy** for return window, eligibility, and refund processing details.\n\n"
+            "Need help with a specific order? Sign in and share your order number, or click **Human Support** to open a ticket."
+        )
+
+    elif any(w in q_low for w in ("terms and conditions", "terms & conditions", "terms of service")):
+        intent = "terms_conditions"
+        confidence = 0.94
+        reply = "You can read our current **Terms & Conditions** at **/terms-and-conditions**."
 
     # 4. Discounts, Coupons & Offers (Live DB promo_coupons + discounted products)
     elif any(w in q_low for w in ("discount", "coupon", "promo", "offer", "bogo", "gold membership", "deal", "sale", "chhoot", "sasta offer")):
