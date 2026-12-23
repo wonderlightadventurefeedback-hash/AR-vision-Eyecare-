@@ -1760,36 +1760,49 @@
     }
     const isReturningVisitor = visitCount > 1;
 
-    // Track real page view (with session, customer & new/returning visitor metadata)
+    // Track real page view (ONLY after Analytics consent is granted)
     const activeUser = window.LK.getUser();
-    fetch("/api/public/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        event_type: "page_view",
-        page_path: window.location.pathname || "/",
-        visitor_id: visitorId,
-        customer_id: activeUser && activeUser.loggedIn ? (activeUser.id || null) : null,
-        username: activeUser && activeUser.loggedIn ? (activeUser.username || activeUser.name || "") : "",
-        referrer: document.referrer || "Direct",
-        meta: {
-          session_id: sessionId,
-          visit_count: visitCount,
-          is_returning: isReturningVisitor,
-        },
-      }),
-    }).then(() => {
-      try {
-        if (typeof BroadcastChannel !== "undefined") {
-          const ch = new BroadcastChannel("ar_vision_inventory_sync");
-          ch.postMessage({ type: "page_view", page: window.location.pathname || "/", ts: Date.now() });
-          ch.close();
+    function sendConsentGatedPageView() {
+      if (!window.ARVConsent || !window.ARVConsent.hasConsent("analytics")) return;
+      fetch("/api/public/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event_type: "page_view",
+          page_path: window.location.pathname || "/",
+          visitor_id: visitorId,
+          customer_id: activeUser && activeUser.loggedIn ? (activeUser.id || null) : null,
+          username: activeUser && activeUser.loggedIn ? (activeUser.username || activeUser.name || "") : "",
+          referrer: document.referrer || "Direct",
+          meta: {
+            session_id: sessionId,
+            visit_count: visitCount,
+            is_returning: isReturningVisitor,
+          },
+        }),
+      }).then(() => {
+        try {
+          if (typeof BroadcastChannel !== "undefined") {
+            const ch = new BroadcastChannel("ar_vision_inventory_sync");
+            ch.postMessage({ type: "page_view", page: window.location.pathname || "/", ts: Date.now() });
+            ch.close();
+          }
+        } catch (e) {}
+      }).catch(() => {});
+    }
+    if (window.ARVConsent && window.ARVConsent.hasConsent("analytics")) {
+      sendConsentGatedPageView();
+    } else {
+      window.addEventListener("arv:consent-updated", (e) => {
+        if (e && e.detail && e.detail.categories && e.detail.categories.analytics) {
+          sendConsentGatedPageView();
         }
-      } catch (e) {}
-    }).catch(() => {});
+      }, { once: true });
+    }
 
-    // Unified Customer Intelligence Activity Tracker (product views, categories, dwell time)
+    // Unified Customer Intelligence Activity Tracker (gated on Analytics consent)
     window.LK.trackActivity = function (eventType, details = {}) {
+      if (!window.ARVConsent || !window.ARVConsent.hasConsent("analytics")) return;
       const u = window.LK.getUser();
       const payload = {
         event_type: eventType,
@@ -1840,24 +1853,7 @@
     window.addEventListener("pagehide", sendPageDwell);
     window.addEventListener("beforeunload", sendPageDwell);
 
-    // Transparent Privacy & Activity Tracking Disclosure Banner (dismissible)
-    if (!localStorage.getItem("ar_vision_privacy_ack") && !document.getElementById("lk-privacy-bar")) {
-      const pbar = document.createElement("div");
-      pbar.id = "lk-privacy-bar";
-      pbar.style.cssText = "position:fixed;bottom:14px;left:14px;right:14px;max-width:680px;margin:0 auto;z-index:9990;background:rgba(6,38,28,0.96);color:#FAF4E4;border:1px solid rgba(245,183,0,0.45);border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 12px 32px rgba(0,0,0,0.35);font-size:12.5px;line-height:1.45;backdrop-filter:blur(8px);";
-      pbar.innerHTML = `
-        <div>
-          <strong style="color:#F5B700;">🔒 Privacy &amp; Activity Notice:</strong>
-          We transparently track browsing preferences, product views, and order history to personalize your experience and improve service quality. Your personal data is securely protected and restricted to authorized administrators.
-        </div>
-        <button id="lk-privacy-accept" style="background:#F5B700;color:#06261C;border:none;border-radius:8px;padding:7px 14px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">Got It</button>
-      `;
-      document.body.appendChild(pbar);
-      document.getElementById("lk-privacy-accept").onclick = () => {
-        localStorage.setItem("ar_vision_privacy_ack", "1");
-        pbar.remove();
-      };
-    }
+    // Legacy privacy bar replaced by full Cookie Consent Management System (privacy_consent.js)
 
     // Floating AI-Powered Live Chatbot & Smart Customer Support Widget
     if (!document.getElementById("lk-live-chat-fab")) {
@@ -2166,16 +2162,18 @@
     }
 
     window.LK.trackAdEvent = function (adId, type, destUrl) {
-      fetch("/api/public/ad-event", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ad_id: adId,
-          type: type,
-          page_path: window.location.pathname || "/",
-          visitor_id: visitorId,
-        }),
-      }).catch(() => {});
+      if (window.ARVConsent && window.ARVConsent.hasConsent("marketing")) {
+        fetch("/api/public/ad-event", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ad_id: adId,
+            type: type,
+            page_path: window.location.pathname || "/",
+            visitor_id: visitorId,
+          }),
+        }).catch(() => {});
+      }
       if (type === "click" && destUrl) {
         window.location.href = destUrl;
       }

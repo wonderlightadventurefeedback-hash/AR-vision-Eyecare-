@@ -108,6 +108,20 @@ class LenskartHandler(BaseHTTPRequestHandler):
         if clean_path in ("HTO", "HTO.html", "try-at-home"):
             return self.serve_template("views/hto.html", send_body)
 
+        if clean_path in ("privacy-policy", "privacy-policy.html"):
+            return self.serve_template("views/privacy_policy.html", send_body)
+
+        if clean_path in ("cookie-policy", "cookie-policy.html"):
+            return self.serve_template("views/cookie_policy.html", send_body)
+
+        if clean_path in (
+            "terms-and-conditions", "terms-and-conditions.html",
+            "return-refund-policy", "return-refund-policy.html",
+            "shipping-policy", "shipping-policy.html",
+            "contact-us", "contact-us.html",
+        ):
+            return self.serve_template("views/policy_page.html", send_body)
+
         if any(clean_path.startswith(k) for k in ["gfaq", "faq", "buying-guide", "frame-size-guide", "warranty", "emi-terms", "grievance"]):
             return self.serve_template("views/guide.html", send_body)
 
@@ -226,6 +240,7 @@ class LenskartHandler(BaseHTTPRequestHandler):
             head_inject = (
                 '<link rel="stylesheet" href="/public/css/workable.css?v=20">\n'
                 '<link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=9">\n'
+                '<link rel="stylesheet" href="/public/css/privacy_consent.css?v=1">\n'
                 '<style>'
                 'html, body, #__next, main#main-content { background-color: #F5EEF2 !important; color: #2A0835 !important; }'
                 'header#header, header[data-analytics-section="header"], .iqmsvF { background: linear-gradient(90deg, #3A004D 0%, #5A2859 50%, #3A004D 100%) !important; border-bottom: 2px solid #D5B9CC !important; box-shadow: 0 4px 18px rgba(58, 0, 77, 0.25) !important; }'
@@ -255,8 +270,17 @@ class LenskartHandler(BaseHTTPRequestHandler):
             html = re.sub(r'<noscript\b[^>]*>(?:(?!</noscript>).)*?(?:facebook\.com/tr|googletagmanager\.com)(?:(?!</noscript>).)*?</noscript>', '', html, flags=re.IGNORECASE | re.DOTALL)
             html = re.sub(r'<link\b[^>]*rel=["\'](?:canonical|alternate|manifest|apple-touch-icon)["\'][^>]*>', '', html, flags=re.IGNORECASE)
 
+            # Gate third-party Cloudflare Insights analytics beacon behind Analytics consent
+            html = re.sub(
+                r'<script\b[^>]*static\.cloudflareinsights\.com/beacon\.min\.js[^>]*>(?:(?!</script>).)*?</script>',
+                '',
+                html,
+                flags=re.IGNORECASE | re.DOTALL,
+            )
+
             # Inject companion js before </body>
             body_inject = (
+                '<script src="/public/js/privacy_consent.js?v=1"></script>\n'
                 '<script src="/public/js/companion.js?v=36"></script>\n'
                 '<script src="/public/js/ar_vision_upgrade.js?v=10"></script>\n'
             )
@@ -302,6 +326,19 @@ class LenskartHandler(BaseHTTPRequestHandler):
         raw_html = re.sub(r'<meta\b[^>]*>', '', raw_html, flags=re.IGNORECASE)
         raw_html = re.sub(r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>(?:(?!</script>).)*?</script>', '', raw_html, flags=re.IGNORECASE | re.DOTALL)
         raw_html = re.sub(r'<link\b[^>]*rel=["\'](?:canonical|alternate|manifest|apple-touch-icon)["\'][^>]*>', '', raw_html, flags=re.IGNORECASE)
+        if "admin.html" not in rel_template_path:
+            if "privacy_consent.css" not in raw_html:
+                inject_css = '<link rel="stylesheet" href="/public/css/privacy_consent.css?v=1">\n'
+                if "</head>" in raw_html:
+                    raw_html = raw_html.replace("</head>", inject_css + "</head>", 1)
+                else:
+                    raw_html = inject_css + raw_html
+            if "privacy_consent.js" not in raw_html:
+                inject_js = '<script src="/public/js/privacy_consent.js?v=1"></script>\n'
+                if "</body>" in raw_html:
+                    raw_html = raw_html.replace("</body>", inject_js + "</body>", 1)
+                else:
+                    raw_html = raw_html + inject_js
         content = raw_html.encode("utf-8")
 
         accept_enc = self.headers.get("Accept-Encoding", "")

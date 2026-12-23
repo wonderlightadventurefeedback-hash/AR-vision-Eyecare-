@@ -16,6 +16,7 @@ import enterprise_erp
 import ai_chatbot
 import enterprise_suite
 import ar_vision_upgrade
+import privacy_consent
 
 import shutil
 
@@ -445,6 +446,7 @@ def init_db():
     ai_chatbot.init_ai_tables(conn)
     enterprise_suite.init_enterprise_suite_tables(conn)
     ar_vision_upgrade.init_upgrade_tables(conn)
+    privacy_consent.init_privacy_tables(conn)
 
     # 1. Seed default Admin account if empty
     cur.execute("SELECT COUNT(*) FROM admins")
@@ -681,6 +683,31 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
 
         if clean_path == "api/public/scheduled-media" and method == "GET":
             return send_json(200, {"ok": True, **ar_vision_upgrade.get_active_scheduled_media(conn)})
+
+        # === PRIVACY & COOKIE CONSENT (PUBLIC) ===
+        if clean_path == "api/public/privacy-config" and method == "GET":
+            return send_json(200, privacy_consent.get_public_privacy_config(conn))
+
+        if clean_path.startswith("api/public/policy/") and method == "GET":
+            slug = clean_path.split("api/public/policy/", 1)[1].strip("/").lower()
+            pol = privacy_consent.get_policy(conn, slug, include_draft=False)
+            if not pol:
+                return send_json(404, {"ok": False, "error": "Policy not found"})
+            resp = {"ok": True, "policy": pol}
+            if slug == "cookie-policy":
+                resp["inventory"] = privacy_consent.get_cookie_inventory(conn, active_only=True)
+            return send_json(200, resp)
+
+        if clean_path == "api/public/consent" and method == "POST":
+            res = privacy_consent.record_consent(conn, body)
+            if res.get("ok"):
+                conn.commit()
+            return send_json(200 if res.get("ok") else 400, res)
+
+        if clean_path == "api/public/consent/current" and method == "GET":
+            qs = urllib.parse.parse_qs(query_string or "")
+            vid = (qs.get("visitor_id") or [""])[0].strip()
+            return send_json(200, privacy_consent.get_latest_consent(conn, vid))
 
         if clean_path == "api/public/back-in-stock" and method == "POST":
             res = ar_vision_upgrade.subscribe_back_in_stock(
@@ -4332,6 +4359,52 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                 log_audit(conn, admin_user["username"], "DELETE_BACKUP", "backup", fname, f"Deleted backup {fname}", client_ip)
                 conn.commit()
             return send_json(200, {"ok": True})
+
+        # === PRIVACY & COOKIE MANAGEMENT (ADMIN) ===
+        if clean_path == "api/admin/privacy/overview" and method == "GET":
+            if not (has_permission(admin_user, "settings.manage") or has_permission(admin_user, "cms.edit") or has_permission(admin_user, "analytics.view")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            return send_json(200, {
+                "ok": True,
+                "banner": privacy_consent.get_banner_config(conn),
+                "policies": privacy_consent.get_all_policies(conn),
+                "inventory": privacy_consent.get_cookie_inventory(conn, active_only=False),
+                "analytics": privacy_consent.get_consent_analytics(conn),
+            })
+
+        if clean_path == "api/admin/privacy/banner" and method == "POST":
+            if not (has_permission(admin_user, "settings.manage") or has_permission(admin_user, "cms.edit")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            res = privacy_consent.save_banner_config(conn, body, actor=admin_user["username"])
+            log_audit(conn, admin_user["username"], "UPDATE_COOKIE_BANNER", "privacy", "banner_config", f"Updated cookie banner (v{res['banner'].get('policy_version')})", client_ip)
+            conn.commit()
+            return send_json(200, res)
+
+        if clean_path == "api/admin/privacy/policy" and method == "POST":
+            if not (has_permission(admin_user, "settings.manage") or has_permission(admin_user, "cms.edit")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            res = privacy_consent.save_policy(conn, body, actor=admin_user["username"])
+            if res.get("ok"):
+                log_audit(conn, admin_user["username"], "UPDATE_PRIVACY_POLICY", "privacy", str(body.get("slug")), f"Policy {body.get('mode', 'draft')} v{body.get('version', '1.0')}", client_ip)
+                conn.commit()
+            return send_json(200 if res.get("ok") else 400, res)
+
+        if clean_path == "api/admin/privacy/inventory" and method == "POST":
+            if not (has_permission(admin_user, "settings.manage") or has_permission(admin_user, "cms.edit")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            res = privacy_consent.save_inventory_item(conn, body)
+            if res.get("ok"):
+                log_audit(conn, admin_user["username"], "UPDATE_COOKIE_INVENTORY", "privacy", str(body.get("name") or body.get("id")), f"Action: {body.get('action', 'save')}", client_ip)
+                conn.commit()
+            return send_json(200 if res.get("ok") else 400, res)
+
+        if clean_path == "api/admin/privacy/records" and method == "GET":
+            if not (has_permission(admin_user, "settings.manage") or has_permission(admin_user, "analytics.view")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            qs = urllib.parse.parse_qs(query_string or "")
+            lim = (qs.get("limit") or ["100"])[0]
+            off = (qs.get("offset") or ["0"])[0]
+            return send_json(200, privacy_consent.get_consent_records(conn, lim, off))
 
         return send_json(404, {"ok": False, "error": f"Unknown API endpoint: {clean_path}"})
     finally:

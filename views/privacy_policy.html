@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — AR VISION Eye Care</title>
+  <link rel="stylesheet" href="/public/css/privacy_consent.css?v=1" />
+</head>
+<body class="arv-policy-shell">
+  <header class="arv-policy-topbar">
+    <div class="arv-policy-topbar-inner">
+      <a href="/" class="arv-policy-brand">
+        <img src="/public/images/ar-vision-logo.png" alt="AR VISION Eye Care" />
+        <span>AR VISION Eye Care</span>
+      </a>
+      <nav class="arv-policy-nav" aria-label="Policy navigation">
+        <a href="/">Home</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/cookie-policy">Cookie Policy</a>
+        <button type="button" onclick="window.ARVConsent && window.ARVConsent.openSettings()">Cookie Settings</button>
+        <a href="/contact-us">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="arv-policy-card">
+    <div class="arv-policy-meta">
+      <span class="arv-policy-badge" id="policy-version">Version 1.0</span>
+      <span id="policy-effective">Effective Date: Loading...</span>
+      <span id="policy-status">Published</span>
+    </div>
+    <h1 id="policy-title">Privacy Policy</h1>
+    <div class="arv-policy-content" id="policy-content">
+      <p>Loading Privacy Policy...</p>
+    </div>
+  </main>
+
+  <script>
+    (async function () {
+      try {
+        const res = await fetch("/api/public/policy/privacy-policy", { cache: "no-store" });
+        const data = await res.json();
+        if (data && data.ok && data.policy) {
+          const p = data.policy;
+          document.getElementById("policy-title").textContent = p.title || "Privacy Policy";
+          document.getElementById("policy-version").textContent = "Version " + (p.version || "1.0");
+          document.getElementById("policy-effective").textContent = "Effective Date: " + (p.effective_date || "Not set");
+          document.getElementById("policy-status").textContent = (p.status || "published").toUpperCase();
+          document.getElementById("policy-content").innerHTML = p.content_html || "<p>No policy content published yet.</p>";
+        } else {
+          document.getElementById("policy-content").innerHTML = "<p>Unable to load Privacy Policy right now.</p>";
+        }
+      } catch (e) {
+        document.getElementById("policy-content").innerHTML = "<p>Unable to load Privacy Policy right now.</p>";
+      }
+    })();
+  </script>
+  <script src="/public/js/privacy_consent.js?v=1"></script>
+</body>
+</html>
