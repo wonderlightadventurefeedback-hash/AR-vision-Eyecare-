@@ -3,88 +3,61 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Partner with Us — AR VISION Eye Care Partners</title>
-  <link rel="stylesheet" href="/public/css/privacy_consent.css?v=2" />
+  <title>Partner with Us — AR VISION Eye Care</title>
+  <link rel="stylesheet" href="/public/css/privacy_consent.css?v=1" />
   <style>
-    .lk-page-wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 56px; }
-    .lk-crumb { font-size: 12.5px; color: #64748b; margin-bottom: 16px; }
-    .lk-crumb a { color: #000042; text-decoration: none; font-weight: 600; }
-    .lk-ptn-hero {
-      background: linear-gradient(125deg, #000042 0%, #0f172a 55%, #3A004D 100%);
+    .ptn-hero {
+      background: linear-gradient(135deg, #111111 0%, #3A004D 60%, #8B4F67 100%);
       color: #fff;
       border-radius: 16px;
-      padding: 46px 40px;
-      margin-bottom: 26px;
+      padding: 40px 34px;
+      margin-bottom: 24px;
+    }
+    .ptn-hero h1 { color: #fff; margin: 0 0 10px; font-size: clamp(26px, 3.6vw, 40px); }
+    .ptn-hero p { color: rgba(255,255,255,0.88); margin: 0; max-width: 720px; font-size: 15px; line-height: 1.6; }
+    .ptn-tracks {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 28px;
-      align-items: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 66, 0.16);
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
     }
-    .lk-ptn-badge {
-      display: inline-block;
-      background: rgba(0, 185, 169, 0.18);
-      border: 1px solid #00b9a9;
-      color: #5eead4;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
+    .ptn-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 18px;
+      border-top: 3px solid #ff6b00;
     }
-    .lk-ptn-hero h1 { margin: 0 0 12px; font-size: clamp(28px, 3.8vw, 44px); line-height: 1.12; color: #fff; }
-    .lk-ptn-hero p { margin: 0 0 22px; font-size: 15.5px; line-height: 1.6; color: rgba(255,255,255,0.88); }
-    .lk-cta-teal {
-      background: #00b9a9; color: #000042; border: none; border-radius: 8px;
-      padding: 13px 24px; font-weight: 800; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-block;
-    }
-    .lk-cta-teal:hover { background: #00d0be; }
-    .lk-hero-points {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.16);
+    .ptn-card h3 { margin: 0 0 6px; font-size: 15.5px; color: #111; }
+    .ptn-card p { margin: 0; font-size: 13px; color: #4b5563; line-height: 1.5; }
+    .ptn-form-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
       border-radius: 14px;
-      padding: 20px;
+      padding: 26px;
     }
-    .lk-hero-points h3 { margin: 0 0 12px; font-size: 15px; color: #5eead4; }
-    .lk-hero-points ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.75; color: #f1f5f9; }
-    .lk-section-title { font-size: 24px; font-weight: 800; color: #000042; margin: 0 0 16px; }
-    .lk-models {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px;
+    .ptn-form-box h2 { margin: 0 0 6px; font-size: 21px; color: #111; border: none; padding: 0; }
+    .ptn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+      margin-top: 14px;
     }
-    .lk-model {
-      background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid #000042;
-      border-radius: 12px; padding: 20px; box-shadow: 0 4px 14px rgba(0, 0, 66, 0.04);
-    }
-    .lk-model h3 { margin: 0 0 8px; font-size: 16px; color: #000042; }
-    .lk-model p { margin: 0; font-size: 13px; color: #475569; line-height: 1.55; }
-    .lk-two-col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; align-items: start; }
-    .lk-panel {
-      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 26px;
-      box-shadow: 0 4px 14px rgba(0, 0, 66, 0.04);
-    }
-    .lk-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-top: 12px; }
-    .lk-full { grid-column: 1 / -1; }
-    .lk-label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-    .lk-input {
-      width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px;
+    .ptn-full { grid-column: 1 / -1; }
+    .ptn-label { display: block; font-size: 12.5px; font-weight: 700; color: #374151; margin-bottom: 5px; }
+    .ptn-input {
+      width: 100%; box-sizing: border-box;
+      border: 1px solid #d1d5db; border-radius: 8px;
       padding: 10px 12px; font-size: 14px; background: #fff;
     }
-    .lk-journey-step {
-      display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e2e8f0;
+    .ptn-submit {
+      margin-top: 16px;
+      background: #ff6b00; color: #fff; border: none; border-radius: 10px;
+      padding: 13px 26px; font-size: 14px; font-weight: 800; cursor: pointer;
     }
-    .lk-journey-num {
-      width: 28px; height: 28px; border-radius: 999px; background: #000042; color: #fff;
-      font-weight: 800; font-size: 12px; display: grid; place-items: center; flex-shrink: 0;
-    }
-    @media (max-width: 960px) {
-      .lk-models { grid-template-columns: repeat(2, 1fr); }
-      .lk-ptn-hero, .lk-two-col { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 600px) {
-      .lk-models, .lk-form-grid { grid-template-columns: 1fr; }
-      .lk-ptn-hero { padding: 28px 20px; }
-    }
+    .ptn-submit:hover { background: #e05a00; }
+    .ptn-msg { margin-top: 12px; font-size: 13.5px; font-weight: 700; }
+    @media (max-width: 720px) { .ptn-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body class="arv-policy-shell">
@@ -92,124 +65,88 @@
     <div class="arv-policy-topbar-inner">
       <a href="/" class="arv-policy-brand">
         <img src="/public/images/ar-vision-logo.png" alt="AR VISION Eye Care" />
-        <span>AR VISION Partners</span>
+        <span>AR VISION Eye Care — Partners</span>
       </a>
-      <nav class="arv-policy-nav" aria-label="Primary">
-        <a href="/">Main Store</a>
+      <nav class="arv-policy-nav" aria-label="Navigation">
+        <a href="/">Home</a>
         <a href="/stores">Stores</a>
         <a href="/refer-and-earn">Refer &amp; Earn</a>
-        <a href="/partner-with-us" style="color:#00d0be;">Partner with Us</a>
+        <a href="/partner-with-us">Partner with Us</a>
         <a href="/contact-us">Contact Us</a>
       </nav>
     </div>
   </header>
 
-  <main class="lk-page-wrap">
-    <div class="lk-crumb"><a href="/">Home</a> &rsaquo; Partner with Us</div>
-
-    <section class="lk-ptn-hero">
-      <div>
-        <span class="lk-ptn-badge">AR VISION PARTNER PROGRAM</span>
-        <h1>Build Your Eyewear Business With Us.</h1>
-        <p>Join AR VISION Eye Care as a retail franchise partner, corporate eyewear partner, optometry clinic collaborator, or wholesale eyewear supplier. Submit your enquiry to connect with our partnerships team.</p>
-        <a href="#partner-form" class="lk-cta-teal">Apply Now &rarr;</a>
-      </div>
-      <div class="lk-hero-points">
-        <h3>Why Partner with AR VISION Eye Care?</h3>
-        <ul>
-          <li>Unified online &amp; retail storefront experience</li>
-          <li>Eyeglasses, sunglasses, computer lenses &amp; accessories</li>
-          <li>Dedicated partner onboarding &amp; catalog support</li>
-          <li>Direct enquiry tracking with unique reference ID</li>
-        </ul>
-      </div>
+  <main class="arv-policy-card">
+    <section class="ptn-hero">
+      <span class="arv-policy-badge" style="margin-bottom:10px;display:inline-block;">AR VISION PARTNER PORTAL</span>
+      <h1>Partner with AR VISION Eye Care</h1>
+      <p>Grow with us through optical franchise opportunities, corporate eyewear programs, optometry clinic collaborations, or wholesale supply partnerships. Submit your enquiry below and our partnerships team will review it.</p>
     </section>
 
-    <h2 class="lk-section-title">Partnership Opportunities</h2>
-    <section class="lk-models">
-      <div class="lk-model">
-        <h3>Franchise Store</h3>
-        <p>Launch an AR VISION Eye Care optical store in your city with brand identity and storefront integration.</p>
+    <section class="ptn-tracks">
+      <div class="ptn-card">
+        <h3>Franchise Partner</h3>
+        <p>Open an AR VISION Eye Care optical retail store in your city with our branding and catalog support.</p>
       </div>
-      <div class="lk-model">
-        <h3>Corporate Tie-Up</h3>
-        <p>Offer employee eyewear plans, computer glasses, and eye checkup programs for your organization.</p>
+      <div class="ptn-card">
+        <h3>Corporate Eyewear</h3>
+        <p>Provide bulk blue-cut computer glasses, eye checkup camps, and employee eyewear plans.</p>
       </div>
-      <div class="lk-model">
+      <div class="ptn-card">
         <h3>Optometrist / Clinic</h3>
-        <p>Collaborate for eye examinations, prescription fulfillment, and Home Try-On services.</p>
+        <p>Collaborate with us for eye examinations, prescription fulfillment, and Home Try-On services.</p>
       </div>
-      <div class="lk-model">
+      <div class="ptn-card">
         <h3>Brand / Supplier</h3>
-        <p>Supply eyewear frames, lenses, sunglasses, or optical accessories through our platform.</p>
+        <p>List eyewear frames, lenses, sunglasses, or optical accessories with AR VISION Eye Care.</p>
       </div>
     </section>
 
-    <section class="lk-two-col" id="partner-form">
-      <div class="lk-panel">
-        <h2 class="lk-section-title" style="font-size:21px;margin-bottom:4px;">Partner Enquiry Form</h2>
-        <p style="margin:0;font-size:13.5px;color:#475569;">Complete the details below. You will receive a reference ID right after submitting.</p>
-        <form id="ptn-form">
-          <div class="lk-form-grid">
-            <div>
-              <label class="lk-label" for="ptn-name">Full Name *</label>
-              <input id="ptn-name" name="full_name" class="lk-input" required placeholder="Your full name" />
-            </div>
-            <div>
-              <label class="lk-label" for="ptn-business">Company / Store Name</label>
-              <input id="ptn-business" name="business_name" class="lk-input" placeholder="Business name" />
-            </div>
-            <div>
-              <label class="lk-label" for="ptn-type">Partnership Type *</label>
-              <select id="ptn-type" name="partnership_type" class="lk-input" required>
-                <option value="Franchise Partner">Franchise Store Partner</option>
-                <option value="Corporate Eyewear">Corporate Eyewear Program</option>
-                <option value="Optometrist / Clinic">Optometrist / Clinic Collaboration</option>
-                <option value="Brand / Supplier">Brand / Wholesale Supplier</option>
-                <option value="Other">Other Partnership</option>
-              </select>
-            </div>
-            <div>
-              <label class="lk-label" for="ptn-city">City &amp; State *</label>
-              <input id="ptn-city" name="city" class="lk-input" required placeholder="e.g., Ahmedabad, Gujarat" />
-            </div>
-            <div>
-              <label class="lk-label" for="ptn-email">Business Email *</label>
-              <input id="ptn-email" name="email" type="email" class="lk-input" required placeholder="you@company.com" />
-            </div>
-            <div>
-              <label class="lk-label" for="ptn-phone">Phone Number *</label>
-              <input id="ptn-phone" name="phone" class="lk-input" required placeholder="+91 XXXXX XXXXX" />
-            </div>
-            <div class="lk-full">
-              <label class="lk-label" for="ptn-message">Proposal / Location Details</label>
-              <textarea id="ptn-message" name="message" rows="4" class="lk-input" placeholder="Share your city, experience, store space, or partnership goals..."></textarea>
-            </div>
-          </div>
-          <button type="submit" class="lk-cta-teal" style="margin-top:16px;">Submit Partner Enquiry</button>
-        </form>
-        <div id="ptn-msg" style="margin-top:12px;font-size:13.5px;font-weight:700;"></div>
-      </div>
+    <section class="ptn-form-box">
+      <h2>Partner Enquiry Form</h2>
+      <p style="margin:0;font-size:13.5px;color:#4b5563;">Fill out the form below to start a partnership conversation. You will receive a reference ID immediately upon submission.</p>
 
-      <div class="lk-panel">
-        <h2 class="lk-section-title" style="font-size:20px;margin-bottom:8px;">Onboarding Journey</h2>
-        <div class="lk-journey-step">
-          <div class="lk-journey-num">1</div>
-          <div><strong style="color:#000042;">Submit Enquiry</strong><div style="font-size:13px;color:#475569;">Send your contact and partnership details via the form.</div></div>
+      <form id="ptn-form">
+        <div class="ptn-grid">
+          <div>
+            <label class="ptn-label" for="ptn-name">Full Name *</label>
+            <input id="ptn-name" name="full_name" class="ptn-input" required placeholder="Your full name" />
+          </div>
+          <div>
+            <label class="ptn-label" for="ptn-business">Company / Store Name</label>
+            <input id="ptn-business" name="business_name" class="ptn-input" placeholder="Business or store name" />
+          </div>
+          <div>
+            <label class="ptn-label" for="ptn-type">Partnership Type *</label>
+            <select id="ptn-type" name="partnership_type" class="ptn-input" required>
+              <option value="Franchise Partner">Franchise Partner</option>
+              <option value="Corporate Eyewear">Corporate Eyewear Program</option>
+              <option value="Optometrist / Clinic">Optometrist / Clinic Collaboration</option>
+              <option value="Brand / Supplier">Brand / Wholesale Supplier</option>
+              <option value="Other">Other Partnership</option>
+            </select>
+          </div>
+          <div>
+            <label class="ptn-label" for="ptn-city">City &amp; State *</label>
+            <input id="ptn-city" name="city" class="ptn-input" required placeholder="e.g., Ahmedabad, Gujarat" />
+          </div>
+          <div>
+            <label class="ptn-label" for="ptn-email">Business Email *</label>
+            <input id="ptn-email" name="email" type="email" class="ptn-input" required placeholder="you@company.com" />
+          </div>
+          <div>
+            <label class="ptn-label" for="ptn-phone">Phone Number *</label>
+            <input id="ptn-phone" name="phone" class="ptn-input" required placeholder="+91 XXXXX XXXXX" />
+          </div>
+          <div class="ptn-full">
+            <label class="ptn-label" for="ptn-message">Proposal / Details</label>
+            <textarea id="ptn-message" name="message" rows="4" class="ptn-input" placeholder="Tell us about your location, experience, or partnership proposal..."></textarea>
+          </div>
         </div>
-        <div class="lk-journey-step">
-          <div class="lk-journey-num">2</div>
-          <div><strong style="color:#000042;">Team Review</strong><div style="font-size:13px;color:#475569;">Our team reviews your location, track, and proposal details.</div></div>
-        </div>
-        <div class="lk-journey-step">
-          <div class="lk-journey-num">3</div>
-          <div><strong style="color:#000042;">Discussion &amp; Evaluation</strong><div style="font-size:13px;color:#475569;">Align on terms, catalog, branding, and operational requirements.</div></div>
-        </div>
-        <div class="lk-journey-step" style="border-bottom:none;">
-          <div class="lk-journey-num">4</div>
-          <div><strong style="color:#000042;">Launch Together</strong><div style="font-size:13px;color:#475569;">Begin onboarding and launch your AR VISION partnership.</div></div>
-        </div>
-      </div>
+        <button type="submit" class="ptn-submit">Submit Partner Enquiry</button>
+      </form>
+      <div id="ptn-msg" class="ptn-msg"></div>
     </section>
   </main>
 
@@ -219,7 +156,7 @@
       const f = e.target;
       const msg = document.getElementById("ptn-msg");
       msg.textContent = "Submitting your partner enquiry...";
-      msg.style.color = "#334155";
+      msg.style.color = "#374151";
       try {
         const res = await fetch("/api/public/partner-enquiry", {
           method: "POST",
@@ -236,7 +173,7 @@
         });
         const data = await res.json();
         if (data && data.ok) {
-          msg.innerHTML = "✅ Enquiry received! Your Reference ID is <strong>" + (data.reference_id || "") + "</strong>.";
+          msg.innerHTML = "✅ Thank you! Your partner enquiry has been received. Reference ID: <strong>" + (data.reference_id || "") + "</strong>";
           msg.style.color = "#166534";
           f.reset();
         } else {

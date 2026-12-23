@@ -323,16 +323,6 @@ DEFAULT_OTHER_POLICIES = {
             '<h2>3. Order Tracking</h2><p><strong>[TRACKING &amp; COURIER DETAILS PLACEHOLDER]</strong></p>'
         ),
     },
-    "disclaimer": {
-        "title": "Disclaimer",
-        "html": (
-            '<div class="arv-policy-notice"><strong>Placeholder Notice:</strong> Review and update this disclaimer with your verified legal details via the Admin Portal.</div>'
-            '<h2>1. General Information</h2><p>The information provided on the AR VISION Eye Care website is for general informational and shopping purposes only. While we strive to keep catalog, pricing, and availability details accurate, occasional typographical or inventory errors may occur.</p>'
-            '<h2>2. Optical &amp; Medical Advice</h2><p>Website content, frame guides, and AI assistant responses do not constitute professional medical diagnosis or prescription advice. Please consult a qualified optometrist or eye-care professional for clinical eye examinations and prescriptions.</p>'
-            '<h2>3. Product Representation</h2><p>Product images are for illustrative purposes; actual frame colors and finishes may vary slightly depending on your screen settings and lighting conditions.</p>'
-            '<h2>4. External Links</h2><p>This website may contain links to third-party sites. AR VISION Eye Care does not control or endorse the content, privacy practices, or availability of external websites.</p>'
-        ),
-    },
     "contact-us": {
         "title": "Contact Us",
         "html": (
@@ -344,6 +334,16 @@ DEFAULT_OTHER_POLICIES = {
             '<li><strong>Phone:</strong> [SUPPORT PHONE PLACEHOLDER]</li>'
             '<li><strong>Hours:</strong> [OPERATING HOURS PLACEHOLDER]</li>'
             '</ul>'
+        ),
+    },
+    "disclaimer": {
+        "title": "Disclaimer",
+        "html": (
+            '<div class="arv-policy-notice"><strong>Placeholder Notice:</strong> Update this Disclaimer with your verified legal terms via the Admin Portal.</div>'
+            '<h2>1. General Information</h2><p>The information provided on the AR VISION Eye Care website is for general informational and shopping purposes only.</p>'
+            '<h2>2. Optical &amp; Eye Care Advice</h2><p>Website content, frame guides, and AI assistant responses do not replace a professional in-person eye examination by a qualified optometrist or ophthalmologist.</p>'
+            '<h2>3. Product &amp; Pricing Accuracy</h2><p>We strive to display accurate product details, availability, and pricing. However, occasional typographical or inventory errors may occur. <strong>[PRICING &amp; LIABILITY DISCLAIMER PLACEHOLDER]</strong></p>'
+            '<h2>4. External Links</h2><p>Links to external services are provided for convenience. AR VISION Eye Care is not responsible for the content or privacy practices of third-party websites.</p>'
         ),
     },
 }
@@ -751,7 +751,7 @@ def save_banner_config(conn, body, actor="admin"):
 
 def save_policy(conn, body, actor="admin"):
     slug = str(body.get("slug") or "").strip().lower()
-    allowed = {"privacy-policy", "cookie-policy", "terms-and-conditions", "return-refund-policy", "shipping-policy", "disclaimer", "contact-us"}
+    allowed = {"privacy-policy", "cookie-policy", "terms-and-conditions", "return-refund-policy", "shipping-policy", "contact-us", "disclaimer"}
     if slug not in allowed:
         return {"ok": False, "error": "Invalid policy slug"}
 

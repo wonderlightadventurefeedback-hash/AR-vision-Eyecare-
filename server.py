@@ -126,8 +126,8 @@ class LenskartHandler(BaseHTTPRequestHandler):
         if clean_path in (
             "return-refund-policy", "return-refund-policy.html",
             "shipping-policy", "shipping-policy.html",
-            "disclaimer", "disclaimer.html",
             "contact-us", "contact-us.html",
+            "disclaimer", "disclaimer.html",
         ):
             return self.serve_template("views/policy_page.html", send_body)
 
