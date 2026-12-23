@@ -36,7 +36,8 @@
 
   <script>
     (async function () {
-      const slug = (window.location.pathname || "").replace(/^\/+|\/+$/g, "").replace(/\.html$/i, "") || "terms-and-conditions";
+      let slug = (window.location.pathname || "").replace(/^\/+|\/+$/g, "").replace(/\.html$/i, "") || "terms-and-conditions";
+      if (slug === "terms-conditions") slug = "terms-and-conditions";
       try {
         const res = await fetch("/api/public/policy/" + encodeURIComponent(slug), { cache: "no-store" });
         const data = await res.json();

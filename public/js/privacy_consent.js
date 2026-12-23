@@ -415,6 +415,23 @@
 
     const existingFooter = document.querySelector("footer");
     if (existingFooter && existingFooter.parentNode) {
+      // Wire existing footer LEGAL links so they open our real pages & Cookie Settings panel
+      existingFooter.querySelectorAll("a, button").forEach((el) => {
+        const label = (el.textContent || "").trim().toLowerCase();
+        if (label === "cookie settings") {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openModal("customize");
+          });
+        } else if (label === "terms & conditions" && el.tagName === "A") {
+          el.setAttribute("href", "/terms-and-conditions");
+        } else if (label === "privacy policy" && el.tagName === "A") {
+          el.setAttribute("href", "/privacy-policy");
+        } else if (label === "disclaimer" && el.tagName === "A") {
+          el.setAttribute("href", "/disclaimer");
+        }
+      });
       existingFooter.insertAdjacentElement("afterend", strip);
     } else {
       document.body.appendChild(strip);

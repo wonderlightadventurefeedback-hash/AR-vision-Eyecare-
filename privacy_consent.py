@@ -336,6 +336,16 @@ DEFAULT_OTHER_POLICIES = {
             '</ul>'
         ),
     },
+    "disclaimer": {
+        "title": "Disclaimer",
+        "html": (
+            '<div class="arv-policy-notice"><strong>Placeholder Notice:</strong> Update this Disclaimer with your verified legal terms via the Admin Portal.</div>'
+            '<h2>General Information</h2>'
+            '<p>Product images, descriptions, and informational guides on AR VISION Eye Care are provided for general reference. Optical prescriptions should be verified by a qualified eye-care professional.</p>'
+            '<h2>Business &amp; Legal Notice</h2>'
+            '<p><strong>[DISCLAIMER &amp; LIABILITY TERMS PLACEHOLDER]</strong></p>'
+        ),
+    },
 }
 
 
@@ -741,7 +751,7 @@ def save_banner_config(conn, body, actor="admin"):
 
 def save_policy(conn, body, actor="admin"):
     slug = str(body.get("slug") or "").strip().lower()
-    allowed = {"privacy-policy", "cookie-policy", "terms-and-conditions", "return-refund-policy", "shipping-policy", "contact-us"}
+    allowed = {"privacy-policy", "cookie-policy", "terms-and-conditions", "return-refund-policy", "shipping-policy", "contact-us", "disclaimer"}
     if slug not in allowed:
         return {"ok": False, "error": "Invalid policy slug"}
 
