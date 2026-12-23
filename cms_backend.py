@@ -563,11 +563,73 @@ def log_audit(conn, admin_username, action, entity_type, entity_id, details, ip=
     conn.commit()
 
 
+def _admin_token_secret():
+    env_sec = os.environ.get("ADMIN_SESSION_SECRET") or os.environ.get("SECRET_KEY") or ""
+    if env_sec:
+        return env_sec.encode("utf-8")
+    # Derive deterministic secret from bundled admin salt/password hash so all Vercel instances agree
+    try:
+        conn = get_db()
+        r = conn.execute("SELECT salt FROM admins ORDER BY id ASC LIMIT 1").fetchone()
+        conn.close()
+        if r and r["salt"]:
+            return ("arvision-adm-" + str(r["salt"])).encode("utf-8")
+    except Exception:
+        pass
+    return b"arvision-admin-fallback-secret"
+
+
+def _sign_admin_token(admin_id, expires_ts):
+    import hmac
+    payload = base64.urlsafe_b64encode(
+        json.dumps({"aid": int(admin_id), "exp": int(expires_ts), "jti": uuid.uuid4().hex[:10]}).encode("utf-8")
+    ).decode("ascii")
+    sig = hmac.new(_admin_token_secret(), payload.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"arv1.{payload}.{sig}"
+
+
+def _verify_stateless_admin_token(token):
+    import hmac
+    if not token or not token.startswith("arv1."):
+        return None
+    parts = token.split(".", 2)
+    if len(parts) != 3:
+        return None
+    _, payload, sig = parts
+    expected = hmac.new(_admin_token_secret(), payload.encode("ascii"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, sig):
+        return None
+    try:
+        data = json.loads(base64.urlsafe_b64decode(payload.encode("ascii")).decode("utf-8"))
+        if int(data.get("exp") or 0) < int(time.time()):
+            return None
+        aid = int(data.get("aid") or 0)
+        if not aid:
+            return None
+        conn = get_db()
+        arow = conn.execute("""
+            SELECT id as admin_id, username, email, full_name, role, permissions_json, two_fa_enabled
+            FROM admins WHERE id = ? AND status = 'active'
+        """, (aid,)).fetchone()
+        conn.close()
+        if not arow:
+            return None
+        d = dict(arow)
+        d["token"] = token
+        d["two_fa_verified"] = 1
+        d["expires_at"] = float(data.get("exp"))
+        return d
+    except Exception:
+        return None
+
+
 def verify_admin_request(headers):
     auth = headers.get("Authorization", "")
     token = ""
     if auth.startswith("Bearer "):
         token = auth[7:].strip()
+    if not token:
+        token = str(headers.get("X-Admin-Token") or "").strip()
     if not token:
         return None
     conn = get_db()
@@ -578,13 +640,13 @@ def verify_admin_request(headers):
         WHERE s.token = ? AND a.status = 'active'
     """, (token,)).fetchone()
     conn.close()
-    if not row:
-        return None
-    if row["expires_at"] < time.time():
-        return None
-    if not row["two_fa_verified"]:
-        return None
-    return dict(row)
+    if row:
+        if row["expires_at"] < time.time():
+            return None
+        if not row["two_fa_verified"]:
+            return None
+        return dict(row)
+    return _verify_stateless_admin_token(token)
 
 
 def has_permission(admin_user, perm):
@@ -1863,8 +1925,8 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                     log_audit(conn, row["username"], "2FA_FAILED", "auth", row["id"], "Invalid 2FA code", client_ip)
                     return send_json(401, {"ok": False, "error": "Invalid 6-digit 2FA verification code"})
 
-            token = uuid.uuid4().hex + uuid.uuid4().hex
             expires = now_ts + 86400 * 7
+            token = _sign_admin_token(row["id"], expires)
             conn.execute("""
                 INSERT INTO sessions (token, admin_id, ip_address, user_agent, two_fa_verified, expires_at, created_at)
                 VALUES (?, ?, ?, ?, 1, ?, ?)
