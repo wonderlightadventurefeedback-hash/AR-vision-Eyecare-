@@ -1625,6 +1625,41 @@
   }
 }
 
+/* Tablet refinements (768px–1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .arv-trust-strip {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 12px !important;
+  }
+  .arv-scheduled-hero {
+    min-height: 290px !important;
+  }
+  .arv-hero-copy {
+    padding: 28px 26px !important;
+  }
+}
+
+/* Small mobile refinements (320px–374px) */
+@media (max-width: 374px) {
+  .ar-vision-logo-img {
+    height: 32px !important;
+    max-width: 86px !important;
+  }
+  body:not(.workable-page) .arv-glass-nav-pill {
+    max-width: calc(100vw - 102px) !important;
+    gap: 2px !important;
+  }
+  .arv-glass-auth-btn span {
+    display: none !important;
+  }
+  .arv-trust-strip {
+    grid-template-columns: 1fr !important;
+  }
+  .arv-mobile-nav-link {
+    font-size: 9.5px !important;
+  }
+}
+
 /* Frosted-Glass 6-Digit Capsule OTP UX + Polished Client Details Form */
 .arv-otp-glass-modal {
   position: absolute;
