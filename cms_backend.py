@@ -17,14 +17,33 @@ import ai_chatbot
 import enterprise_suite
 import ar_vision_upgrade
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_DIR = os.path.join(BASE_DIR, "app_data")
-DB_PATH = os.path.join(DB_DIR, "cms.db")
-UPLOAD_DIR = os.path.join(BASE_DIR, "public", "uploads")
-CATALOG_PATH = os.path.join(DB_DIR, "catalog.json")
+import shutil
 
-os.makedirs(DB_DIR, exist_ok=True)
-os.makedirs(UPLOAD_DIR, exist_ok=True)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+_SRC_DB_DIR = os.path.join(BASE_DIR, "app_data")
+_IS_READONLY = bool(os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME") or not os.access(BASE_DIR, os.W_OK))
+
+if _IS_READONLY:
+    DB_DIR = "/tmp/arvision_data"
+    UPLOAD_DIR = "/tmp/arvision_uploads"
+    os.makedirs(DB_DIR, exist_ok=True)
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    for _fn in ("cms.db", "catalog.json"):
+        _src_f = os.path.join(_SRC_DB_DIR, _fn)
+        _dst_f = os.path.join(DB_DIR, _fn)
+        if os.path.isfile(_src_f) and not os.path.isfile(_dst_f):
+            try:
+                shutil.copy2(_src_f, _dst_f)
+            except Exception:
+                pass
+else:
+    DB_DIR = _SRC_DB_DIR
+    UPLOAD_DIR = os.path.join(BASE_DIR, "public", "uploads")
+    os.makedirs(DB_DIR, exist_ok=True)
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+DB_PATH = os.path.join(DB_DIR, "cms.db")
+CATALOG_PATH = os.path.join(DB_DIR, "catalog.json")
 
 _CATALOG_LOCK = threading.Lock()
 

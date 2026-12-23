@@ -12,10 +12,14 @@ import tempfile
 import urllib.parse
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_DIR = os.path.join(BASE_DIR, "app_data")
+if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME") or not os.access(BASE_DIR, os.W_OK):
+    DB_DIR = "/tmp/arvision_data"
+    BACKUP_DIR = "/tmp/arvision_backups"
+else:
+    DB_DIR = os.path.join(BASE_DIR, "app_data")
+    BACKUP_DIR = os.path.join(DB_DIR, "backups")
 DB_PATH = os.path.join(DB_DIR, "cms.db")
 CATALOG_PATH = os.path.join(DB_DIR, "catalog.json")
-BACKUP_DIR = os.path.join(DB_DIR, "backups")
 os.makedirs(BACKUP_DIR, exist_ok=True)
 
 
