@@ -484,12 +484,56 @@ def generate_pdf_receipt_bytes(receipt):
     return bytes(pdf)
 
 
+def _otp_signing_secret(conn):
+    import os
+    env_sec = os.environ.get("OTP_SIGNING_SECRET") or os.environ.get("SECRET_KEY") or ""
+    if env_sec:
+        return env_sec.encode("utf-8")
+    try:
+        import email_marketing
+        s = email_marketing.get_email_settings(conn)
+        seed = str(s.get("smtp_password") or s.get("sender_email") or "arvision-otp-key")
+    except Exception:
+        seed = "arvision-otp-key"
+    return seed.encode("utf-8")
+
+
+def _sign_otp_token(conn, email_addr, otp_code, exp_ts):
+    import hmac, hashlib, base64
+    msg = f"{email_addr}|{otp_code}|{int(exp_ts)}".encode("utf-8")
+    sig = hmac.new(_otp_signing_secret(conn), msg, hashlib.sha256).hexdigest()
+    raw = json.dumps({"e": email_addr, "x": int(exp_ts), "s": sig}).encode("utf-8")
+    return base64.urlsafe_b64encode(raw).decode("ascii")
+
+
+def _verify_otp_token(conn, token, email_addr, code):
+    import hmac, hashlib, base64, time as _time
+    if not token:
+        return False, "missing"
+    try:
+        data = json.loads(base64.urlsafe_b64decode(str(token).encode("ascii")).decode("utf-8"))
+        if str(data.get("e") or "").lower() != email_addr:
+            return False, "mismatch"
+        exp_ts = int(data.get("x") or 0)
+        if exp_ts < int(_time.time()):
+            return False, "expired"
+        msg = f"{email_addr}|{code}|{exp_ts}".encode("utf-8")
+        expected = hmac.new(_otp_signing_secret(conn), msg, hashlib.sha256).hexdigest()
+        if hmac.compare_digest(expected, str(data.get("s") or "")):
+            return True, "ok"
+        return False, "invalid"
+    except Exception:
+        return False, "invalid"
+
+
 def send_signup_email_otp(conn, email, full_name, signup_payload=None):
+    import time as _time
     email_addr = (email or "").strip().lower()
     if not email_addr or "@" not in email_addr or "." not in email_addr.split("@")[-1]:
         return {"ok": False, "error": "Please enter a valid email address."}
 
     otp_code = f"{random.randint(100000, 999999)}"
+    exp_ts = int(_time.time()) + 300
     expires_dt = datetime.datetime.now() + datetime.timedelta(minutes=5)
     expires_at = expires_dt.strftime("%Y-%m-%d %H:%M:%S")
     payload_str = json.dumps(signup_payload or {})
@@ -532,15 +576,17 @@ def send_signup_email_otp(conn, email, full_name, signup_payload=None):
     except Exception as ex:
         return {"ok": False, "error": f"Email delivery error: {ex}"}
 
+    otp_token = _sign_otp_token(conn, email_addr, otp_code, exp_ts)
     return {
         "ok": True,
-        "message": f"6-digit verification OTP sent from infoarvisioneyecare@gmail.com to {email_addr}.",
+        "otp_token": otp_token,
+        "message": f"6-digit verification OTP sent to {email_addr}. Please check your Inbox and Spam folder.",
     }
 
 
-def verify_signup_email_otp(conn, email, otp_code):
+def verify_signup_email_otp(conn, email, otp_code, otp_token=""):
     email_addr = (email or "").strip().lower()
-    code = re_digits = "".join(ch for ch in str(otp_code or "") if ch.isdigit())
+    code = "".join(ch for ch in str(otp_code or "") if ch.isdigit())
     if len(code) != 6:
         return {"ok": False, "error": "Please enter the exact 6-digit verification OTP."}
 
@@ -555,20 +601,29 @@ def verify_signup_email_otp(conn, email, otp_code):
         (email_addr,),
     ).fetchone()
 
-    if not row:
-        return {"ok": False, "error": "No pending OTP found for this email. Please click Verify Mail again."}
-    if row["expires_at"] < now_iso():
-        return {"ok": False, "error": "This OTP has expired. Please request a new 6-digit OTP."}
-    if row["otp_code"] != code:
+    if row:
+        if row["expires_at"] < now_iso():
+            return {"ok": False, "error": "This OTP has expired. Please request a new 6-digit OTP."}
+        if row["otp_code"] != code:
+            return {"ok": False, "error": "Incorrect 6-digit OTP. Email not verified."}
+        cur.execute("UPDATE email_otp_verifications SET verified = 1 WHERE id = ?", (row["id"],))
+        conn.commit()
+        try:
+            payload = json.loads(row["payload_json"] or "{}")
+        except Exception:
+            payload = {}
+        return {"ok": True, "payload": payload}
+
+    # Stateless fallback for multi-instance serverless hosts (e.g., Vercel) where /tmp DB isn't shared
+    if otp_token:
+        ok, reason = _verify_otp_token(conn, otp_token, email_addr, code)
+        if ok:
+            return {"ok": True, "payload": {}}
+        if reason == "expired":
+            return {"ok": False, "error": "This OTP has expired. Please request a new 6-digit OTP."}
         return {"ok": False, "error": "Incorrect 6-digit OTP. Email not verified."}
 
-    cur.execute("UPDATE email_otp_verifications SET verified = 1 WHERE id = ?", (row["id"],))
-    conn.commit()
-    try:
-        payload = json.loads(row["payload_json"] or "{}")
-    except Exception:
-        payload = {}
-    return {"ok": True, "payload": payload}
+    return {"ok": False, "error": "No pending OTP found for this email. Please click Verify Mail again."}
 
 
 def compute_order_level(total_orders):

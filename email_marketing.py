@@ -817,20 +817,49 @@ def _build_mime_message(settings, to_email, subject, html_body, attachments=None
 
 
 def _send_via_smtp(settings, to_email, subject, html_body, attachments=None):
-    host = settings.get("smtp_host") or "smtp.gmail.com"
-    port = int(settings.get("smtp_port") or 587)
-    user = settings.get("smtp_user") or settings.get("sender_email") or OFFICIAL_SENDER_EMAIL
-    pw = settings.get("smtp_password") or ""
+    import ssl
+    host = os.environ.get("SMTP_HOST") or settings.get("smtp_host") or "smtp.gmail.com"
+    port = int(os.environ.get("SMTP_PORT") or settings.get("smtp_port") or 587)
+    user = os.environ.get("SMTP_USER") or settings.get("smtp_user") or settings.get("sender_email") or OFFICIAL_SENDER_EMAIL
+    pw = str(os.environ.get("SMTP_PASSWORD") or settings.get("smtp_password") or "").replace(" ", "").strip()
     use_tls = bool(settings.get("smtp_use_tls", True))
-    sender_email = settings.get("sender_email") or user or OFFICIAL_SENDER_EMAIL
+    sender_email = os.environ.get("SMTP_FROM") or settings.get("sender_email") or user or OFFICIAL_SENDER_EMAIL
+
+    if not pw:
+        raise RuntimeError("SMTP password is not configured. Set it in Admin Portal Email Settings or SMTP_PASSWORD env var.")
 
     msg = _build_mime_message(settings, to_email, subject, html_body, attachments=attachments)
-    with smtplib.SMTP(host, port, timeout=15) as server:
-        if use_tls:
-            server.starttls()
-        if user and pw:
-            server.login(user, pw)
-        server.sendmail(sender_email, [to_email], msg.as_string())
+    ctx = ssl.create_default_context()
+
+    # Try configured port first, then automatically fall back between 587 (STARTTLS) and 465 (SSL)
+    attempts = [(port, "ssl" if port == 465 else ("starttls" if use_tls else "plain"))]
+    if port == 587:
+        attempts.append((465, "ssl"))
+    elif port == 465:
+        attempts.append((587, "starttls"))
+
+    last_err = None
+    for att_port, mode in attempts:
+        try:
+            if mode == "ssl":
+                with smtplib.SMTP_SSL(host, att_port, timeout=15, context=ctx) as server:
+                    server.ehlo()
+                    if user and pw:
+                        server.login(user, pw)
+                    server.sendmail(sender_email, [to_email], msg.as_string())
+            else:
+                with smtplib.SMTP(host, att_port, timeout=15) as server:
+                    server.ehlo()
+                    if mode == "starttls":
+                        server.starttls(context=ctx)
+                        server.ehlo()
+                    if user and pw:
+                        server.login(user, pw)
+                    server.sendmail(sender_email, [to_email], msg.as_string())
+            return
+        except Exception as e:
+            last_err = e
+    raise last_err
 
 
 def _send_via_gmail_oauth2(conn, settings, to_email, subject, html_body, attachments=None):

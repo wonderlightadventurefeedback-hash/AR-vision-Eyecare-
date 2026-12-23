@@ -1153,6 +1153,7 @@
             btn.textContent = "Verify Mail & Send 6-Digit OTP";
             return window.LK.toast(data.error || "Could not send verification OTP.");
           }
+          window._arvOtpToken = data.otp_token || "";
           if (emailLbl) emailLbl.textContent = email;
           if (otpBox) otpBox.style.display = "flex";
           if (otpStatus) {
@@ -1163,7 +1164,7 @@
           startOtpCountdown();
           btn.disabled = false;
           btn.textContent = "Verify Mail & Send 6-Digit OTP";
-          window.LK.toast("6-digit OTP sent from infoarvisioneyecare@gmail.com!");
+          window.LK.toast(data.message || "6-digit OTP sent! Please check your Inbox and Spam folder.");
         } catch (e) {
           btn.disabled = false;
           btn.textContent = "Verify Mail & Send 6-Digit OTP";
@@ -1208,6 +1209,7 @@
               body: JSON.stringify({
                 email: email,
                 otp: otp,
+                otp_token: window._arvOtpToken || "",
                 username: uname,
                 full_name: displayName,
                 mobile: mobile,
