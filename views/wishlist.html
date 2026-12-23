@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<title>My Wishlist | AR Vision Eye Care</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/public/css/workable.css?v=18">
+</head>
+<body class="workable-page">
+
+  <!-- Header -->
+  <header class="lk-header">
+    <div class="lk-nav-bar">
+      <a href="/" class="lk-logo" title="AR Vision Eye Care"><img src="/public/images/ar-vision-logo.png" alt="AR Vision Eye Care" class="ar-vision-logo-img"></a>
+      <ul class="lk-nav-links">
+        <li><a href="/eyeglasses.html">EYEGLASSES</a></li>
+        <li><a href="/sunglasses.html">SUNGLASSES</a></li>
+        <li><a href="/eyeglasses.html?category=screen">SCREEN GLASSES</a></li>
+        <li><a href="/eyeglasses.html?gender=Kids">KIDS GLASSES</a></li>
+        <li><a href="/contact-lenses">CONTACT LENSES</a></li>
+        <li><a href="/stores">STORE LOCATOR</a></li>
+      </ul>
+      <div class="lk-header-actions">
+        <button class="lk-search-btn" id="btn-open-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Search frames, brands...</span>
+        </button>
+        <a href="/wishlist" class="lk-icon-btn" data-analytics-target-id="wishlist" title="Wishlist" style="color:#14805E;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span>Wishlist</span>
+        </a>
+        <a href="/cart" class="lk-icon-btn" data-analytics-target-id="cart" title="Shopping Cart">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>Cart</span>
+        </a>
+        <button class="lk-icon-btn" id="desktop-home-account-trigger" title="Account">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Sign In</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main style="max-width:1440px;margin:32px auto;padding:0 24px;">
+    <h1 style="margin:0 0 8px 0;font-size:24px;color:#0B4635;">My Saved Frames ❤️</h1>
+    <p style="margin:0 0 24px 0;color:#64748b;font-size:14px;">Items you've added to your wishlist</p>
+
+    <div id="wishlist-grid" class="lk-product-grid">
+      <!-- Rendered dynamically -->
+    </div>
+  </main>
+
+  <script src="/public/js/companion.js"></script>
+  <script>
+    let liveStockMap = {};
+
+    async function loadWishlistStock() {
+      try {
+        const res = await fetch("/api/products", { cache: "no-store" });
+        const products = await res.json();
+        if (Array.isArray(products)) {
+          liveStockMap = {};
+          products.forEach((p) => { liveStockMap[p.id] = p; });
+        }
+      } catch (e) {}
+      renderWishlist();
+    }
+
+    function renderWishlist() {
+      const wish = window.LK.getWishlist();
+      const grid = document.getElementById("wishlist-grid");
+
+      if (wish.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1/-1; background: white; padding: 60px 20px; border-radius: 12px; text-align: center; box-shadow: var(--lk-shadow);">
+            <div style="font-size: 48px; margin-bottom: 16px;">🤍</div>
+            <h2 style="margin: 0 0 8px 0; color: #0B4635;">Your wishlist is empty</h2>
+            <p style="color: #64748b; margin-bottom: 24px;">Save your favorite eyeglasses & sunglasses to track prices</p>
+            <a href="/eyeglasses.html" class="lk-btn-primary" style="display: inline-block; padding: 12px 28px; text-decoration: none;">Explore Catalog</a>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = wish.map(p => {
+        const live = liveStockMap[p.id];
+        const stock = live ? Math.max(0, Number(live.stock ?? 0)) : 99;
+        const isOos = stock <= 0;
+        return `
+        <div class="lk-card" style="${isOos ? 'border:1px solid #fecaca;' : ''}">
+          ${isOos ? `<span class="lk-card-badge" style="background:#dc2626;color:#fff;">OUT OF STOCK</span>` : ''}
+          <button class="lk-wish-btn active" onclick="removeWish('${p.id}')" title="Remove">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+          <div class="lk-card-img-wrap" style="position:relative;">
+            <img src="${p.image}" alt="${p.name}" style="${isOos ? 'opacity:0.6;filter:grayscale(35%);' : ''}" />
+          </div>
+          <div class="lk-card-body">
+            <div class="lk-card-brand">${p.brand}</div>
+            <h3 class="lk-card-title">${p.name}</h3>
+            <div style="margin:4px 0 8px 0;font-size:12px;font-weight:700;color:${isOos ? '#b91c1c' : (stock <= 5 ? '#b45309' : '#047857')};">
+              ${isOos ? '🚫 Out of Stock' : (stock <= 5 ? `⚠️ Only ${stock} left in stock` : `✅ In Stock (${stock} available)`)}
+            </div>
+            <div class="lk-card-price-row">
+              <span class="lk-price">₹${p.price}</span>
+              <span class="lk-mrp">₹${p.mrp}</span>
+            </div>
+            <div style="display:flex;gap:10px;">
+              ${isOos
+                ? `<button class="lk-btn-primary" disabled style="flex:1;background:#94a3b8;color:#fff;cursor:not-allowed;">Out of Stock</button>`
+                : `<button class="lk-btn-primary" style="flex:1;" onclick="moveToCart('${p.id}')">Move to Cart 🛒</button>`}
+              <button class="lk-btn-secondary" style="flex:0.4;" onclick="removeWish('${p.id}')">Remove</button>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join("");
+    }
+
+    window.removeWish = function(id) {
+      const wish = window.LK.getWishlist();
+      const p = wish.find(i => i.id === id);
+      if (p) {
+        window.LK.toggleWishlist(p);
+        renderWishlist();
+      }
+    };
+
+    window.moveToCart = function(id) {
+      const wish = window.LK.getWishlist();
+      const p = wish.find(i => i.id === id);
+      if (p) {
+        const live = liveStockMap[id] || p;
+        if (window.LK.addToCart(live)) {
+          window.LK.toggleWishlist(p);
+          renderWishlist();
+        }
+      }
+    };
+
+    loadWishlistStock();
+  </script>
+</body>
+</html>

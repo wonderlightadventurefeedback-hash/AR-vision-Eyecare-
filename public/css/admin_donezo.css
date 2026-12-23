@@ -1,0 +1,667 @@
+/* ============================================================================
+   AR VISION CMS — DONEZO-INSPIRED LIGHT EMERALD SAAS ADMIN THEME
+   Crisp #F4F5F7 canvas, #FFFFFF 20px-radius cards, #FAFAFA sidebar with left
+   emerald indicator bar, deep forest emerald hero KPI card & pill CTAs.
+   Preserves 100% of all 25 Admin Portal tabs, modals, tables, and workflows.
+   ============================================================================ */
+
+:root {
+  --adm-bg: #F4F5F7 !important;
+  --adm-surface: #FAFAFA !important;
+  --adm-card: #FFFFFF !important;
+  --adm-card-hover: #F9FAFB !important;
+  --adm-border: #E4E7EC !important;
+  --adm-border-subtle: #EAECF0 !important;
+  --adm-emerald: #14533C !important;
+  --adm-emerald-mid: #176D4B !important;
+  --adm-teal: #158057 !important;
+  --adm-gold: #14533C !important;
+  --adm-gold-soft: #ECFDF3 !important;
+  --adm-text: #101828 !important;
+  --adm-muted: #667085 !important;
+  --adm-danger: #D92D20 !important;
+  --adm-success: #067647 !important;
+  --adm-warning: #B54708 !important;
+  --adm-info: #175CD3 !important;
+  --adm-radius: 20px !important;
+  --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+body {
+  background: #F4F5F7 !important;
+  color: #101828 !important;
+  font-family: var(--font-sans) !important;
+}
+
+/* ============================================================================
+   1. LOGIN GATE (LIGHT EMERALD CLEAN SAAS)
+   ============================================================================ */
+#login-screen {
+  background: radial-gradient(circle at 18% 18%, rgba(23, 109, 75, 0.14) 0%, #F4F5F7 55%, #EBF3EF 100%) !important;
+}
+
+.login-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E4E7EC !important;
+  border-radius: 24px !important;
+  padding: 36px 34px !important;
+  box-shadow: 0 24px 60px rgba(16, 24, 40, 0.08) !important;
+}
+
+.login-logo img {
+  border: 1px solid #D0D5DD !important;
+  box-shadow: 0 4px 12px rgba(20, 83, 60, 0.14) !important;
+}
+
+#login-error {
+  background: #FEF3F2 !important;
+  border: 1px solid #FECDCA !important;
+  color: #B42318 !important;
+}
+
+/* ============================================================================
+   2. SIDEBAR (CRISP #FAFAFA + LEFT EMERALD ACTIVE BAR + DARK EMERALD CARD)
+   ============================================================================ */
+.adm-sidebar {
+  width: 262px !important;
+  background: #FAFAFA !important;
+  border-right: 1px solid #EAECF0 !important;
+  box-shadow: none !important;
+}
+
+.sidebar-brand {
+  padding: 20px 20px 16px !important;
+  border-bottom: 1px solid #F2F4F7 !important;
+}
+
+.sidebar-brand img {
+  height: 36px !important;
+  border: 1px solid #E4E7EC !important;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.08) !important;
+  border-radius: 10px !important;
+}
+
+.brand-text h1 {
+  color: #101828 !important;
+  font-size: 16.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.3px !important;
+}
+
+.brand-text span {
+  color: #667085 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+}
+
+.sidebar-nav {
+  padding: 10px 12px 14px !important;
+  gap: 2px !important;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 5px;
+}
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: #E4E7EC;
+  border-radius: 999px;
+}
+
+.sb-group-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #98A2B3;
+  padding: 12px 12px 6px;
+}
+
+.adm-sidebar.collapsed .sb-group-label,
+.adm-sidebar.collapsed .donezo-promo-card {
+  display: none !important;
+}
+
+.nav-btn {
+  position: relative !important;
+  padding: 9.5px 12px !important;
+  border-radius: 12px !important;
+  color: #667085 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border: none !important;
+  background: transparent !important;
+  gap: 11px !important;
+}
+
+.nav-btn:hover {
+  background: #F2F4F7 !important;
+  color: #101828 !important;
+}
+
+.nav-btn.active {
+  background: #EFF7F3 !important;
+  color: #101828 !important;
+  font-weight: 700 !important;
+  border: none !important;
+}
+
+.nav-btn.active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 6px;
+  bottom: 6px;
+  width: 4.5px;
+  border-radius: 0 6px 6px 0;
+  background: #14533C;
+}
+
+.nav-icon {
+  font-size: 15px !important;
+  width: 22px !important;
+  opacity: 0.85;
+}
+
+.nav-btn.active .nav-icon {
+  opacity: 1;
+}
+
+.sidebar-footer {
+  padding: 12px 14px 14px !important;
+  background: #FAFAFA !important;
+  border-top: 1px solid #F2F4F7 !important;
+}
+
+/* Signature Donezo Bottom-Left Dark Forest Emerald Card */
+.donezo-promo-card {
+  background: radial-gradient(circle at 85% 20%, rgba(34, 197, 94, 0.25) 0%, transparent 55%),
+              linear-gradient(155deg, #0D3D2B 0%, #07241A 65%, #041710 100%);
+  color: #FFFFFF;
+  border-radius: 18px;
+  padding: 16px 14px;
+  margin-bottom: 10px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(7, 36, 26, 0.2);
+}
+
+.donezo-promo-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(circle at 100% 100%, transparent 0, transparent 14px, rgba(52, 211, 153, 0.08) 15px, transparent 16px);
+  pointer-events: none;
+}
+
+.donezo-promo-title {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 4px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.donezo-promo-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 11px;
+  position: relative;
+  z-index: 1;
+}
+
+.donezo-promo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #176D4B;
+  color: #FFFFFF !important;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  position: relative;
+  z-index: 1;
+  transition: background 0.16s ease;
+}
+
+.donezo-promo-btn:hover {
+  background: #1D865D;
+}
+
+/* ============================================================================
+   3. TOP HEADER BAR (PILL SEARCH + ⌘F + CIRCULAR ICONS + PROFILE PILL)
+   ============================================================================ */
+.adm-topbar {
+  height: 74px !important;
+  background: #F4F5F7 !important;
+  backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid #EAECF0 !important;
+  padding: 0 28px !important;
+}
+
+.icon-btn {
+  background: #FFFFFF !important;
+  border: 1px solid #E4E7EC !important;
+  color: #344054 !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04) !important;
+  transition: all 0.16s ease !important;
+}
+
+.icon-btn:hover {
+  border-color: #14533C !important;
+  color: #14533C !important;
+  background: #EFF7F3 !important;
+}
+
+.topbar-search {
+  width: 340px !important;
+}
+
+.topbar-search input {
+  background: #FFFFFF !important;
+  border: 1px solid #E4E7EC !important;
+  color: #101828 !important;
+  padding: 10px 48px 10px 38px !important;
+  border-radius: 999px !important;
+  font-size: 13.5px !important;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04) !important;
+}
+
+.topbar-search input::placeholder {
+  color: #98A2B3 !important;
+}
+
+.topbar-search input:focus {
+  border-color: #176D4B !important;
+  box-shadow: 0 0 0 3px rgba(23, 109, 75, 0.12) !important;
+}
+
+.kbd-pill {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #F2F4F7;
+  color: #667085;
+  border: 1px solid #E4E7EC;
+  border-radius: 7px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.donezo-profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E4E7EC;
+  border-radius: 999px;
+  padding: 5px 14px 5px 6px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+}
+
+.donezo-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #176D4B, #0E4933);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13.5px;
+}
+
+/* ============================================================================
+   4. BUTTONS (DONEZO PILL STYLE)
+   ============================================================================ */
+.btn {
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  padding: 9px 18px !important;
+  font-size: 13px !important;
+}
+
+.btn-sm {
+  padding: 6px 13px !important;
+  font-size: 12px !important;
+}
+
+.btn-gold,
+.btn-emerald {
+  background: linear-gradient(135deg, #176D4B 0%, #0F4B35 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #0F4B35 !important;
+  box-shadow: 0 4px 12px rgba(20, 83, 60, 0.22) !important;
+}
+
+.btn-gold:hover,
+.btn-emerald:hover {
+  background: linear-gradient(135deg, #1B8058 0%, #14533C 100%) !important;
+  box-shadow: 0 6px 18px rgba(20, 83, 60, 0.3) !important;
+  transform: translateY(-1px) !important;
+}
+
+.btn-outline {
+  background: #FFFFFF !important;
+  color: #344054 !important;
+  border: 1px solid #D0D5DD !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04) !important;
+}
+
+.btn-outline:hover {
+  border-color: #14533C !important;
+  color: #14533C !important;
+  background: #F4FBF7 !important;
+}
+
+.btn-danger {
+  background: #FEF3F2 !important;
+  color: #B42318 !important;
+  border: 1px solid #FECDCA !important;
+}
+
+.btn-danger:hover {
+  background: #D92D20 !important;
+  color: #FFFFFF !important;
+  border-color: #D92D20 !important;
+}
+
+/* ============================================================================
+   5. CARDS, SECTION HEADERS & HERO EMERALD KPI CARD
+   ============================================================================ */
+.adm-content {
+  padding: 22px 28px 34px !important;
+}
+
+.section-header h2 {
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  color: #101828 !important;
+  letter-spacing: -0.5px !important;
+}
+
+.section-header p {
+  color: #667085 !important;
+  font-size: 13.5px !important;
+}
+
+.kpi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)) !important;
+  gap: 16px !important;
+}
+
+.kpi-card {
+  background: #FFFFFF !important;
+  border: 1px solid #EAECF0 !important;
+  border-radius: 20px !important;
+  padding: 20px 22px !important;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.03) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.07) !important;
+}
+
+/* Signature Donezo Top-Right Circular Arrow on every KPI Card */
+.kpi-card::after {
+  content: "↗";
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #E4E7EC;
+  background: #FFFFFF;
+  color: #101828;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kpi-label {
+  color: #344054 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: -0.1px !important;
+  padding-right: 34px;
+}
+
+.kpi-value {
+  font-size: 32px !important;
+  font-weight: 800 !important;
+  color: #101828 !important;
+  letter-spacing: -0.8px !important;
+  margin: 10px 0 8px !important;
+}
+
+.kpi-sub {
+  font-size: 12px !important;
+  color: #158057 !important;
+  font-weight: 600 !important;
+}
+
+/* Featured 1st KPI Card in every KPI Grid -> Signature Donezo Deep Emerald Card */
+.kpi-grid > .kpi-card:first-child {
+  background: linear-gradient(145deg, #176D4B 0%, #0E4933 100%) !important;
+  border-color: #0E4933 !important;
+  box-shadow: 0 12px 28px rgba(14, 73, 51, 0.24) !important;
+}
+
+.kpi-grid > .kpi-card:first-child::after {
+  background: #FFFFFF !important;
+  border-color: transparent !important;
+  color: #0E4933 !important;
+}
+
+.kpi-grid > .kpi-card:first-child .kpi-label {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.kpi-grid > .kpi-card:first-child .kpi-value {
+  color: #FFFFFF !important;
+}
+
+.kpi-grid > .kpi-card:first-child .kpi-sub {
+  color: #A7F3D0 !important;
+}
+
+/* Standard Cards */
+.card {
+  background: #FFFFFF !important;
+  border: 1px solid #EAECF0 !important;
+  border-radius: 20px !important;
+  padding: 22px !important;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.03) !important;
+  color: #101828 !important;
+}
+
+.card-title {
+  color: #101828 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.2px !important;
+}
+
+/* Signature Donezo Dark Emerald Tracker Card on Dashboard */
+.donezo-tracker-card {
+  background: radial-gradient(circle at 80% 15%, rgba(34, 197, 94, 0.28) 0%, transparent 55%),
+              linear-gradient(150deg, #0D3F2C 0%, #062117 70%, #03150E 100%) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.donezo-tracker-card .card-title {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+/* ============================================================================
+   6. FORMS, TABLES, BADGES, MODALS (HIGH-CONTRAST LIGHT SAAS)
+   ============================================================================ */
+.form-group label,
+.form-label {
+  color: #344054 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.form-control {
+  background: #FFFFFF !important;
+  border: 1px solid #D0D5DD !important;
+  color: #101828 !important;
+  border-radius: 12px !important;
+  padding: 10px 14px !important;
+  font-size: 13.5px !important;
+}
+
+.form-control::placeholder {
+  color: #98A2B3 !important;
+}
+
+.form-control:focus {
+  border-color: #176D4B !important;
+  box-shadow: 0 0 0 3px rgba(23, 109, 75, 0.14) !important;
+}
+
+table.adm-table th {
+  background: #F9FAFB !important;
+  color: #475467 !important;
+  border-bottom: 1px solid #EAECF0 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+}
+
+table.adm-table td {
+  color: #101828 !important;
+  border-bottom: 1px solid #F2F4F7 !important;
+}
+
+table.adm-table tr:hover td {
+  background: #F9FAFB !important;
+}
+
+/* Crisp Light-Mode Badges */
+.badge {
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  padding: 3.5px 10px !important;
+  font-size: 11px !important;
+}
+
+.badge-success {
+  background: #ECFDF3 !important;
+  color: #067647 !important;
+  border: 1px solid #ABEFC6 !important;
+}
+
+.badge-warning {
+  background: #FFFAEB !important;
+  color: #B54708 !important;
+  border: 1px solid #FEDF89 !important;
+}
+
+.badge-danger {
+  background: #FEF3F2 !important;
+  color: #B42318 !important;
+  border: 1px solid #FECDCA !important;
+}
+
+.badge-gold {
+  background: #EFF7F3 !important;
+  color: #14533C !important;
+  border: 1px solid #A7E3C6 !important;
+}
+
+.badge-info {
+  background: #EFF8FF !important;
+  color: #175CD3 !important;
+  border: 1px solid #B2DDFF !important;
+}
+
+code {
+  background: #F2F4F7 !important;
+  color: #14533C !important;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* Modals */
+.modal-backdrop {
+  background: rgba(16, 24, 40, 0.45) !important;
+  backdrop-filter: blur(6px) !important;
+}
+
+.modal-box {
+  background: #FFFFFF !important;
+  border: 1px solid #EAECF0 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 24px 64px rgba(16, 24, 40, 0.18) !important;
+  color: #101828 !important;
+}
+
+.media-card {
+  background: #FFFFFF !important;
+  border: 1px solid #EAECF0 !important;
+  border-radius: 16px !important;
+}
+
+.media-thumb {
+  background: #F2F4F7 !important;
+}
+
+#adm-toast {
+  background: linear-gradient(135deg, #176D4B 0%, #0E4933 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: 0 12px 30px rgba(14, 73, 51, 0.3) !important;
+}
+
+/* Safeguard: Ensure any dark-mode inline boxes inside tabs stay cleanly styled on light background */
+.tab-pane [style*="rgba(255,255,255,0.03)"],
+.tab-pane [style*="rgba(255,255,255,0.04)"],
+.tab-pane [style*="rgba(255,255,255,0.06)"],
+.tab-pane [style*="rgba(0,0,0,0.2)"] {
+  background: #F9FAFB !important;
+  border-color: #EAECF0 !important;
+  color: #101828 !important;
+}
+
+.tab-pane [style*="color:#fff"],
+.tab-pane [style*="color: #fff"] {
+  color: #101828 !important;
+}
+
+/* Keep white text ONLY inside intentionally dark emerald elements */
+.donezo-tracker-card *,
+.donezo-promo-card *,
+.kpi-grid > .kpi-card:first-child *,
+.btn-gold *,
+.btn-emerald * {
+  color: inherit;
+}
+
+.donezo-tracker-card [style*="color:#fff"],
+.kpi-grid > .kpi-card:first-child .kpi-value {
+  color: #FFFFFF !important;
+}

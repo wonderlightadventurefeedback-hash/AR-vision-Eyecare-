@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: ar-vision-wonderlight-portal
+    env: python
+    plan: free
+    buildCommand: ""
+    startCommand: python server.py $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9

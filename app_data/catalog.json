@@ -1,0 +1,27 @@
+[
+  {
+    "name": "adgfhgjh",
+    "brand": "AR Vision Air",
+    "category": "eyeglasses",
+    "shape": "Aviator",
+    "price": 1999,
+    "mrp": 3500,
+    "sku": "ARV-1797341718",
+    "barcode": "8901234179734",
+    "cost_price": 1099,
+    "gst_rate": 12.0,
+    "stock": 15,
+    "gender": "Unisex",
+    "tag": "New Arrival",
+    "image": "/static5.lenskart.com/media/uploads/desktop-home/new-assets/shapes/eyeglasses/aviator.jpg",
+    "frameType": "Full Rim",
+    "material": "Titanium & Acetate",
+    "color": "Emerald Gold",
+    "size": "Medium \u2022 52-18-140",
+    "description": "Precision crafted eyewear from AR Vision Eye Care with anti-glare UV400 protection.",
+    "id": "lk-1797341718",
+    "rating": 4.8,
+    "reviews": 120,
+    "supplier_name": "AR Vision Optical Works"
+  }
+]

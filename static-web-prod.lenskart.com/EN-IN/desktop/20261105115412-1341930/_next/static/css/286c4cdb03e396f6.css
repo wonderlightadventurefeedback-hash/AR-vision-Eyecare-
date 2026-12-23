@@ -1,0 +1,807 @@
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/d3e8962f4f556115-s.woff2) format("woff2");
+    unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/5d9fe68223a58b3f-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/9b8cdbc8de8fe84b-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/c49dcee81b580683-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/d3e8962f4f556115-s.woff2) format("woff2");
+    unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/5d9fe68223a58b3f-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/9b8cdbc8de8fe84b-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/c49dcee81b580683-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 800;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/d3e8962f4f556115-s.woff2) format("woff2");
+    unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 800;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/5d9fe68223a58b3f-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 800;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/9b8cdbc8de8fe84b-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: italic;
+    font-weight: 800;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/c49dcee81b580683-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/6fe53d21e6e7ebd8-s.woff2) format("woff2");
+    unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/8ebc6e9dde468c4a-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/9e7b0a821b9dfcb4-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/636a5ac981f94f8b-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/6fe53d21e6e7ebd8-s.woff2) format("woff2");
+    unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/8ebc6e9dde468c4a-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/9e7b0a821b9dfcb4-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/636a5ac981f94f8b-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/6fe53d21e6e7ebd8-s.woff2) format("woff2");
+    unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/8ebc6e9dde468c4a-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/9e7b0a821b9dfcb4-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans;
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/636a5ac981f94f8b-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Plus Jakarta Sans Fallback;
+    src: local("Arial");
+    ascent-override: 98.88%;
+    descent-override: 21.15%;
+    line-gap-override: 0.00%;
+    size-adjust: 104.98%
+}
+
+.__className_7ea520 {
+    font-family: Plus Jakarta Sans, Plus Jakarta Sans Fallback
+}
+
+.__variable_7ea520 {
+    --font-plus-jakarta: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback"
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/db9bfcd87f1d73a3-s.woff2) format("woff2");
+    unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/4e2312c98e240c05-s.p.woff2) format("woff2");
+    unicode-range: u+02d7, u+0303, u+0331, u+0e01-0e5b, u+200c-200d, u+25cc
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/feed52454563c595-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/f83e5507ec3854fa-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/8934311971e59087-s.woff2) format("woff2");
+    unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/bfdf244a9384e8b2-s.p.woff2) format("woff2");
+    unicode-range: u+02d7, u+0303, u+0331, u+0e01-0e5b, u+200c-200d, u+25cc
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/b10e9fa1144bb4fb-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/d13ab8ed065835e4-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/d8c0f620f258dcc1-s.woff2) format("woff2");
+    unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/5fcb63deed33aab6-s.p.woff2) format("woff2");
+    unicode-range: u+02d7, u+0303, u+0331, u+0e01-0e5b, u+200c-200d, u+25cc
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/e595057e1ab84c19-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/861fabf8a4ffc042-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/2b32cc5cb75c7a84-s.woff2) format("woff2");
+    unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/0d4277ce62acaedf-s.p.woff2) format("woff2");
+    unicode-range: u+02d7, u+0303, u+0331, u+0e01-0e5b, u+200c-200d, u+25cc
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/942c4903ae74b0f3-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/66c5464579bf95d1-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: IBM Plex Sans Thai Fallback;
+    src: local("Arial");
+    ascent-override: 110.31%;
+    descent-override: 52.78%;
+    line-gap-override: 0.00%;
+    size-adjust: 101.17%
+}
+
+.__className_742608 {
+    font-family: IBM Plex Sans Thai, IBM Plex Sans Thai Fallback;
+    font-style: normal
+}
+
+.__variable_742608 {
+    --font-ibm-plex-sans-thai: "IBM Plex Sans Thai", "IBM Plex Sans Thai Fallback"
+}
+
+@font-face {
+    font-family: Gantari;
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/2c091c4de415c680-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Gantari;
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/979ebbd56d20b2c0-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Gantari;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/2c091c4de415c680-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Gantari;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/979ebbd56d20b2c0-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Gantari;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/2c091c4de415c680-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Gantari;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/979ebbd56d20b2c0-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Gantari;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/2c091c4de415c680-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Gantari;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/979ebbd56d20b2c0-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Gantari;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/2c091c4de415c680-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Gantari;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/979ebbd56d20b2c0-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Gantari Fallback;
+    src: local("Arial");
+    ascent-override: 91.87%;
+    descent-override: 24.18%;
+    line-gap-override: 0.00%;
+    size-adjust: 103.41%
+}
+
+.__className_07f9ad {
+    font-family: Gantari, Gantari Fallback;
+    font-style: normal
+}
+
+.__variable_07f9ad {
+    --font-gantari: "Gantari", "Gantari Fallback"
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/19150647d2c2f572-s.woff2) format("woff2");
+    unicode-range: u+0301, u+0400-045f, u+0490-0491, u+04b0-04b1, u+2116
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/000030d1699f2fb3-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/1926da171a0ba1a5-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/78d0dd042ac6d54d-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/19150647d2c2f572-s.woff2) format("woff2");
+    unicode-range: u+0301, u+0400-045f, u+0490-0491, u+04b0-04b1, u+2116
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/000030d1699f2fb3-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/1926da171a0ba1a5-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/78d0dd042ac6d54d-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/19150647d2c2f572-s.woff2) format("woff2");
+    unicode-range: u+0301, u+0400-045f, u+0490-0491, u+04b0-04b1, u+2116
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/000030d1699f2fb3-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/1926da171a0ba1a5-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/78d0dd042ac6d54d-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/19150647d2c2f572-s.woff2) format("woff2");
+    unicode-range: u+0301, u+0400-045f, u+0490-0491, u+04b0-04b1, u+2116
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/000030d1699f2fb3-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/1926da171a0ba1a5-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/78d0dd042ac6d54d-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/47f136985ef5b5cb-s.woff2) format("woff2");
+    unicode-range: u+0301, u+0400-045f, u+0490-0491, u+04b0-04b1, u+2116
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/4ead58c4dcc3f285-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/28a2004cf8372660-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/eaead17c7dbfcd5d-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/47f136985ef5b5cb-s.woff2) format("woff2");
+    unicode-range: u+0301, u+0400-045f, u+0490-0491, u+04b0-04b1, u+2116
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/4ead58c4dcc3f285-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/28a2004cf8372660-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/eaead17c7dbfcd5d-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/47f136985ef5b5cb-s.woff2) format("woff2");
+    unicode-range: u+0301, u+0400-045f, u+0490-0491, u+04b0-04b1, u+2116
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/4ead58c4dcc3f285-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/28a2004cf8372660-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/eaead17c7dbfcd5d-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/47f136985ef5b5cb-s.woff2) format("woff2");
+    unicode-range: u+0301, u+0400-045f, u+0490-0491, u+04b0-04b1, u+2116
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/4ead58c4dcc3f285-s.woff2) format("woff2");
+    unicode-range: u+0102-0103, u+0110-0111, u+0128-0129, u+0168-0169, u+01a0-01a1, u+01af-01b0, u+0300-0301, u+0303-0304, u+0308-0309, u+0323, u+0329, u+1ea0-1ef9, u+20ab
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/28a2004cf8372660-s.woff2) format("woff2");
+    unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308, u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113, u+2c60-2c7f, u+a720-a7ff
+}
+
+@font-face {
+    font-family: Playfair Display;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://static-web-prod.lenskart.com/EN-IN/desktop/20261105115412-1341930/_next/static/media/eaead17c7dbfcd5d-s.p.woff2) format("woff2");
+    unicode-range: u+00??, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304, u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd
+}
+
+@font-face {
+    font-family: Playfair Display Fallback;
+    src: local("Times New Roman");
+    ascent-override: 97.25%;
+    descent-override: 22.56%;
+    line-gap-override: 0.00%;
+    size-adjust: 111.26%
+}
+
+.__className_c1ab22 {
+    font-family: Playfair Display, Playfair Display Fallback
+}
+
+.__variable_c1ab22 {
+    --font-playfair-display: "Playfair Display", "Playfair Display Fallback"
+}

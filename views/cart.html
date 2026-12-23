@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<title>Shopping Cart | AR Vision Eye Care</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/public/css/workable.css?v=18">
+  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=6">
+  <style>
+    .lk-cart-container {
+      max-width: 1200px;
+      margin: 32px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 32px;
+    }
+    @media (max-width: 900px) {
+      .lk-cart-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    .lk-cart-item {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      gap: 20px;
+      box-shadow: var(--lk-shadow);
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .lk-cart-item img {
+      width: 130px;
+      height: 95px;
+      object-fit: contain;
+      background: #f8fafc;
+      border-radius: 8px;
+    }
+    .lk-qty-ctrl {
+      display: flex;
+      align-items: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      width: fit-content;
+      margin-top: 10px;
+    }
+    .lk-qty-btn {
+      background: #f1f5f9;
+      border: none;
+      padding: 4px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0B4635;
+    }
+    .lk-qty-val {
+      padding: 4px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0B4635;
+    }
+    .lk-summary-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--lk-shadow);
+      height: fit-content;
+      position: sticky;
+      top: 96px;
+    }
+    .lk-summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #475569;
+    }
+    .lk-summary-total {
+      display: flex;
+      justify-content: space-between;
+      border-top: 2px dashed #e2e8f0;
+      padding-top: 16px;
+      margin-top: 16px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0B4635;
+    }
+  </style>
+</head>
+<body class="workable-page">
+
+  <!-- Header -->
+  <header class="lk-header">
+    <div class="lk-nav-bar">
+      <a href="/" class="lk-logo" title="AR Vision Eye Care"><img src="/public/images/ar-vision-logo.png" alt="AR Vision Eye Care" class="ar-vision-logo-img"></a>
+      <ul class="lk-nav-links">
+        <li><a href="/eyeglasses.html">EYEGLASSES</a></li>
+        <li><a href="/sunglasses.html">SUNGLASSES</a></li>
+        <li><a href="/eyeglasses.html?category=screen">SCREEN GLASSES</a></li>
+        <li><a href="/eyeglasses.html?gender=Kids">KIDS GLASSES</a></li>
+        <li><a href="/contact-lenses">CONTACT LENSES</a></li>
+        <li><a href="/stores">STORE LOCATOR</a></li>
+      </ul>
+      <div class="lk-header-actions">
+        <button class="lk-search-btn" id="btn-open-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Search frames, brands...</span>
+        </button>
+        <a href="/wishlist" class="lk-icon-btn" data-analytics-target-id="wishlist" title="Wishlist">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span>Wishlist</span>
+        </a>
+        <a href="/cart" class="lk-icon-btn" data-analytics-target-id="cart" title="Shopping Cart" style="color:#14805E;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>Cart</span>
+        </a>
+        <button class="lk-icon-btn" id="desktop-home-account-trigger" title="Account">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Sign In</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cart Content -->
+  <main class="lk-cart-container">
+    <div>
+      <h1 style="margin:0 0 20px 0;font-size:24px;color:#0B4635;">Shopping Cart (<span id="cart-item-count">0</span> items)</h1>
+      <div id="cart-items-list">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="lk-summary-card">
+      <h2 style="margin:0 0 16px 0;font-size:18px;color:#0B4635;">Bill Details</h2>
+
+      <!-- Coupon Section -->
+      <div style="margin-bottom:20px;padding:12px;background:#f8fafc;border-radius:8px;border:1px dashed #cbd5e1;">
+        <div style="font-size:12px;font-weight:700;color:#0B4635;margin-bottom:8px;">HAVE A PROMO CODE?</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="coupon-input" placeholder="e.g. ARVISIONGOLD" style="flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;text-transform:uppercase;font-weight:700;font-size:13px;outline:none;" />
+          <button id="btn-apply-coupon" class="lk-btn-primary" style="padding:8px 14px;font-size:13px;">Apply</button>
+        </div>
+        <div id="coupon-msg" style="font-size:12px;margin-top:6px;display:none;"></div>
+      </div>
+
+      <div class="lk-summary-row">
+        <span>Total MRP</span>
+        <span id="bill-mrp">₹0</span>
+      </div>
+      <div class="lk-summary-row" style="color:#00875a;">
+        <span>Retail Discount</span>
+        <span id="bill-discount">-₹0</span>
+      </div>
+      <div class="lk-summary-row" id="coupon-row" style="color:#00875a;display:none;">
+        <span>Coupon Discount (<span id="applied-coupon-code"></span>)</span>
+        <span id="bill-coupon-discount">-₹0</span>
+      </div>
+      <div class="lk-summary-row">
+        <span>Delivery / Shipping</span>
+        <span style="color:#00875a;font-weight:700;">FREE</span>
+      </div>
+
+      <div class="lk-summary-total">
+        <span>Total Payable</span>
+        <span id="bill-total">₹0</span>
+      </div>
+
+      <div id="cart-stock-alert" style="display:none;margin-top:14px;padding:12px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#b91c1c;font-size:13px;font-weight:700;line-height:1.45;"></div>
+
+      <button id="btn-checkout" class="lk-btn-primary" style="width:100%;padding:14px;font-size:16px;margin-top:20px;border-radius:10px;">Proceed to Checkout 🔒</button>
+      <div style="margin-top:12px;text-align:center;font-size:12px;color:#64748b;">
+        🛡️ 100% Genuine Eyewear • 14 Days Free Return • 1 Year Warranty
+      </div>
+    </div>
+  </main>
+
+  <!-- Checkout Dialog -->
+  <div id="lk-checkout-modal" class="lk-modal-backdrop">
+    <div class="lk-modal-box" style="max-width:550px;">
+      <button class="lk-modal-close" id="lk-checkout-close">&times;</button>
+      <div class="lk-modal-body">
+        <h2 style="margin:0 0 6px 0;color:#0B4635;">Delivery & Payment</h2>
+        <p style="margin:0 0 20px 0;font-size:13px;color:#64748b;">Enter delivery destination to finalize order</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <input type="text" id="chk-name" placeholder="Full Name" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+          <input type="text" id="chk-phone" placeholder="Mobile Number" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+        </div>
+        <input type="text" id="chk-address" placeholder="Flat / House No. / Street Address" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;margin-bottom:12px;" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+          <input type="text" id="chk-city" placeholder="City" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+          <input type="text" id="chk-pin" placeholder="PIN Code" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+        </div>
+
+        <h4 style="margin:0 0 10px 0;font-size:14px;color:#3A004D;">Select Payment Option:</h4>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+          <label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #D5B9CC;border-radius:8px;cursor:pointer;">
+            <input type="radio" name="payment_method" value="online" checked style="accent-color:#3A004D;">
+            <span><strong>Online Payment</strong> (Net Banking, Wallets &amp; Gateway)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #D5B9CC;border-radius:8px;cursor:pointer;">
+            <input type="radio" name="payment_method" value="upi" style="accent-color:#3A004D;">
+            <span><strong>UPI Payment</strong> (Google Pay, PhonePe, Paytm)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #D5B9CC;border-radius:8px;cursor:pointer;">
+            <input type="radio" name="payment_method" value="card" style="accent-color:#3A004D;">
+            <span><strong>Card Payment</strong> (Credit / Debit — Visa, Mastercard, RuPay)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #D5B9CC;border-radius:8px;cursor:pointer;">
+            <input type="radio" name="payment_method" value="store_visit" style="accent-color:#3A004D;">
+            <span><strong>Store Visit Payment</strong> (Reserve Online &amp; Pay at AR Vision Store)</span>
+          </label>
+        </div>
+
+        <div style="background:#F5EEF2;border:1px solid #D5B9CC;border-radius:8px;padding:10px 12px;margin-bottom:14px;">
+          <div style="font-size:12.5px;font-weight:700;color:#3A004D;margin-bottom:6px;">Membership Code (₹500: 2% | ₹1000: 10% | ₹2000: 20% Off)</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="arv-membership-code-input" placeholder="Enter Membership Code (e.g. ARV2000-XXXXXX)" style="flex:1;" />
+            <button type="button" id="arv-apply-mem-code-btn" style="background:#3A004D;color:#fff;border:none;border-radius:8px;padding:0 14px;font-size:12.5px;font-weight:700;cursor:pointer;">Apply Code</button>
+          </div>
+          <div id="arv-mem-code-msg" style="font-size:11.5px;margin-top:5px;color:#5A3B56;"></div>
+        </div>
+
+        <h4 style="margin:0 0 8px 0;font-size:14px;color:#3A004D;">Select Advance Payment:</h4>
+        <div id="arv-advance-pills" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;">
+          <label style="display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 6px;border:1.5px solid #3A004D;background:#F5EEF2;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;color:#3A004D;">
+            <input type="radio" name="advance_percent" value="100" checked style="accent-color:#3A004D;"> 100% Full
+          </label>
+          <label style="display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 6px;border:1px solid #D5B9CC;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;color:#3A004D;">
+            <input type="radio" name="advance_percent" value="50" style="accent-color:#3A004D;"> 50% Adv
+          </label>
+          <label style="display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 6px;border:1px solid #D5B9CC;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;color:#3A004D;">
+            <input type="radio" name="advance_percent" value="30" style="accent-color:#3A004D;"> 30% Adv
+          </label>
+          <label style="display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 6px;border:1px solid #D5B9CC;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;color:#3A004D;">
+            <input type="radio" name="advance_percent" value="20" style="accent-color:#3A004D;"> 20% Adv
+          </label>
+        </div>
+
+        <div id="arv-advance-breakdown" style="background:#F5EEF2;border:1px solid #D5B9CC;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:18px;display:flex;justify-content:space-between;color:#3A004D;">
+          <span>Pay Now: <strong id="arv-adv-now">₹0</strong></span>
+          <span>Balance Later: <strong id="arv-adv-bal">₹0</strong></span>
+        </div>
+
+        <button id="btn-place-order" class="lk-btn-primary" style="width:100%;padding:14px;font-size:16px;border-radius:10px;">Place Order (<span id="chk-pay-amount"></span>) 🎉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Success Modal -->
+  <div id="lk-success-modal" class="lk-modal-backdrop">
+    <div class="lk-modal-box" style="max-width:480px;text-align:center;">
+      <div class="lk-modal-body" style="padding:40px 24px;">
+        <div style="font-size:54px;margin-bottom:12px;">🎉</div>
+        <h2 style="margin:0 0 8px 0;color:#0B4635;">Order Confirmed!</h2>
+        <p style="margin:0 0 20px 0;color:#64748b;font-size:14px;">Thank you for shopping with AR Vision Eye Care! Your glasses are being custom crafted in our automated lab.</p>
+        <div style="background:#f8fafc;padding:16px;border-radius:10px;margin-bottom:24px;text-align:left;">
+          <div style="font-size:13px;margin-bottom:6px;"><strong>Order ID:</strong> <span id="success-order-id" style="color:#14805E;"></span></div>
+          <div style="font-size:13px;margin-bottom:6px;"><strong>Estimated Delivery:</strong> 3-4 Business Days</div>
+          <div style="font-size:13px;"><strong>Updates:</strong> SMS and WhatsApp notifications sent!</div>
+        </div>
+        <a href="/eyeglasses.html" class="lk-btn-primary" style="display:inline-block;padding:12px 28px;text-decoration:none;">Continue Shopping</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/public/js/companion.js"></script>
+  <script src="/public/js/ar_vision_upgrade.js?v=6"></script>
+  <script>
+    let appliedCoupon = null;
+    let activeCoupons = [];
+    let liveCatalogMap = {};
+    let lastBillState = { totalMrp: 0, totalSelling: 0, couponDiscount: 0, finalPayable: 0 };
+
+    async function loadLiveCoupons() {
+      try {
+        const res = await fetch("/api/public/coupons", { cache: "no-store" });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.coupons)) {
+          activeCoupons = data.coupons;
+        }
+      } catch (e) {}
+    }
+
+    async function loadLiveStock() {
+      try {
+        const res = await fetch("/api/products", { cache: "no-store" });
+        const products = await res.json();
+        if (Array.isArray(products)) {
+          liveCatalogMap = {};
+          products.forEach((p) => { liveCatalogMap[p.id] = p; });
+        }
+      } catch (e) {}
+      renderCart();
+    }
+
+    loadLiveCoupons();
+    loadLiveStock();
+
+    if (typeof BroadcastChannel !== "undefined") {
+      const invCh = new BroadcastChannel("ar_vision_inventory_sync");
+      invCh.onmessage = () => loadLiveStock();
+    }
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "ar_vision_inventory_sync_ts") loadLiveStock();
+    });
+    window.addEventListener("focus", () => loadLiveStock());
+
+    function getAvailableStock(item) {
+      const liveProd = liveCatalogMap[item.id];
+      if (liveProd && liveProd.stock !== undefined) {
+        return Math.max(0, Number(liveProd.stock));
+      }
+      return item.stock !== undefined ? Math.max(0, Number(item.stock)) : 99;
+    }
+
+    function renderCart() {
+      const cart = window.LK.getCart();
+      const listEl = document.getElementById("cart-items-list");
+      const stockAlertEl = document.getElementById("cart-stock-alert");
+      const checkoutBtn = document.getElementById("btn-checkout");
+      document.getElementById("cart-item-count").textContent = cart.reduce((s, i) => s + (i.qty || 1), 0);
+
+      if (cart.length === 0) {
+        listEl.innerHTML = `
+          <div style="background:white;padding:60px 20px;border-radius:12px;text-align:center;box-shadow:var(--lk-shadow);">
+            <div style="font-size:48px;margin-bottom:16px;">🛍️</div>
+            <h2 style="margin:0 0 8px 0;color:#0B4635;">Your cart is empty</h2>
+            <p style="color:#64748b;margin-bottom:24px;">Explore our trending eyeglasses and sunglasses collections</p>
+            <a href="/eyeglasses.html" class="lk-btn-primary" style="display:inline-block;padding:12px 28px;text-decoration:none;">Explore Eyeglasses</a>
+          </div>
+        `;
+        checkoutBtn.disabled = true;
+        checkoutBtn.style.opacity = "0.5";
+        checkoutBtn.style.cursor = "not-allowed";
+        if (stockAlertEl) stockAlertEl.style.display = "none";
+        updateBill(0, 0);
+        return;
+      }
+
+      // Compute aggregate qty per product ID across all variants
+      const qtyByProd = {};
+      cart.forEach((i) => {
+        qtyByProd[i.id] = (qtyByProd[i.id] || 0) + (i.qty || 1);
+      });
+
+      const stockIssues = [];
+
+      listEl.innerHTML = cart.map(item => {
+        const avail = getAvailableStock(item);
+        const totalForProd = qtyByProd[item.id] || (item.qty || 1);
+        const isOos = avail <= 0;
+        const isInsufficient = !isOos && totalForProd > avail;
+        const plusDisabled = isOos || totalForProd >= avail;
+
+        if (isOos) {
+          stockIssues.push(`"${item.name}" is Out of Stock — please remove it to proceed.`);
+        } else if (isInsufficient) {
+          stockIssues.push(`Only ${avail} unit(s) of "${item.name}" available (you have ${totalForProd} in cart).`);
+        }
+
+        const stockNoteHtml = isOos
+          ? `<div style="margin-top:6px;display:inline-block;background:#fee2e2;color:#b91c1c;font-size:12px;font-weight:800;padding:3px 10px;border-radius:6px;">🚫 OUT OF STOCK — Remove to checkout</div>`
+          : (isInsufficient
+            ? `<div style="margin-top:6px;display:inline-block;background:#fef3c7;color:#b45309;font-size:12px;font-weight:800;padding:3px 10px;border-radius:6px;">⚠️ Only ${avail} left in stock — Reduce quantity</div>`
+            : `<div style="margin-top:6px;font-size:12px;font-weight:600;color:${avail <= 5 ? '#b45309' : '#047857'};">${avail <= 5 ? `⚠️ Only ${avail} left in stock` : `✅ In Stock (${avail} available)`}</div>`);
+
+        return `
+        <div class="lk-cart-item" style="${isOos || isInsufficient ? 'border:1.5px solid #fca5a5;background:#fffbfb;' : ''}">
+          <img src="${item.image}" alt="${item.name}" style="${isOos ? 'opacity:0.55;filter:grayscale(45%);' : ''}">
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:700;color:#14805E;text-transform:uppercase;">${item.brand}</div>
+            <h3 style="margin:2px 0 6px 0;font-size:16px;color:#0B4635;">${item.name}</h3>
+            <div style="font-size:13px;color:#475569;background:#f1f5f9;display:inline-block;padding:2px 8px;border-radius:4px;margin-bottom:8px;">
+              🔍 Lens: <strong>${item.lensType || 'Zero Power'}</strong>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:18px;font-weight:800;color:#0B4635;">₹${item.price}</span>
+              <span style="font-size:13px;color:#94a3b8;text-decoration:line-through;">₹${item.mrp}</span>
+            </div>
+            ${stockNoteHtml}
+            <div class="lk-qty-ctrl">
+              <button class="lk-qty-btn" onclick="updateQty('${item.id}', '${item.lensType}', -1)">-</button>
+              <span class="lk-qty-val">${item.qty || 1}</span>
+              <button class="lk-qty-btn" ${plusDisabled ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''} onclick="updateQty('${item.id}', '${item.lensType}', 1)">+</button>
+            </div>
+          </div>
+          <button onclick="removeItem('${item.id}', '${item.lensType}')" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:18px;height:fit-content;padding:4px;" title="Remove Item">&times;</button>
+        </div>
+      `;
+      }).join("");
+
+      if (stockIssues.length > 0) {
+        const uniqueIssues = Array.from(new Set(stockIssues));
+        if (stockAlertEl) {
+          stockAlertEl.innerHTML = `🚫 Cannot proceed to checkout:<br>${uniqueIssues.map(m => "• " + m).join("<br>")}`;
+          stockAlertEl.style.display = "block";
+        }
+        checkoutBtn.disabled = true;
+        checkoutBtn.style.opacity = "0.5";
+        checkoutBtn.style.cursor = "not-allowed";
+      } else {
+        if (stockAlertEl) stockAlertEl.style.display = "none";
+        checkoutBtn.disabled = false;
+        checkoutBtn.style.opacity = "1";
+        checkoutBtn.style.cursor = "pointer";
+      }
+
+      const totalMrp = cart.reduce((sum, i) => sum + (i.mrp * (i.qty || 1)), 0);
+      const totalSelling = cart.reduce((sum, i) => sum + (i.price * (i.qty || 1)), 0);
+      updateBill(totalMrp, totalSelling);
+    }
+
+    function updateBill(totalMrp, totalSelling) {
+      const discount = totalMrp - totalSelling;
+      let couponDiscount = 0;
+
+      if (appliedCoupon && totalSelling > 0) {
+        const matched = activeCoupons.find(c => c.code.toUpperCase() === appliedCoupon);
+        if (matched) {
+          couponDiscount = matched.discount_type === "percent"
+            ? Math.round(totalSelling * (Number(matched.discount_value) / 100))
+            : Math.round(Number(matched.discount_value));
+        }
+        
+        // Cap discount so total doesn't go below 0
+        couponDiscount = Math.min(couponDiscount, totalSelling);
+        document.getElementById("coupon-row").style.display = "flex";
+        document.getElementById("applied-coupon-code").textContent = appliedCoupon;
+        document.getElementById("bill-coupon-discount").textContent = `-₹${couponDiscount}`;
+      } else {
+        document.getElementById("coupon-row").style.display = "none";
+      }
+
+      let membershipDiscount = 0;
+      let membershipLabel = "";
+      if (window._verifiedMembership && Number(window._verifiedMembership.discount_pct) > 0 && totalSelling > 0) {
+        membershipDiscount = Math.round(totalSelling * (Number(window._verifiedMembership.discount_pct) / 100));
+        membershipLabel = `${window._verifiedMembership.plan_name} (${window._verifiedMembership.discount_pct}% OFF)`;
+      }
+
+      const finalPayable = Math.max(0, totalSelling - couponDiscount - membershipDiscount);
+      lastBillState = { totalMrp, totalSelling, couponDiscount: couponDiscount + membershipDiscount, membershipDiscount, membershipLabel, finalPayable };
+      document.getElementById("bill-mrp").textContent = `₹${totalMrp}`;
+      document.getElementById("bill-discount").textContent = membershipDiscount > 0
+        ? `-₹${discount + membershipDiscount} (incl. ${membershipLabel})`
+        : `-₹${discount}`;
+      document.getElementById("bill-total").textContent = `₹${finalPayable}`;
+      document.getElementById("chk-pay-amount").textContent = `₹${finalPayable}`;
+    }
+
+    window.updateQty = function(id, lensType, delta) {
+      const liveProd = liveCatalogMap[id];
+      const maxStock = liveProd && liveProd.stock !== undefined ? Math.max(0, Number(liveProd.stock)) : undefined;
+      window.LK.updateCartQty(id, lensType, delta, maxStock);
+      renderCart();
+    };
+
+    window.removeItem = function(id, lensType) {
+      window.LK.removeFromCart(id, lensType);
+      renderCart();
+    };
+
+    // Coupon logic (synced with Admin Portal live coupons)
+    document.getElementById("btn-apply-coupon").onclick = () => {
+      const code = document.getElementById("coupon-input").value.trim().toUpperCase();
+      const msg = document.getElementById("coupon-msg");
+      const validCodes = activeCoupons.map(c => c.code.toUpperCase());
+      if (validCodes.includes(code)) {
+        appliedCoupon = code;
+        msg.textContent = `Coupon ${code} applied successfully! 🎉`;
+        msg.style.color = "#00875a";
+        msg.style.display = "block";
+        window.LK.toast(`Coupon ${code} Applied!`);
+        renderCart();
+      } else {
+        msg.textContent = validCodes.length ? `Invalid coupon code. Try ${validCodes.slice(0, 2).join(" or ")}` : "No active coupon codes available right now.";
+        msg.style.color = "#e53935";
+        msg.style.display = "block";
+      }
+    };
+
+    // Advance payment live calculation
+    function updateAdvanceBreakdown() {
+      const advEl = document.querySelector("input[name='advance_percent']:checked");
+      const pct = advEl ? Number(advEl.value) : 100;
+      const total = Number(lastBillState.finalPayable || 0);
+      const payNow = Math.round((total * pct) / 100);
+      const balLater = Math.max(0, total - payNow);
+      const nowEl = document.getElementById("arv-adv-now");
+      const balEl = document.getElementById("arv-adv-bal");
+      const btnAmt = document.getElementById("chk-pay-amount");
+      if (nowEl) nowEl.textContent = "₹" + payNow.toLocaleString("en-IN");
+      if (balEl) balEl.textContent = "₹" + balLater.toLocaleString("en-IN");
+      if (btnAmt) btnAmt.textContent = "₹" + payNow.toLocaleString("en-IN") + (pct < 100 ? ` (${pct}% Advance)` : "");
+      return { pct, payNow, balLater };
+    }
+    document.querySelectorAll("input[name='advance_percent']").forEach((r) => {
+      r.addEventListener("change", updateAdvanceBreakdown);
+    });
+
+    const applyMemBtn = document.getElementById("arv-apply-mem-code-btn");
+    if (applyMemBtn) {
+      applyMemBtn.onclick = async () => {
+        const code = (document.getElementById("arv-membership-code-input")?.value || "").trim().toUpperCase();
+        const msgEl = document.getElementById("arv-mem-code-msg");
+        if (!code) return;
+        try {
+          const res = await fetch("/api/public/verify-membership-code", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            window._verifiedMembership = null;
+            if (msgEl) {
+              msgEl.textContent = data.error || "Invalid membership code.";
+              msgEl.style.color = "#b91c1c";
+            }
+          } else {
+            window._verifiedMembership = data.membership;
+            if (msgEl) {
+              msgEl.textContent = `✓ Applied ${data.membership.plan_name} — ${data.membership.discount_pct}% OFF!`;
+              msgEl.style.color = "#166534";
+            }
+          }
+          renderCart();
+          updateAdvanceBreakdown();
+        } catch {}
+      };
+    }
+
+    // Checkout modal
+    const checkoutModal = document.getElementById("lk-checkout-modal");
+    document.getElementById("btn-checkout").onclick = async () => {
+      await loadLiveStock();
+      if (document.getElementById("btn-checkout").disabled) {
+        window.LK.toast("Please resolve Out of Stock items in your cart first.");
+        return;
+      }
+      updateAdvanceBreakdown();
+      checkoutModal.classList.add("open");
+    };
+    document.getElementById("lk-checkout-close").onclick = () => {
+      checkoutModal.classList.remove("open");
+    };
+
+    // Place Order (validated against live stock & persisted to SQLite Admin Portal database)
+    document.getElementById("btn-place-order").onclick = async () => {
+      const placeBtn = document.getElementById("btn-place-order");
+      const orderId = "ARV-" + Math.floor(1000000 + Math.random() * 9000000);
+      const cartItems = window.LK.getCart();
+      if (!cartItems || cartItems.length === 0) return;
+
+      const payEl = document.querySelector("input[name='payment_method']:checked");
+      const advInfo = updateAdvanceBreakdown();
+      const payMethodRaw = payEl ? payEl.value : "online";
+      const payLabel = `${payMethodRaw.toUpperCase()} (${advInfo.pct}% Paid Now: ₹${advInfo.payNow}, Balance: ₹${advInfo.balLater})`;
+      placeBtn.disabled = true;
+      placeBtn.style.opacity = "0.7";
+      try {
+        const loggedUser = window.LK.getUser ? window.LK.getUser() : {};
+        const res = await fetch("/api/public/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            order_number: orderId,
+            idempotency_key: orderId,
+            session_id: sessionStorage.getItem("ar_vision_session_id") || localStorage.getItem("ar_vision_visitor_id") || "",
+            customer_id: loggedUser && loggedUser.loggedIn ? (loggedUser.id || null) : null,
+            customer_username: loggedUser && loggedUser.loggedIn ? (loggedUser.username || loggedUser.name || "") : "",
+            email: loggedUser && loggedUser.loggedIn ? (loggedUser.email || "") : "",
+            customer_name: document.getElementById("chk-name").value.trim() || (loggedUser && loggedUser.name) || "Customer",
+            phone: document.getElementById("chk-phone").value.trim(),
+            address: document.getElementById("chk-address").value.trim(),
+            city: document.getElementById("chk-city").value.trim(),
+            pincode: document.getElementById("chk-pin").value.trim(),
+            payment_method: payLabel,
+            advance_percent: advInfo.pct,
+            paid_now_amount: advInfo.payNow,
+            remaining_amount: advInfo.balLater,
+            coupon_code: appliedCoupon || "",
+            subtotal: lastBillState.totalSelling,
+            discount: lastBillState.couponDiscount,
+            total_amount: lastBillState.finalPayable,
+            items: cartItems,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          checkoutModal.classList.remove("open");
+          window.LK.toast(data.error || "Order could not be placed due to stock unavailability.");
+          await loadLiveStock();
+          return;
+        }
+
+        // Notify Admin Panel & any open Catalog tabs of real-time stock deduction
+        try {
+          if (typeof BroadcastChannel !== "undefined") {
+            const ch = new BroadcastChannel("ar_vision_inventory_sync");
+            ch.postMessage({ type: "order_placed", order_number: orderId, updated_stocks: data.updated_stocks || {}, ts: Date.now() });
+            ch.close();
+          }
+          localStorage.setItem("ar_vision_inventory_sync_ts", String(Date.now()));
+        } catch (e) {}
+
+        checkoutModal.classList.remove("open");
+        document.getElementById("success-order-id").textContent = orderId;
+        if (window.ARVUpgrade && window.ARVUpgrade.verifyPaymentAndShowReceipt) {
+          window.ARVUpgrade.verifyPaymentAndShowReceipt(orderId, payLabel);
+        } else {
+          document.getElementById("lk-success-modal").classList.add("open");
+        }
+        window.LK.saveCart([]); // clear cart
+        await loadLiveStock();
+      } catch (e) {
+        window.LK.toast("Network error while placing order. Please try again.");
+      } finally {
+        placeBtn.disabled = false;
+        placeBtn.style.opacity = "1";
+      }
+    };
+
+    renderCart();
+  </script>
+</body>
+</html>

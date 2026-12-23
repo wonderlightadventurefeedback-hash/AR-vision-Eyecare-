@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<title>AR Vision Eye Care Offers, Coupons & Deals</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/public/css/workable.css?v=18">
+  <style>
+    .lk-offer-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--lk-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 1px dashed #cbd5e1;
+      position: relative;
+    }
+    .lk-offer-badge {
+      background: var(--lk-gold);
+      color: #0B4635;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 4px;
+      width: fit-content;
+      text-transform: uppercase;
+    }
+    .lk-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+    .lk-code-text {
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 16px;
+      color: #0B4635;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body class="workable-page">
+
+  <header class="lk-header">
+    <div class="lk-nav-bar">
+      <a href="/" class="lk-logo" title="AR Vision Eye Care"><img src="/public/images/ar-vision-logo.png" alt="AR Vision Eye Care" class="ar-vision-logo-img"></a>
+      <ul class="lk-nav-links">
+        <li><a href="/eyeglasses.html">EYEGLASSES</a></li>
+        <li><a href="/sunglasses.html">SUNGLASSES</a></li>
+        <li><a href="/eyeglasses.html?category=screen">SCREEN GLASSES</a></li>
+        <li><a href="/contact-lenses">CONTACT LENSES</a></li>
+        <li><a href="/stores">STORE LOCATOR</a></li>
+        <li><a href="/offers" class="active">OFFERS</a></li>
+      </ul>
+      <div class="lk-header-actions">
+        <button class="lk-search-btn" id="btn-open-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Search frames, brands...</span>
+        </button>
+        <a href="/wishlist" class="lk-icon-btn" data-analytics-target-id="wishlist" title="Wishlist">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span>Wishlist</span>
+        </a>
+        <a href="/cart" class="lk-icon-btn" data-analytics-target-id="cart" title="Shopping Cart">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>Cart</span>
+        </a>
+        <button class="lk-icon-btn" id="desktop-home-account-trigger" title="Account">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Sign In</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:1200px;margin:32px auto;padding:0 24px;">
+    <div style="text-align:center;margin-bottom:32px;">
+      <h1 style="margin:0 0 8px 0;font-size:28px;color:#0B4635;">Exclusive AR Vision Eye Care Offers & Promo Codes 🏷️</h1>
+      <p style="color:#64748b;font-size:15px;">Copy code with one click and apply at checkout for instant savings</p>
+    </div>
+
+    <div id="offers-live-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(340px, 1fr));gap:24px;">
+      <div style="grid-column:1/-1;text-align:center;padding:48px 20px;background:#fff;border-radius:14px;border:1px solid #e2d5b8;color:#475569;">
+        <strong>No active promo offers yet.</strong>
+        <div style="font-size:13px;margin-top:6px;">Create promotional offers &amp; coupon codes in the Admin Portal.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:40px;text-align:center;">
+      <a href="/eyeglasses.html" class="lk-btn-primary" style="display:inline-block;padding:14px 32px;font-size:15px;text-decoration:none;">Shop Now & Redeem Offers 👓</a>
+    </div>
+  </main>
+
+  <script src="/public/js/companion.js"></script>
+  <script>
+    function copyPromo(code) {
+      navigator.clipboard.writeText(code).then(() => {
+        window.LK.toast(`Copied code "${code}"! Ready to paste at checkout. 📋`);
+      }).catch(() => {
+        window.LK.toast(`Coupon code is: ${code}`);
+      });
+    }
+
+    // Load live promo coupons from Admin Portal database
+    (async function loadLiveOffers() {
+      try {
+        const res = await fetch("/api/public/coupons");
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.coupons) && data.coupons.length > 0) {
+          const grid = document.getElementById("offers-live-grid");
+          grid.innerHTML = data.coupons.map((c) => `
+            <div class="lk-offer-card">
+              <span class="lk-offer-badge">${c.badge || 'Special Offer'}</span>
+              <h3 style="margin:0;font-size:18px;color:#0B4635;">${c.title}</h3>
+              <p style="font-size:13px;color:#475569;margin:0;">${c.description || ''}</p>
+              <div class="lk-code-box">
+                <span class="lk-code-text">${c.code}</span>
+                <button onclick="copyPromo('${c.code}')" class="lk-btn-primary" style="padding:6px 14px;font-size:12px;">Copy Code</button>
+              </div>
+            </div>
+          `).join("");
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

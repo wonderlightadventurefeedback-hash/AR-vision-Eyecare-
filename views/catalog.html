@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<title>Buy Eyeglasses & Sunglasses Online | AR Vision Eye Care</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/public/css/workable.css?v=18">
+  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=8">
+  <style>
+    .lk-detail-modal-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 32px;
+    }
+    @media (max-width: 768px) {
+      .lk-detail-modal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .lk-modal-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .lk-modal-main-img {
+      width: 100%;
+      height: 320px;
+      object-fit: contain;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .lk-power-pill {
+      border: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0B4635;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .lk-power-pill.active {
+      border-color: #14805E;
+      background: rgba(0, 186, 198, 0.08);
+      color: #008f99;
+    }
+    /* Try On Overlay */
+    .lk-tryon-frame-canvas {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: #1a1a2e;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lk-tryon-face {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .lk-tryon-overlay-glasses {
+      position: absolute;
+      top: 38%;
+      width: 58%;
+      transform: translateY(-50%);
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+      transition: all 0.3s ease;
+    }
+  </style>
+</head>
+<body class="workable-page">
+
+  <!-- Top Strip -->
+  <div class="lk-top-strip">
+    <div>Do More, Be More | <strong>Buy 1 Get 1 Free with Gold Membership</strong></div>
+    <div>Call us: <strong>1800-111-111</strong> | <a href="/stores">Find a Store</a> | <a href="/offers">Offers</a></div>
+  </div>
+
+  <!-- Header -->
+  <header class="lk-header">
+    <div class="lk-nav-bar">
+      <a href="/" class="lk-logo" title="AR Vision Eye Care"><img src="/public/images/ar-vision-logo.png" alt="AR Vision Eye Care" class="ar-vision-logo-img"></a>
+      <ul class="lk-nav-links">
+        <li><a href="/eyeglasses.html" id="nav-eyeglasses" class="active">EYEGLASSES</a></li>
+        <li><a href="/sunglasses.html" id="nav-sunglasses">SUNGLASSES</a></li>
+        <li><a href="/eyeglasses.html?category=screen" id="nav-screenglasses">SCREEN GLASSES</a></li>
+        <li><a href="/eyeglasses.html?gender=Kids" id="nav-kidsglasses">KIDS GLASSES</a></li>
+        <li><a href="/contact-lenses" id="nav-contactlenses">CONTACT LENSES</a></li>
+        <li><a href="/stores">STORE LOCATOR</a></li>
+      </ul>
+      <div class="lk-header-actions">
+        <button class="lk-search-btn" id="btn-open-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Search frames, brands...</span>
+        </button>
+        <a href="/wishlist" class="lk-icon-btn" data-analytics-target-id="wishlist" title="Wishlist">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span>Wishlist</span>
+        </a>
+        <a href="/cart" class="lk-icon-btn" data-analytics-target-id="cart" title="Shopping Cart">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>Cart</span>
+        </a>
+        <button class="lk-icon-btn" id="desktop-home-account-trigger" title="Account">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Sign In</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breadcrumb & Fast Category Filter Strip -->
+  <div style="background:#f1f5f9;padding:12px 28px;font-size:13px;color:#64748b;">
+    <div style="max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;gap:8px;">
+        <a href="/" style="color:#0B4635;text-decoration:none;font-weight:600;">Home</a> &gt; 
+        <span id="breadcrumb-category" style="color:#14805E;font-weight:700;">Eyeglasses</span>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <a href="/HTO" style="color:#0B4635;text-decoration:none;font-weight:600;">🏡 Try at Home</a>
+        <span style="color:#cbd5e1;">|</span>
+        <a href="/offers" style="color:#00875a;text-decoration:none;font-weight:700;">🏷️ Gold BOGO Offers</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Catalog Main -->
+  <main class="lk-catalog-container">
+    <!-- Sidebar Filters -->
+    <aside class="lk-sidebar">
+      <div class="lk-sidebar-header">
+        <h3>Filters</h3>
+        <button class="lk-clear-btn" id="btn-reset-filters">Reset All</button>
+      </div>
+
+      <!-- Gender Filter -->
+      <div class="lk-filter-group">
+        <h4>Gender</h4>
+        <div class="lk-filter-options">
+          <label class="lk-filter-label"><input type="checkbox" name="gender" value="Men"> Men</label>
+          <label class="lk-filter-label"><input type="checkbox" name="gender" value="Women"> Women</label>
+          <label class="lk-filter-label"><input type="checkbox" name="gender" value="Unisex"> Unisex</label>
+          <label class="lk-filter-label"><input type="checkbox" name="gender" value="Kids"> Kids</label>
+        </div>
+      </div>
+
+      <!-- Frame Shape Filter -->
+      <div class="lk-filter-group">
+        <h4>Frame Shape</h4>
+        <div class="lk-filter-options">
+          <label class="lk-filter-label"><input type="checkbox" name="shape" value="Square"> Square</label>
+          <label class="lk-filter-label"><input type="checkbox" name="shape" value="Rectangle"> Rectangle</label>
+          <label class="lk-filter-label"><input type="checkbox" name="shape" value="Round"> Round</label>
+          <label class="lk-filter-label"><input type="checkbox" name="shape" value="Cat Eye"> Cat Eye</label>
+          <label class="lk-filter-label"><input type="checkbox" name="shape" value="Aviator"> Aviator</label>
+          <label class="lk-filter-label"><input type="checkbox" name="shape" value="Geometric"> Geometric</label>
+          <label class="lk-filter-label"><input type="checkbox" name="shape" value="Clubmaster"> Clubmaster</label>
+        </div>
+      </div>
+
+      <!-- Frame Type Filter -->
+      <div class="lk-filter-group">
+        <h4>Frame Type</h4>
+        <div class="lk-filter-options">
+          <label class="lk-filter-label"><input type="checkbox" name="frameType" value="Full Rim"> Full Rim</label>
+          <label class="lk-filter-label"><input type="checkbox" name="frameType" value="Half Rim"> Half Rim</label>
+          <label class="lk-filter-label"><input type="checkbox" name="frameType" value="Rimless"> Rimless</label>
+        </div>
+      </div>
+
+      <!-- Material Filter -->
+      <div class="lk-filter-group">
+        <h4>Material</h4>
+        <div class="lk-filter-options">
+          <label class="lk-filter-label"><input type="checkbox" name="material" value="Acetate"> Acetate</label>
+          <label class="lk-filter-label"><input type="checkbox" name="material" value="Titanium"> Titanium</label>
+          <label class="lk-filter-label"><input type="checkbox" name="material" value="Metal"> Metal</label>
+          <label class="lk-filter-label"><input type="checkbox" name="material" value="TR90"> TR90</label>
+          <label class="lk-filter-label"><input type="checkbox" name="material" value="Stainless Steel"> Stainless Steel</label>
+        </div>
+      </div>
+
+      <!-- Brand Filter -->
+      <div class="lk-filter-group">
+        <h4>Brand</h4>
+        <div class="lk-filter-options">
+          <label class="lk-filter-label"><input type="checkbox" name="brand" value="Vincent Chase"> Vincent Chase</label>
+          <label class="lk-filter-label"><input type="checkbox" name="brand" value="John Jacobs"> John Jacobs</label>
+          <label class="lk-filter-label"><input type="checkbox" name="brand" value="AR Vision Air"> AR Vision Air</label>
+          <label class="lk-filter-label"><input type="checkbox" name="brand" value="Hustlr"> Hustlr</label>
+          <label class="lk-filter-label"><input type="checkbox" name="brand" value="Owndays"> Owndays</label>
+          <label class="lk-filter-label"><input type="checkbox" name="brand" value="Hooper"> Hooper Kids</label>
+          <label class="lk-filter-label"><input type="checkbox" name="brand" value="Aqualens"> Aqualens</label>
+        </div>
+      </div>
+
+      <!-- Price Range Filter -->
+      <div class="lk-filter-group">
+        <h4>Price Range</h4>
+        <div class="lk-filter-options">
+          <label class="lk-filter-label"><input type="radio" name="price_range" value="all" checked> All Prices</label>
+          <label class="lk-filter-label"><input type="radio" name="price_range" value="under_2000"> Under ₹2,000</label>
+          <label class="lk-filter-label"><input type="radio" name="price_range" value="2000_3000"> ₹2,000 - ₹3,000</label>
+          <label class="lk-filter-label"><input type="radio" name="price_range" value="above_3000"> Above ₹3,000</label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Products Section -->
+    <section class="lk-catalog-content">
+      <div class="lk-catalog-topbar">
+        <div class="lk-catalog-title">
+          <h1 id="page-title">Eyeglasses Collection</h1>
+          <p class="lk-catalog-count" id="product-count-label">Showing all frames</p>
+        </div>
+        <div class="lk-sort-wrap">
+          <label for="sort-select">Sort By:</label>
+          <select id="sort-select" class="lk-select">
+            <option value="popular">Most Popular</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="rating">Highest Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div id="product-grid" class="lk-product-grid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Product Detail & Power Selection Modal -->
+  <div id="lk-detail-modal" class="lk-modal-backdrop">
+    <div class="lk-modal-box">
+      <button class="lk-modal-close" id="lk-detail-close">&times;</button>
+      <div class="lk-modal-body">
+        <div class="lk-detail-modal-grid">
+          <div class="lk-modal-gallery">
+            <img id="detail-img" class="lk-modal-main-img" src="" alt="Frame Image">
+            <button id="btn-tryon-modal" class="lk-btn-secondary" style="width:100%;padding:10px;font-size:13px;border-color:#14805E;color:#008f99;font-weight:700;">
+              ✨ Open 3D Virtual Try-On
+            </button>
+          </div>
+          <div>
+            <div id="detail-brand" style="font-size:13px;font-weight:700;color:#14805E;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;"></div>
+            <h2 id="detail-title" style="margin:0 0 10px 0;font-size:22px;color:#0B4635;"></h2>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+              <span id="detail-rating" style="background:#ecfdf5;color:#00875a;font-weight:700;font-size:13px;padding:3px 8px;border-radius:4px;">★ 4.8</span>
+              <span id="detail-stock-badge" style="font-weight:700;font-size:12.5px;padding:3px 10px;border-radius:999px;"></span>
+              <span id="detail-size" style="font-size:13px;color:#64748b;"></span>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:20px;">
+              <span id="detail-price" style="font-size:26px;font-weight:800;color:#0B4635;">₹0</span>
+              <span id="detail-mrp" style="font-size:15px;color:#94a3b8;text-decoration:line-through;">₹0</span>
+              <span id="detail-discount" style="font-size:13px;font-weight:700;color:#00875a;"></span>
+            </div>
+
+            <div style="margin-bottom:20px;">
+              <h4 style="margin:0 0 10px 0;font-size:13px;text-transform:uppercase;color:#0B4635;">Select Lens Power Type:</h4>
+              <div class="lk-power-pill active" data-power="Zero Power Blue Light">
+                <span>🛡️ Zero Power (Anti-Glare & Blue Light Block)</span>
+                <strong>Included Free</strong>
+              </div>
+              <div class="lk-power-pill" data-power="Single Vision Prescription">
+                <span>👓 Single Vision (Distance or Reading Power)</span>
+                <strong>+₹500</strong>
+              </div>
+              <div class="lk-power-pill" data-power="Bifocal / Progressive Lenses">
+                <span>🔍 Progressive / Bifocal (Dual Focus)</span>
+                <strong>+₹1,200</strong>
+              </div>
+              <div class="lk-power-pill" data-power="Frame Only">
+                <span>🕶️ Frame Only (Without Prescription Lenses)</span>
+                <strong>Included</strong>
+              </div>
+            </div>
+
+            <p id="detail-desc" style="font-size:13px;color:#475569;line-height:1.6;margin-bottom:16px;"></p>
+            <div id="detail-oos-alert" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:16px;">
+              🚫 This product is currently Out of Stock and cannot be ordered.
+            </div>
+
+            <div style="display:flex;gap:12px;">
+              <button id="modal-btn-add-cart" class="lk-btn-primary" style="flex:1;padding:14px;font-size:15px;">Add to Cart 🛒</button>
+              <button id="modal-btn-buy-now" class="lk-btn-secondary" style="flex:1;padding:14px;font-size:15px;background:#0B4635;color:white;">Buy Now ⚡</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Virtual Try-On Modal -->
+  <div id="lk-tryon-modal" class="lk-modal-backdrop">
+    <div class="lk-modal-box" style="max-width:540px;text-align:center;">
+      <button class="lk-modal-close" id="lk-tryon-close">&times;</button>
+      <div class="lk-modal-body" style="padding:28px;">
+        <h2 style="margin:0 0 6px 0;color:#0B4635;">Ditto 3D Virtual Try-On 👓</h2>
+        <p style="margin:0 0 16px 0;font-size:13px;color:#64748b;">See how this frame looks and fits on your face instantly</p>
+        
+        <div class="lk-tryon-frame-canvas">
+          <img class="lk-tryon-face" src="/static.lenskart.com/media/desktop/img/men_pic.png" alt="Try on model" />
+          <img id="tryon-overlay-img" class="lk-tryon-overlay-glasses" src="" alt="Glasses Overlay" />
+        </div>
+
+        <div style="display:flex;justify-content:center;gap:12px;margin-top:16px;">
+          <button onclick="changeModel('men')" class="lk-btn-secondary" style="padding:6px 14px;font-size:12px;">Men Model</button>
+          <button onclick="changeModel('women')" class="lk-btn-secondary" style="padding:6px 14px;font-size:12px;">Women Model</button>
+        </div>
+
+        <div style="margin-top:20px;">
+          <button id="btn-tryon-add-cart" class="lk-btn-primary" style="width:100%;padding:12px;font-size:15px;">Looks Great! Add to Cart 🛒</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/public/js/companion.js?v=34"></script>
+  <script src="/public/js/ar_vision_upgrade.js?v=10"></script>
+  <script>
+    let allProducts = [];
+    let selectedProduct = null;
+    let selectedLensType = "Zero Power Blue Light";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialCategory = urlParams.get("category");
+    const initialGender = urlParams.get("gender");
+    const initialShape = urlParams.get("shape");
+    const initialBrand = urlParams.get("brand");
+    const initialMaterial = urlParams.get("material");
+    const initialFrameType = urlParams.get("frameType");
+    const initialQuery = urlParams.get("q");
+
+    // Pre-check filters if params present
+    if (initialGender) {
+      document.querySelectorAll(`input[name="gender"][value="${initialGender}"]`).forEach(c => c.checked = true);
+    }
+    if (initialShape) {
+      document.querySelectorAll(`input[name="shape"][value="${initialShape}"]`).forEach(c => c.checked = true);
+    }
+    if (initialBrand) {
+      document.querySelectorAll(`input[name="brand"][value="${initialBrand}"]`).forEach(c => c.checked = true);
+    }
+    if (initialMaterial) {
+      document.querySelectorAll(`input[name="material"][value="${initialMaterial}"]`).forEach(c => c.checked = true);
+    }
+    if (initialFrameType) {
+      document.querySelectorAll(`input[name="frameType"][value="${initialFrameType}"]`).forEach(c => c.checked = true);
+    }
+
+    // Adjust Nav Active State based on path or params
+    const pathname = window.location.pathname.toLowerCase();
+    document.querySelectorAll(".lk-nav-links a").forEach(a => a.classList.remove("active"));
+    if (pathname.includes("sunglass")) {
+      document.getElementById("nav-sunglasses")?.classList.add("active");
+      document.getElementById("page-title").textContent = "Sunglasses Collection";
+      document.getElementById("breadcrumb-category").textContent = "Sunglasses";
+    } else if (pathname.includes("contact") || initialCategory === "contact-lenses") {
+      document.getElementById("nav-contactlenses")?.classList.add("active");
+      document.getElementById("page-title").textContent = "Contact Lenses";
+      document.getElementById("breadcrumb-category").textContent = "Contact Lenses";
+    } else if (initialCategory === "screen") {
+      document.getElementById("nav-screenglasses")?.classList.add("active");
+      document.getElementById("page-title").textContent = "Screen & Computer Glasses";
+      document.getElementById("breadcrumb-category").textContent = "Screen Glasses";
+    } else if (initialGender === "Kids") {
+      document.getElementById("nav-kidsglasses")?.classList.add("active");
+      document.getElementById("page-title").textContent = "Kids Eyeglasses";
+      document.getElementById("breadcrumb-category").textContent = "Kids Eyeglasses";
+    } else {
+      document.getElementById("nav-eyeglasses")?.classList.add("active");
+    }
+
+    async function initCatalog() {
+      try {
+        const res = await fetch("/api/products", { cache: "no-store" });
+        allProducts = await res.json();
+        renderProducts();
+        if (selectedProduct) {
+          const fresh = allProducts.find(p => p.id === selectedProduct.id);
+          if (fresh) selectedProduct = fresh;
+        }
+        // Track category browse for Customer Intelligence once per page load
+        if (!window._lkCatTracked && window.LK && window.LK.trackActivity) {
+          window._lkCatTracked = true;
+          const catName = pathname.includes("sunglass")
+            ? "Sunglasses"
+            : (pathname.includes("contact") || initialCategory === "contact-lenses"
+              ? "Contact Lenses"
+              : (initialCategory === "screen" ? "Screen Glasses" : (initialGender === "Kids" ? "Kids Eyeglasses" : "Eyeglasses")));
+          window.LK.trackActivity("category_view", { category: catName, page_path: window.location.pathname });
+        }
+      } catch (err) {
+        console.error("Failed to load products", err);
+      }
+    }
+
+    // Auto-refresh catalog stock in real time when orders are placed or Admin restocks
+    if (typeof BroadcastChannel !== "undefined") {
+      const invCh = new BroadcastChannel("ar_vision_inventory_sync");
+      invCh.onmessage = () => initCatalog();
+    }
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "ar_vision_inventory_sync_ts") initCatalog();
+    });
+    window.addEventListener("focus", () => initCatalog());
+
+    function getSelectedCheckboxes(name) {
+      return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(c => c.value);
+    }
+
+    function renderProducts() {
+      const selectedGenders = getSelectedCheckboxes("gender");
+      const selectedShapes = getSelectedCheckboxes("shape");
+      const selectedBrands = getSelectedCheckboxes("brand");
+      const selectedMaterials = getSelectedCheckboxes("material");
+      const selectedFrameTypes = getSelectedCheckboxes("frameType");
+      const selectedPriceRange = document.querySelector('input[name="price_range"]:checked')?.value || "all";
+      const sortBy = document.getElementById("sort-select").value;
+
+      let filtered = allProducts.filter(p => {
+        // Path category filter
+        if (pathname.includes("sunglass") && p.category !== "sunglasses") return false;
+        if (pathname.includes("contact") && p.category !== "contact-lenses") return false;
+        if (initialCategory === "screen" && p.category !== "screen") return false;
+        if (initialCategory === "contact-lenses" && p.category !== "contact-lenses") return false;
+
+        // Gender filter
+        if (selectedGenders.length > 0 && !selectedGenders.includes(p.gender) && p.gender !== "Unisex") {
+          return false;
+        }
+        // Shape filter
+        if (selectedShapes.length > 0 && !selectedShapes.includes(p.shape)) {
+          return false;
+        }
+        // Brand filter
+        if (selectedBrands.length > 0 && !selectedBrands.includes(p.brand)) {
+          return false;
+        }
+        // Material filter
+        if (selectedMaterials.length > 0 && !selectedMaterials.includes(p.material)) {
+          return false;
+        }
+        // Frame Type filter
+        if (selectedFrameTypes.length > 0 && !selectedFrameTypes.includes(p.frameType)) {
+          return false;
+        }
+        // Price filter
+        if (selectedPriceRange === "under_2000" && p.price >= 2000) return false;
+        if (selectedPriceRange === "2000_3000" && (p.price < 2000 || p.price > 3000)) return false;
+        if (selectedPriceRange === "above_3000" && p.price <= 3000) return false;
+
+        // Search query filter
+        if (initialQuery) {
+          const q = initialQuery.toLowerCase();
+          const match = p.name.toLowerCase().includes(q) ||
+                        p.brand.toLowerCase().includes(q) ||
+                        p.shape.toLowerCase().includes(q) ||
+                        p.color.toLowerCase().includes(q) ||
+                        (p.material && p.material.toLowerCase().includes(q));
+          if (!match) return false;
+        }
+
+        return true;
+      });
+
+      // Sort
+      if (sortBy === "price_asc") {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sortBy === "price_desc") {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (sortBy === "rating") {
+        filtered.sort((a, b) => b.rating - a.rating);
+      }
+
+      document.getElementById("product-count-label").textContent = `Showing ${filtered.length} styles`;
+
+      const grid = document.getElementById("product-grid");
+      const wishlist = window.LK.getWishlist();
+
+      if (filtered.length === 0) {
+        if (allProducts.length === 0) {
+          grid.innerHTML = `
+            <div style="grid-column: 1/-1; padding: 60px 20px; text-align: center; background: white; border-radius: 12px; border: 1px solid #e2d5b8;">
+              <div style="font-size: 40px; margin-bottom: 12px;">👓</div>
+              <h3 style="margin: 0 0 8px 0; color: #0B4635;">No products added yet</h3>
+              <p style="color: #64748b; margin-bottom: 20px;">Add your AR Vision Eye Care products from the Admin Portal to display them here.</p>
+              <a href="/admin" class="lk-btn-primary" style="display:inline-block;padding: 10px 20px;text-decoration:none;">Open Admin Portal</a>
+            </div>
+          `;
+        } else {
+          grid.innerHTML = `
+            <div style="grid-column: 1/-1; padding: 60px 20px; text-align: center; background: white; border-radius: 12px;">
+              <div style="font-size: 40px; margin-bottom: 12px;">🔍</div>
+              <h3 style="margin: 0 0 8px 0; color: #0B4635;">No matching frames found</h3>
+              <p style="color: #64748b; margin-bottom: 20px;">Try clearing some filters to explore more styles</p>
+              <button onclick="document.getElementById('btn-reset-filters').click()" class="lk-btn-primary" style="padding: 10px 20px;">Reset Filters</button>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const isWished = wishlist.some(w => w.id === p.id);
+        const discountPct = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+        const stock = Math.max(0, Number(p.stock ?? 0));
+        const isOutOfStock = stock <= 0;
+        const stockStatusHtml = isOutOfStock
+          ? `<div style="display:inline-flex;align-items:center;gap:5px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:6px;margin-bottom:8px;">🚫 Out of Stock</div>`
+          : (stock <= 5
+            ? `<div style="display:inline-flex;align-items:center;gap:5px;background:#fffbeb;color:#b45309;border:1px solid #fde68a;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:6px;margin-bottom:8px;">⚠️ Only ${stock} left in stock</div>`
+            : `<div style="display:inline-flex;align-items:center;gap:5px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:6px;margin-bottom:8px;">✅ In Stock (${stock} available)</div>`);
+        return `
+          <div class="lk-card" data-id="${p.id}" onclick="if(!event.target.closest('button')) openDetailModal('${p.id}')" style="cursor:pointer;${isOutOfStock ? 'border:1px solid #fecaca;' : ''}">
+            <span class="lk-card-badge" style="${isOutOfStock ? 'background:#dc2626;color:#fff;' : ''}">${isOutOfStock ? 'OUT OF STOCK' : (p.tag || 'Bestseller')}</span>
+            <button class="lk-wish-btn ${isWished ? 'active' : ''}" onclick="toggleWish(event, '${p.id}')" title="Save to Wishlist">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="${isWished ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+            <div class="lk-card-img-wrap" onclick="openDetailModal('${p.id}')" style="position:relative;">
+              <img src="${p.image}" alt="${p.name}" loading="lazy" style="${isOutOfStock ? 'opacity:0.65;filter:grayscale(35%);' : ''}" />
+              ${isOutOfStock ? `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.28);pointer-events:none;"><span style="background:#dc2626;color:#fff;font-size:12px;font-weight:800;letter-spacing:1px;padding:6px 14px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">OUT OF STOCK</span></div>` : ''}
+            </div>
+            <div class="lk-card-body">
+              <div class="lk-card-meta">
+                <span class="lk-card-brand">${p.brand}</span>
+                <span class="lk-card-rating">★ ${p.rating} (${p.reviews})</span>
+              </div>
+              <h3 class="lk-card-title" onclick="openDetailModal('${p.id}')">${p.name}</h3>
+              <div class="lk-card-size">${p.size} • ${p.color} • ${p.material || 'Acetate'}</div>
+              ${stockStatusHtml}
+              <div class="lk-card-price-row">
+                <span class="lk-price">₹${p.price}</span>
+                <span class="lk-mrp">₹${p.mrp}</span>
+                <span class="lk-discount">${discountPct}% OFF</span>
+              </div>
+              <div class="lk-card-actions">
+                <button class="lk-btn-secondary" onclick="openDetailModal('${p.id}')">Quick View</button>
+                ${isOutOfStock
+                  ? `<button class="lk-btn-primary" disabled style="background:#94a3b8;color:#fff;cursor:not-allowed;opacity:0.85;">Out of Stock</button>`
+                  : `<button class="lk-btn-primary" onclick="quickAddCart('${p.id}')">Add to Cart</button>`}
+              </div>
+              <button onclick="openTryOn('${p.id}')" style="margin-top:8px;background:none;border:none;color:#008f99;font-size:12px;font-weight:700;cursor:pointer;text-align:center;">
+                ✨ Try on in 3D
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll('.lk-sidebar input').forEach(input => {
+      input.addEventListener('change', renderProducts);
+    });
+    document.getElementById("sort-select").addEventListener('change', renderProducts);
+
+    document.getElementById("btn-reset-filters").addEventListener('click', () => {
+      document.querySelectorAll('.lk-sidebar input[type="checkbox"]').forEach(c => c.checked = false);
+      const radioAll = document.querySelector('input[name="price_range"][value="all"]');
+      if (radioAll) radioAll.checked = true;
+      renderProducts();
+    });
+
+    window.toggleWish = function(e, id) {
+      e.stopPropagation();
+      const product = allProducts.find(p => p.id === id);
+      if (product) {
+        window.LK.toggleWishlist(product);
+        renderProducts();
+      }
+    };
+
+    window.quickAddCart = function(id) {
+      const product = allProducts.find(p => p.id === id);
+      if (!product) return;
+      if (window.ARVUpgrade && !window.ARVUpgrade.requireAuthThen(() => window.quickAddCart(id))) return;
+      if (Number(product.stock ?? 0) <= 0) {
+        window.LK.toast(`"${product.name}" is Out of Stock and cannot be ordered.`);
+        return;
+      }
+      window.LK.addToCart(product);
+    };
+
+    let _productViewStartTs = 0;
+    let _viewedProductRef = null;
+
+    function flushProductDwell() {
+      if (_viewedProductRef && _productViewStartTs > 0 && window.LK && window.LK.trackActivity) {
+        const secs = Math.max(1, Math.round((Date.now() - _productViewStartTs) / 1000));
+        window.LK.trackActivity("product_dwell", {
+          product_id: _viewedProductRef.id,
+          product_name: _viewedProductRef.name,
+          category: _viewedProductRef.category || "Eyeglasses",
+          duration_seconds: secs,
+        });
+      }
+      _productViewStartTs = 0;
+      _viewedProductRef = null;
+    }
+
+    window.openDetailModal = function(id) {
+      const product = allProducts.find(p => String(p.id) === String(id));
+      if (!product) return;
+      if (window.ARVUpgrade && window.ARVUpgrade.openLuxuryProductPage) {
+        try {
+          window.ARVUpgrade.openLuxuryProductPage(product, allProducts);
+          return;
+        } catch (err) {
+          console.error("Luxury PDP error:", err);
+        }
+      }
+      flushProductDwell();
+      selectedProduct = product;
+      _viewedProductRef = product;
+      _productViewStartTs = Date.now();
+      if (window.LK && window.LK.trackActivity) {
+        window.LK.trackActivity("product_view", {
+          product_id: product.id,
+          product_name: product.name,
+          category: product.category || "Eyeglasses",
+          page_path: window.location.pathname,
+        });
+      }
+      const stock = Math.max(0, Number(product.stock ?? 0));
+      const isOos = stock <= 0;
+
+      document.getElementById("detail-img").src = product.image;
+      document.getElementById("detail-brand").textContent = product.brand;
+      document.getElementById("detail-title").textContent = product.name;
+      document.getElementById("detail-rating").textContent = `★ ${product.rating} (${product.reviews} reviews)`;
+      document.getElementById("detail-size").textContent = `${product.size} | ${product.material} | ${product.color}`;
+      document.getElementById("detail-price").textContent = `₹${product.price}`;
+      document.getElementById("detail-mrp").textContent = `₹${product.mrp}`;
+      document.getElementById("detail-discount").textContent = `${Math.round(((product.mrp - product.price)/product.mrp)*100)}% OFF`;
+      document.getElementById("detail-desc").textContent = product.description;
+
+      const stockBadge = document.getElementById("detail-stock-badge");
+      const oosAlert = document.getElementById("detail-oos-alert");
+      const btnAdd = document.getElementById("modal-btn-add-cart");
+      const btnBuy = document.getElementById("modal-btn-buy-now");
+
+      if (isOos) {
+        stockBadge.textContent = "🚫 OUT OF STOCK";
+        stockBadge.style.background = "#fee2e2";
+        stockBadge.style.color = "#b91c1c";
+        oosAlert.style.display = "block";
+        btnAdd.disabled = true;
+        btnAdd.textContent = "Out of Stock";
+        btnAdd.style.opacity = "0.55";
+        btnAdd.style.cursor = "not-allowed";
+        btnBuy.disabled = true;
+        btnBuy.textContent = "Unavailable";
+        btnBuy.style.opacity = "0.55";
+        btnBuy.style.cursor = "not-allowed";
+      } else {
+        stockBadge.textContent = stock <= 5 ? `⚠️ Only ${stock} left in stock` : `✅ In Stock (${stock} available)`;
+        stockBadge.style.background = stock <= 5 ? "#fef3c7" : "#ecfdf5";
+        stockBadge.style.color = stock <= 5 ? "#b45309" : "#047857";
+        oosAlert.style.display = "none";
+        btnAdd.disabled = false;
+        btnAdd.textContent = "Add to Cart 🛒";
+        btnAdd.style.opacity = "1";
+        btnAdd.style.cursor = "pointer";
+        btnBuy.disabled = false;
+        btnBuy.textContent = "Buy Now ⚡";
+        btnBuy.style.opacity = "1";
+        btnBuy.style.cursor = "pointer";
+      }
+
+      const modal = document.getElementById("lk-detail-modal");
+      modal.classList.add("open");
+    };
+
+    document.getElementById("lk-detail-close").onclick = () => {
+      flushProductDwell();
+      document.getElementById("lk-detail-modal").classList.remove("open");
+    };
+    document.getElementById("lk-detail-modal").onclick = (e) => {
+      if (e.target === document.getElementById("lk-detail-modal")) {
+        flushProductDwell();
+        document.getElementById("lk-detail-modal").classList.remove("open");
+      }
+    };
+
+    document.querySelectorAll(".lk-power-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".lk-power-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        selectedLensType = pill.getAttribute("data-power");
+      });
+    });
+
+    document.getElementById("modal-btn-add-cart").onclick = () => {
+      if (selectedProduct && Number(selectedProduct.stock ?? 0) > 0) {
+        if (window.LK.addToCart(selectedProduct, selectedLensType)) {
+          document.getElementById("lk-detail-modal").classList.remove("open");
+        }
+      }
+    };
+
+    document.getElementById("modal-btn-buy-now").onclick = () => {
+      if (selectedProduct && Number(selectedProduct.stock ?? 0) > 0) {
+        if (window.LK.addToCart(selectedProduct, selectedLensType)) {
+          window.location.href = "/cart";
+        }
+      }
+    };
+
+    // 3D Try On
+    function syncTryOnButtonState() {
+      const btn = document.getElementById("btn-tryon-add-cart");
+      if (!btn || !selectedProduct) return;
+      const isOos = Number(selectedProduct.stock ?? 0) <= 0;
+      btn.disabled = isOos;
+      btn.textContent = isOos ? "Out of Stock — Cannot Order" : "Looks Great! Add to Cart 🛒";
+      btn.style.opacity = isOos ? "0.55" : "1";
+      btn.style.cursor = isOos ? "not-allowed" : "pointer";
+    }
+
+    window.openTryOn = function(id) {
+      const product = allProducts.find(p => p.id === id);
+      if (!product) return;
+      selectedProduct = product;
+      document.getElementById("tryon-overlay-img").src = product.image;
+      syncTryOnButtonState();
+      document.getElementById("lk-tryon-modal").classList.add("open");
+    };
+
+    document.getElementById("btn-tryon-modal").onclick = () => {
+      if (selectedProduct) {
+        document.getElementById("tryon-overlay-img").src = selectedProduct.image;
+        syncTryOnButtonState();
+        document.getElementById("lk-tryon-modal").classList.add("open");
+      }
+    };
+
+    document.getElementById("lk-tryon-close").onclick = () => {
+      document.getElementById("lk-tryon-modal").classList.remove("open");
+    };
+    document.getElementById("lk-tryon-modal").onclick = (e) => {
+      if (e.target === document.getElementById("lk-tryon-modal")) {
+        document.getElementById("lk-tryon-modal").classList.remove("open");
+      }
+    };
+
+    document.getElementById("btn-tryon-add-cart").onclick = () => {
+      if (selectedProduct && Number(selectedProduct.stock ?? 0) > 0) {
+        if (window.LK.addToCart(selectedProduct, selectedLensType)) {
+          document.getElementById("lk-tryon-modal").classList.remove("open");
+          document.getElementById("lk-detail-modal")?.classList.remove("open");
+        }
+      }
+    };
+
+    window.changeModel = function(type) {
+      const faceImg = document.querySelector(".lk-tryon-face");
+      if (type === 'women') {
+        faceImg.src = "/static.lenskart.com/media/desktop/img/women_pic.png";
+      } else {
+        faceImg.src = "/static.lenskart.com/media/desktop/img/men_pic.png";
+      }
+    };
+
+    initCatalog();
+  </script>
+</body>
+</html>

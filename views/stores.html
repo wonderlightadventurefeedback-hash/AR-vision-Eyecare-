@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<title>Store Locator | Find AR Vision Eye Care Stores Near You</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/public/css/workable.css?v=18">
+  <style>
+    .lk-city-pill {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0B4635;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lk-city-pill.active {
+      background: #0B4635;
+      border-color: #0B4635;
+      color: #ffffff;
+    }
+    .lk-store-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--lk-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body class="workable-page">
+
+  <!-- Header -->
+  <header class="lk-header">
+    <div class="lk-nav-bar">
+      <a href="/" class="lk-logo" title="AR Vision Eye Care"><img src="/public/images/ar-vision-logo.png" alt="AR Vision Eye Care" class="ar-vision-logo-img"></a>
+      <ul class="lk-nav-links">
+        <li><a href="/eyeglasses.html">EYEGLASSES</a></li>
+        <li><a href="/sunglasses.html">SUNGLASSES</a></li>
+        <li><a href="/eyeglasses.html?category=screen">SCREEN GLASSES</a></li>
+        <li><a href="/eyeglasses.html?gender=Kids">KIDS GLASSES</a></li>
+        <li><a href="/contact-lenses">CONTACT LENSES</a></li>
+        <li><a href="/stores" class="active">STORE LOCATOR</a></li>
+      </ul>
+      <div class="lk-header-actions">
+        <button class="lk-search-btn" id="btn-open-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Search frames, brands...</span>
+        </button>
+        <a href="/wishlist" class="lk-icon-btn" data-analytics-target-id="wishlist" title="Wishlist">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span>Wishlist</span>
+        </a>
+        <a href="/cart" class="lk-icon-btn" data-analytics-target-id="cart" title="Shopping Cart">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>Cart</span>
+        </a>
+        <button class="lk-icon-btn" id="desktop-home-account-trigger" title="Account">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Sign In</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:1200px;margin:32px auto;padding:0 24px;">
+    <div style="text-align:center;margin-bottom:32px;">
+      <h1 style="margin:0 0 8px 0;font-size:28px;color:#0B4635;">Find a AR Vision Eye Care Store Near You 📍</h1>
+      <p style="color:#64748b;font-size:15px;">Experience 1500+ stores with Free 12-Step Eye Checkup & Instant Frame Fitting</p>
+    </div>
+
+    <!-- City Filter Pills -->
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:32px;" id="city-pills">
+      <button class="lk-city-pill active" data-city="All">All Cities</button>
+      <button class="lk-city-pill" data-city="Delhi">Delhi NCR</button>
+      <button class="lk-city-pill" data-city="Mumbai">Mumbai</button>
+      <button class="lk-city-pill" data-city="Bengaluru">Bengaluru</button>
+      <button class="lk-city-pill" data-city="Hyderabad">Hyderabad</button>
+      <button class="lk-city-pill" data-city="Chennai">Chennai</button>
+      <button class="lk-city-pill" data-city="Pune">Pune</button>
+    </div>
+
+    <!-- Store Grid -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(350px, 1fr));gap:24px;" id="stores-grid">
+      <!-- Rendered dynamically -->
+    </div>
+  </main>
+
+  <!-- Store Appointment Modal -->
+  <div id="lk-store-modal" class="lk-modal-backdrop">
+    <div class="lk-modal-box" style="max-width:480px;">
+      <button class="lk-modal-close" id="lk-store-close">&times;</button>
+      <div class="lk-modal-body">
+        <h2 style="margin:0 0 4px 0;color:#0B4635;">Book Free Eye Test 👁️</h2>
+        <p id="store-modal-name" style="margin:0 0 16px 0;color:#14805E;font-weight:700;font-size:14px;"></p>
+        
+        <form onsubmit="confirmStoreBooking(event)" style="display:flex;flex-direction:column;gap:12px;">
+          <input type="text" id="b-name" required placeholder="Your Name" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;" />
+          <input type="tel" id="b-phone" required placeholder="Mobile Number" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <input type="date" id="b-date" required style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;" />
+            <select id="b-slot" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:white;">
+              <option value="11:00 AM">11:00 AM</option>
+              <option value="02:00 PM">02:00 PM</option>
+              <option value="05:00 PM">05:00 PM</option>
+              <option value="07:00 PM">07:00 PM</option>
+            </select>
+          </div>
+          <button type="submit" class="lk-btn-primary" style="padding:12px;font-size:15px;margin-top:8px;">Confirm Free Appointment 📅</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/public/js/companion.js"></script>
+  <script>
+    let stores = [];
+
+    function renderStores(city = "All") {
+      const filtered = city === "All" ? stores : stores.filter(s => s.city === city);
+      const grid = document.getElementById("stores-grid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px 20px;background:#fff;border-radius:14px;border:1px solid #e2d5b8;color:#475569;"><strong>No optical store locations added yet.</strong><div style="font-size:13px;margin-top:6px;">Add your AR Vision Eye Care store branches from the Admin Portal.</div></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => `
+        <div class="lk-store-card">
+          <div style="font-size:12px;font-weight:700;color:#14805E;text-transform:uppercase;">${s.city} Store</div>
+          <h3 style="margin:0;font-size:17px;color:#0B4635;">${s.name}</h3>
+          <div style="font-size:13px;color:#475569;line-height:1.5;">${s.address}</div>
+          <div style="font-size:13px;color:#64748b;">🕒 ${s.timings}</div>
+          <div style="font-size:13px;color:#64748b;">📞 ${s.phone}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+            ${s.features.map(f => `<span style="background:#f1f5f9;color:#0B4635;font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;">✓ ${f}</span>`).join("")}
+          </div>
+          <button onclick="openStoreBooking('${s.name}')" class="lk-btn-primary" style="margin-top:8px;padding:10px;">Book Free Eye Test 📅</button>
+        </div>
+      `).join("");
+    }
+
+    let currentStore = "";
+    const storeModal = document.getElementById("lk-store-modal");
+    
+    // Set tomorrow date
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    document.getElementById("b-date").value = d.toISOString().split('T')[0];
+
+    window.openStoreBooking = function(storeName) {
+      currentStore = storeName;
+      document.getElementById("store-modal-name").textContent = storeName;
+      storeModal.classList.add("open");
+    };
+
+    document.getElementById("lk-store-close").onclick = () => storeModal.classList.remove("open");
+    storeModal.onclick = (e) => {
+      if (e.target === storeModal) storeModal.classList.remove("open");
+    };
+
+    window.confirmStoreBooking = async function(e) {
+      e.preventDefault();
+      const cname = document.getElementById("b-name").value.trim();
+      const phone = document.getElementById("b-phone").value.trim();
+      const date = document.getElementById("b-date").value;
+      const slot = document.getElementById("b-slot").value;
+      const matchedStore = stores.find(s => s.name === currentStore);
+      try {
+        await fetch("/api/public/appointments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            appointment_type: "Store Visit",
+            customer_name: cname,
+            phone: phone,
+            store_or_address: currentStore,
+            city: matchedStore ? matchedStore.city : "Delhi",
+            preferred_date: date,
+            time_slot: slot,
+          }),
+        });
+      } catch (err) {}
+      storeModal.classList.remove("open");
+      window.LK.toast(`Free eye appointment booked at ${currentStore} on ${date} at ${slot}! 👁️`);
+    };
+
+    document.querySelectorAll(".lk-city-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".lk-city-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        renderStores(pill.getAttribute("data-city"));
+      });
+    });
+
+    (async function loadLiveStores() {
+      try {
+        const res = await fetch("/api/public/stores");
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.stores) && data.stores.length > 0) {
+          stores = data.stores;
+        }
+      } catch (e) {}
+      renderStores();
+    })();
+  </script>
+</body>
+</html>
