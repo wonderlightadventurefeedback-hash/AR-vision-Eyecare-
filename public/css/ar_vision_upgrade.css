@@ -1126,6 +1126,97 @@
     color: #3A004D !important;
     font-weight: 800;
   }
+
+  /* Keep main content and footer clear of the fixed mobile bottom nav */
+  body {
+    padding-bottom: 68px !important;
+  }
+
+  /* Prevent fixed logo & floating pill from colliding on narrow screens */
+  .ar-vision-logo-img {
+    height: 36px !important;
+    max-width: 96px !important;
+  }
+
+  header#header,
+  header[data-analytics-section="header"],
+  .iqmsvF {
+    min-height: 54px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  /* Make AI Chat FAB & widget sit cleanly above mobile bottom nav and fit viewport */
+  #lk-live-chat-fab {
+    bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+    right: 12px !important;
+    width: 52px !important;
+    height: 52px !important;
+  }
+
+  #lk-chat-box {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    height: min(72vh, 520px) !important;
+  }
+
+  /* Responsive images & media — never overflow horizontally */
+  img,
+  video,
+  iframe {
+    max-width: 100%;
+  }
+
+  /* Make Sign-In / Sign-Up modal fit comfortably on phones */
+  #lk-auth-modal .lk-auth-card,
+  #lk-auth-modal > div {
+    max-width: 95vw !important;
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .arv-glass-nav-pill {
+    max-width: calc(100vw - 110px);
+    gap: 2px;
+  }
+
+  .arv-glass-discover span {
+    display: none;
+  }
+
+  .arv-glass-auth-btn {
+    padding: 0 9px !important;
+    font-size: 11px !important;
+  }
+
+  .arv-trust-strip {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .arv-trust-item {
+    font-size: 11.5px;
+    gap: 7px;
+  }
+
+  .arv-hero-heading {
+    font-size: 22px !important;
+  }
+
+  .arv-hero-actions {
+    flex-direction: column;
+  }
+
+  .arv-hero-actions a {
+    justify-content: center;
+    width: 100%;
+  }
 }
 
 /* Frosted-Glass 6-Digit Capsule OTP UX + Polished Client Details Form */

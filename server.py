@@ -276,11 +276,18 @@ class LenskartHandler(BaseHTTPRequestHandler):
             else:
                 html = head_inject + html
 
-            # Strip all HTML metadata tags, JSON-LD, Meta/Facebook & GTM trackers, and canonical/alternate links
+            # Strip tracking/metadata tags, JSON-LD, Meta/Facebook & GTM trackers, and canonical/alternate links
             html = re.sub(r'<meta\b[^>]*>', '', html, flags=re.IGNORECASE)
             html = re.sub(r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>(?:(?!</script>).)*?</script>', '', html, flags=re.IGNORECASE | re.DOTALL)
             html = re.sub(r'<noscript\b[^>]*>(?:(?!</noscript>).)*?(?:facebook\.com/tr|googletagmanager\.com)(?:(?!</noscript>).)*?</noscript>', '', html, flags=re.IGNORECASE | re.DOTALL)
             html = re.sub(r'<link\b[^>]*rel=["\'](?:canonical|alternate|manifest|apple-touch-icon)["\'][^>]*>', '', html, flags=re.IGNORECASE)
+
+            # Always preserve charset and mobile viewport meta tags so @media queries work on phones/tablets
+            viewport_inject = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            if re.search(r'<head\b[^>]*>', html, flags=re.IGNORECASE):
+                html = re.sub(r'(<head\b[^>]*>)', r'\1\n' + viewport_inject, html, count=1, flags=re.IGNORECASE)
+            else:
+                html = viewport_inject + html
 
             # Gate third-party Cloudflare Insights analytics beacon behind Analytics consent
             html = re.sub(
@@ -338,6 +345,11 @@ class LenskartHandler(BaseHTTPRequestHandler):
         raw_html = re.sub(r'<meta\b[^>]*>', '', raw_html, flags=re.IGNORECASE)
         raw_html = re.sub(r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>(?:(?!</script>).)*?</script>', '', raw_html, flags=re.IGNORECASE | re.DOTALL)
         raw_html = re.sub(r'<link\b[^>]*rel=["\'](?:canonical|alternate|manifest|apple-touch-icon)["\'][^>]*>', '', raw_html, flags=re.IGNORECASE)
+        viewport_inject = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+        if re.search(r'<head\b[^>]*>', raw_html, flags=re.IGNORECASE):
+            raw_html = re.sub(r'(<head\b[^>]*>)', r'\1\n' + viewport_inject, raw_html, count=1, flags=re.IGNORECASE)
+        else:
+            raw_html = viewport_inject + raw_html
         if "admin.html" not in rel_template_path:
             if "privacy_consent.css" not in raw_html:
                 inject_css = '<link rel="stylesheet" href="/public/css/privacy_consent.css?v=1">\n'
