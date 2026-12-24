@@ -1284,7 +1284,7 @@
     z-index: 9997 !important;
   }
 
-  /* 2. Subpages (catalog, cart, wishlist, etc.): keep their own header clean, hide floating pill over top strip */
+  /* 2. Subpages (catalog, cart, wishlist, etc.): Logo on left + ONLY 3 icons (Search, Wishlist, Cart) on right; hide Sign In (Account is in bottom nav) */
   body.workable-page .arv-glass-nav-pill {
     display: none !important;
   }
@@ -1319,17 +1319,41 @@
     width: 100% !important;
   }
 
+  body.workable-page .lk-header-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
   body.workable-page .lk-header-actions .lk-icon-btn {
-    display: none !important; /* Home/Shop/Eye Test/Cart/Account are in bottom nav */
+    display: inline-flex !important;
+    padding: 6px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  body.workable-page .lk-header-actions .lk-icon-btn span {
+    display: none !important;
+  }
+
+  /* Hide Login / Sign Up from top navbar on mobile (Account tab is in bottom nav) */
+  body.workable-page #desktop-home-account-trigger {
+    display: none !important;
   }
 
   body.workable-page .lk-search-btn {
-    padding: 7px 10px !important;
-    font-size: 12px !important;
-    max-width: 185px !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
+    padding: 6px 8px !important;
+    min-width: 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+  }
+
+  body.workable-page .lk-search-btn span {
+    display: none !important;
   }
 
   /* Scrollable category strip — no ugly cut-off text */
@@ -1436,19 +1460,34 @@
     width: auto !important;
   }
 
-  /* Clean homepage floating pill — never clips purple crystal icons */
+  /* Clean homepage floating pill: ONLY 3 icons (Search, Wishlist, Cart) on mobile; hide Login/Sign Up */
   body:not(.workable-page) .arv-glass-nav-pill {
     position: fixed !important;
     top: 8px !important;
     right: 8px !important;
     height: 42px !important;
     padding: 3px 6px !important;
-    gap: 4px !important;
+    gap: 6px !important;
     z-index: 10005 !important;
     max-width: calc(100vw - 122px) !important;
     box-sizing: border-box !important;
     align-items: center !important;
     overflow: visible !important;
+  }
+
+  body:not(.workable-page) .arv-glass-nav-pill #arv-glass-account-btn,
+  body:not(.workable-page) .arv-glass-nav-pill .arv-glass-auth-btn {
+    display: none !important;
+  }
+
+  body:not(.workable-page) .arv-glass-nav-pill .arv-glass-discover span {
+    display: none !important;
+  }
+
+  body:not(.workable-page) .arv-glass-nav-pill .arv-glass-discover {
+    padding: 5px 8px !important;
+    min-width: 34px !important;
+    justify-content: center !important;
   }
 
   body:not(.workable-page) .arv-glass-nav-pill .ar-crystal-icon {
