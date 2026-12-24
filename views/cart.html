@@ -14,10 +14,23 @@
       display: grid;
       grid-template-columns: 1.6fr 1fr;
       gap: 32px;
+      width: 100%;
+    }
+    .lk-cart-container > * {
+      min-width: 0;
     }
     @media (max-width: 900px) {
       .lk-cart-container {
         grid-template-columns: 1fr;
+        padding: 0 12px;
+        margin: 14px auto;
+        gap: 16px;
+      }
+      .lk-summary-card {
+        position: static !important;
+        padding: 16px !important;
+        width: 100% !important;
+        min-width: 0 !important;
       }
     }
     .lk-cart-item {
@@ -152,9 +165,9 @@
       <!-- Coupon Section -->
       <div style="margin-bottom:20px;padding:12px;background:#f8fafc;border-radius:8px;border:1px dashed #cbd5e1;">
         <div style="font-size:12px;font-weight:700;color:#0B4635;margin-bottom:8px;">HAVE A PROMO CODE?</div>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="coupon-input" placeholder="e.g. ARVISIONGOLD" style="flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;text-transform:uppercase;font-weight:700;font-size:13px;outline:none;" />
-          <button id="btn-apply-coupon" class="lk-btn-primary" style="padding:8px 14px;font-size:13px;">Apply</button>
+        <div style="display:flex;gap:8px;width:100%;">
+          <input type="text" id="coupon-input" placeholder="e.g. ARVISIONGOLD" style="flex:1 1 0;min-width:0;width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;text-transform:uppercase;font-weight:700;font-size:13px;outline:none;" />
+          <button id="btn-apply-coupon" class="lk-btn-primary" style="flex-shrink:0;white-space:nowrap;padding:8px 14px;font-size:13px;">Apply</button>
         </div>
         <div id="coupon-msg" style="font-size:12px;margin-top:6px;display:none;"></div>
       </div>

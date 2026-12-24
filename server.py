@@ -300,7 +300,7 @@ class LenskartHandler(BaseHTTPRequestHandler):
             # Inject companion js before </body>
             body_inject = (
                 '<script src="/public/js/privacy_consent.js?v=1"></script>\n'
-                '<script src="/public/js/companion.js?v=38"></script>\n'
+                '<script src="/public/js/companion.js?v=39"></script>\n'
                 '<script src="/public/js/ar_vision_upgrade.js?v=12"></script>\n'
             )
             if "</body>" in html:

@@ -311,7 +311,7 @@
 
     const swapTargetSvg = (selector, file, alt, sizeClass) => {
       document.querySelectorAll(selector).forEach((el) => {
-        if (el.closest(".ar-vision-logo-link") || el.closest('a[data-analytics-target-id="logo"]')) return;
+        if (el.closest(".ar-vision-logo-link") || el.closest('a[data-analytics-target-id="logo"]') || el.closest(".arv-mobile-bottom-nav")) return;
         const svg = el.tagName === "SVG" ? el : el.querySelector("svg");
         if (svg && !svg.closest(".ar-crystal-icon")) {
           svg.replaceWith(make3DImg(file, alt, sizeClass));
@@ -363,7 +363,7 @@
     // 3. Wrap all remaining UI <svg> icons across the website in 3D Translucent Purple Crystal Squircle containers
     document.querySelectorAll("svg").forEach((svg) => {
       if (svg.getAttribute("data-ar-crystal-done") === "1") return;
-      if (svg.closest(".ar-crystal-icon")) return;
+      if (svg.closest(".ar-crystal-icon") || svg.closest(".arv-mobile-bottom-nav")) return;
       if (svg.closest(".ar-vision-logo-link") || svg.closest('a[data-analytics-target-id="logo"]') || svg.closest(".lgGWdq")) return;
       if (svg.closest("#lk-live-chat-box")) return;
 

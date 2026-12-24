@@ -5,8 +5,8 @@
 
   <title>Buy Eyeglasses & Sunglasses Online | AR Vision Eye Care</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/public/css/workable.css?v=22">
-  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=14">
+  <link rel="stylesheet" href="/public/css/workable.css?v=21">
+  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=12">
   <style>
     .lk-detail-modal-grid {
       display: grid;
@@ -22,7 +22,58 @@
     @media (max-width: 768px) {
       .lk-detail-modal-grid {
         grid-template-columns: 1fr;
-        gap: 18px;
+        gap: 14px;
+      }
+      #lk-detail-modal {
+        padding: 0 !important;
+      }
+      #lk-detail-modal .lk-modal-box {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #lk-detail-modal .lk-modal-body {
+        padding: 14px 14px 0 !important;
+      }
+      .lk-modal-cta-sticky {
+        position: sticky !important;
+        bottom: 0 !important;
+        background: #ffffff !important;
+        border-top: 1px solid #e2e8f0 !important;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) !important;
+        margin: 12px -14px 0 !important;
+        z-index: 20 !important;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08) !important;
+      }
+    }
+    .lk-mob-filter-btn {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid #0B4635;
+      color: #0B4635;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      .lk-mob-filter-btn {
+        display: inline-flex;
+      }
+      .lk-sidebar {
+        display: none !important;
+      }
+      .lk-sidebar.mob-open {
+        display: block !important;
+        max-height: 60vh !important;
+        margin-bottom: 12px !important;
       }
     }
 
@@ -325,7 +376,11 @@
           <h1 id="page-title">Eyeglasses Collection</h1>
           <p class="lk-catalog-count" id="product-count-label">Showing all frames</p>
         </div>
-        <div class="lk-sort-wrap">
+        <div class="lk-sort-wrap" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-mobile-filters" class="lk-mob-filter-btn" onclick="document.querySelector('.lk-sidebar').classList.toggle('mob-open')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>Filters</span>
+          </button>
           <label for="sort-select">Sort By:</label>
           <select id="sort-select" class="lk-select">
             <option value="popular">Most Popular</option>
@@ -351,15 +406,34 @@
         <div class="lk-detail-modal-grid">
           <div class="lk-modal-gallery">
             <img id="detail-img" class="lk-modal-main-img" src="" alt="Frame Image">
-            <button id="btn-tryon-modal" class="lk-btn-secondary" style="width:100%;padding:11px;font-size:13.5px;border-color:#14805E;color:#0B4635;font-weight:700;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <button id="btn-tryon-modal" class="lk-btn-secondary"
+              style="width:100%;padding:11px;font-size:13.5px;border-color:#14805E;color:#0B4635;font-weight:700;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
               <span>Open 3D Virtual Try-On</span>
             </button>
             <div class="lk-order-benefits">
               <div class="lk-order-benefits-title">Included With Your Order</div>
-              <div class="lk-order-benefit-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14805E" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><strong>UV400 &amp; Anti-Glare Ready</strong> — engineered for everyday clarity and comfort.</span></div>
-              <div class="lk-order-benefit-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14805E" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Protective Hard Case &amp; Microfiber Cloth</strong> included in the box.</span></div>
-              <div class="lk-order-benefit-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14805E" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span><strong>Need a Power Check?</strong> Book a free eye test at <a href="/HTO" style="color:#0B4635;font-weight:700;">Home Try-On</a> or <a href="/stores" style="color:#0B4635;font-weight:700;">Stores</a>.</span></div>
+              <div class="lk-order-benefit-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                  stroke="#14805E" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg><span><strong>UV400 &amp; Anti-Glare Ready</strong> — engineered for everyday clarity and
+                  comfort.</span></div>
+              <div class="lk-order-benefit-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                  stroke="#14805E" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg><span><strong>Protective Hard Case &amp; Microfiber Cloth</strong> included in the box.</span>
+              </div>
+              <div class="lk-order-benefit-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                  stroke="#14805E" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg><span><strong>Need a Power Check?</strong> Book a free eye test at <a href="/HTO"
+                    style="color:#0B4635;font-weight:700;">Home Try-On</a> or <a href="/stores"
+                    style="color:#0B4635;font-weight:700;">Stores</a>.</span></div>
             </div>
           </div>
           <div>
@@ -426,9 +500,19 @@
               This product is currently Out of Stock and cannot be ordered.
             </div>
 
-            <div style="display:flex;gap:12px;flex-wrap:wrap;">
-              <button id="modal-btn-add-cart" class="lk-btn-primary" style="flex:1 1 160px;padding:14px;font-size:15px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Add to Cart</span></button>
-              <button id="modal-btn-buy-now" class="lk-btn-secondary" style="flex:1 1 160px;padding:14px;font-size:15px;background:#0B4635;color:white;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Buy Now</span></button>
+            <div class="lk-modal-cta-sticky" style="display:flex;gap:10px;flex-wrap:nowrap;">
+              <button id="modal-btn-add-cart" class="lk-btn-primary"
+                style="flex:1 1 160px;padding:14px;font-size:15px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;"><svg
+                  width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                  <path d="M3 6h18" />
+                  <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg><span>Add to Cart</span></button>
+              <button id="modal-btn-buy-now" class="lk-btn-secondary"
+                style="flex:1 1 160px;padding:14px;font-size:15px;background:#0B4635;color:white;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;"><svg
+                  width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg><span>Buy Now</span></button>
             </div>
           </div>
         </div>
@@ -466,8 +550,8 @@
   </div>
 
   <!-- Scripts -->
-  <script src="/public/js/companion.js?v=34"></script>
-  <script src="/public/js/ar_vision_upgrade.js?v=12"></script>
+  <script src="/public/js/companion.js?v=39"></script>
+  <script src="/public/js/ar_vision_upgrade.js?v=10"></script>
   <script>
     let allProducts = [];
     let selectedProduct = null;

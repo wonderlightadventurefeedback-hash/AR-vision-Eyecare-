@@ -1647,6 +1647,12 @@
     font-size: 16px !important;
   }
 
+  /* Hide desktop floating View Cart pill on mobile (Cart is already in bottom nav) */
+  #lk-floating-cart-btn,
+  .lk-floating-cart {
+    display: none !important;
+  }
+
   /* Ensure Cookie Consent modal & Auth modal stay above bottom nav & fit screen */
   .arv-cc-backdrop {
     z-index: 10090 !important;
