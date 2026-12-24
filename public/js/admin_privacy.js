@@ -338,7 +338,6 @@
               <option value="privacy-policy">Privacy Policy (/privacy-policy)</option>
               <option value="cookie-policy">Cookie Policy (/cookie-policy)</option>
               <option value="terms-and-conditions">Terms &amp; Conditions (/terms-and-conditions)</option>
-              <option value="disclaimer">Disclaimer (/disclaimer)</option>
               <option value="return-refund-policy">Return &amp; Refund Policy (/return-refund-policy)</option>
               <option value="shipping-policy">Shipping Policy (/shipping-policy)</option>
               <option value="contact-us">Contact Us (/contact-us)</option>

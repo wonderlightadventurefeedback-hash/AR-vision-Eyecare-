@@ -518,16 +518,18 @@ img, video, svg {
   }
 }
 
-@media (max-width: 374px) {
+@media (max-width: 330px) {
   .lk-product-grid,
   .lk-grid {
     grid-template-columns: 1fr !important;
   }
+}
+@media (max-width: 374px) {
   .lk-nav-bar {
     padding: 6px 8px;
   }
   .lk-search-btn {
-    max-width: 155px;
+    max-width: 145px;
     font-size: 11px;
   }
 }

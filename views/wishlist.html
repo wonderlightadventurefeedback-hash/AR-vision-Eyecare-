@@ -4,7 +4,7 @@
 
 <title>My Wishlist | AR Vision Eye Care</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/public/css/workable.css?v=21">
+  <link rel="stylesheet" href="/public/css/workable.css?v=22">
 </head>
 <body class="workable-page">
 
@@ -55,7 +55,7 @@
 
   <!-- Main Content -->
   <main style="max-width:1440px;margin:32px auto;padding:0 24px;">
-    <h1 style="margin:0 0 8px 0;font-size:24px;color:#0B4635;">My Saved Frames ❤️</h1>
+    <h1 style="margin:0 0 8px 0;font-size:24px;color:#0B4635;">My Saved Frames</h1>
     <p style="margin:0 0 24px 0;color:#64748b;font-size:14px;">Items you've added to your wishlist</p>
 
     <div id="wishlist-grid" class="lk-product-grid">
@@ -86,7 +86,7 @@
       if (wish.length === 0) {
         grid.innerHTML = `
           <div style="grid-column: 1/-1; background: white; padding: 60px 20px; border-radius: 12px; text-align: center; box-shadow: var(--lk-shadow);">
-            <div style="font-size: 48px; margin-bottom: 16px;">🤍</div>
+            <div style="width:64px;height:64px;margin:0 auto 16px;border-radius:999px;background:#f1f5f9;color:#0B4635;display:grid;place-items:center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
             <h2 style="margin: 0 0 8px 0; color: #0B4635;">Your wishlist is empty</h2>
             <p style="color: #64748b; margin-bottom: 24px;">Save your favorite eyeglasses & sunglasses to track prices</p>
             <a href="/eyeglasses.html" class="lk-btn-primary" style="display: inline-block; padding: 12px 28px; text-decoration: none;">Explore Catalog</a>
@@ -114,7 +114,7 @@
             <div class="lk-card-brand">${p.brand}</div>
             <h3 class="lk-card-title">${p.name}</h3>
             <div style="margin:4px 0 8px 0;font-size:12px;font-weight:700;color:${isOos ? '#b91c1c' : (stock <= 5 ? '#b45309' : '#047857')};">
-              ${isOos ? '🚫 Out of Stock' : (stock <= 5 ? `⚠️ Only ${stock} left in stock` : `✅ In Stock (${stock} available)`)}
+              ${isOos ? 'Out of Stock' : (stock <= 5 ? `Only ${stock} left in stock` : `In Stock (${stock} available)`)}
             </div>
             <div class="lk-card-price-row">
               <span class="lk-price">₹${p.price}</span>
@@ -123,7 +123,7 @@
             <div style="display:flex;gap:10px;">
               ${isOos
                 ? `<button class="lk-btn-primary" disabled style="flex:1;background:#94a3b8;color:#fff;cursor:not-allowed;">Out of Stock</button>`
-                : `<button class="lk-btn-primary" style="flex:1;" onclick="moveToCart('${p.id}')">Move to Cart 🛒</button>`}
+                : `<button class="lk-btn-primary" style="flex:1;" onclick="moveToCart('${p.id}')">Move to Cart</button>`}
               <button class="lk-btn-secondary" style="flex:0.4;" onclick="removeWish('${p.id}')">Remove</button>
             </div>
           </div>

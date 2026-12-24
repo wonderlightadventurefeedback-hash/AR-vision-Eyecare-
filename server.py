@@ -250,8 +250,8 @@ class LenskartHandler(BaseHTTPRequestHandler):
 
             # Inject workable css and inline logo theme styles in <head>
             head_inject = (
-                '<link rel="stylesheet" href="/public/css/workable.css?v=21">\n'
-                '<link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=12">\n'
+                '<link rel="stylesheet" href="/public/css/workable.css?v=22">\n'
+                '<link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=14">\n'
                 '<link rel="stylesheet" href="/public/css/privacy_consent.css?v=1">\n'
                 '<style>'
                 'html, body, #__next, main#main-content { background-color: #F5EEF2 !important; color: #2A0835 !important; }'
@@ -300,8 +300,8 @@ class LenskartHandler(BaseHTTPRequestHandler):
             # Inject companion js before </body>
             body_inject = (
                 '<script src="/public/js/privacy_consent.js?v=1"></script>\n'
-                '<script src="/public/js/companion.js?v=37"></script>\n'
-                '<script src="/public/js/ar_vision_upgrade.js?v=10"></script>\n'
+                '<script src="/public/js/companion.js?v=38"></script>\n'
+                '<script src="/public/js/ar_vision_upgrade.js?v=12"></script>\n'
             )
             if "</body>" in html:
                 html = html.replace("</body>", body_inject + "</body>", 1)

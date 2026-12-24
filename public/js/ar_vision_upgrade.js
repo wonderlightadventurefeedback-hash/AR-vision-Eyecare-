@@ -69,9 +69,22 @@
     };
   }
 
+  function optimizeMobileMedia() {
+    if (window.innerWidth > 768) return;
+    document.querySelectorAll("img").forEach((img) => {
+      if (!img.hasAttribute("decoding")) img.setAttribute("decoding", "async");
+    });
+    document.querySelectorAll("video").forEach((vid) => {
+      if (vid.getAttribute("preload") !== "metadata") {
+        vid.setAttribute("preload", "metadata");
+      }
+    });
+  }
+
   async function initScheduledHeroAndTrust() {
     if (window.location.pathname.startsWith("/admin")) return;
 
+    optimizeMobileMedia();
     mountGlassNavPill();
     setTimeout(mountGlassNavPill, 400);
     setTimeout(mountGlassNavPill, 1200);
@@ -83,12 +96,13 @@
       nav.className = "arv-mobile-bottom-nav";
       nav.setAttribute("aria-label", "Mobile Navigation");
       const path = window.location.pathname;
+      const svgIcon = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
       const items = [
-        { href: "/", icon: "🏠", label: "Home", active: path === "/" },
-        { href: "/eyeglasses", icon: "👓", label: "Shop", active: path.includes("eyeglasses") || path.includes("sunglasses") },
-        { href: "/HTO", icon: "👁️", label: "Eye Test", active: path.includes("HTO") },
-        { href: "/cart", icon: "🛍️", label: "Cart", active: path.includes("cart") },
-        { href: "#account", icon: "👤", label: "Account", isAuth: true },
+        { href: "/", icon: svgIcon('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'), label: "Home", active: path === "/" },
+        { href: "/eyeglasses", icon: svgIcon('<circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M10 15a2 2 0 0 1 4 0"/><path d="M2 15l2-6h2"/><path d="M22 15l-2-6h-2"/>'), label: "Shop", active: path.includes("eyeglasses") || path.includes("sunglasses") },
+        { href: "/HTO", icon: svgIcon('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'), label: "Eye Test", active: path.includes("HTO") },
+        { href: "/cart", icon: svgIcon('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'), label: "Cart", active: path.includes("cart") },
+        { href: "#account", icon: svgIcon('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'), label: "Account", isAuth: true },
       ];
       nav.innerHTML = items
         .map(
@@ -181,12 +195,13 @@
 
       const trust = document.createElement("section");
       trust.className = "arv-trust-strip";
+      const tSvg = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
       trust.innerHTML = `
-        <div class="arv-trust-item"><span class="arv-trust-icon">👁️</span><span>Free Eye Test</span></div>
-        <div class="arv-trust-item"><span class="arv-trust-icon">✓</span><span>Authentic Brands</span></div>
-        <div class="arv-trust-item"><span class="arv-trust-icon">↺</span><span>Easy Returns</span></div>
-        <div class="arv-trust-item"><span class="arv-trust-icon">🔒</span><span>Secure Payments</span></div>
-        <div class="arv-trust-item"><span class="arv-trust-icon">🚚</span><span>Nationwide Delivery</span></div>
+        <div class="arv-trust-item"><span class="arv-trust-icon">${tSvg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>')}</span><span>Free Eye Test</span></div>
+        <div class="arv-trust-item"><span class="arv-trust-icon">${tSvg('<path d="M20 6 9 17l-5-5"/>')}</span><span>Authentic Brands</span></div>
+        <div class="arv-trust-item"><span class="arv-trust-icon">${tSvg('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>')}</span><span>Easy Returns</span></div>
+        <div class="arv-trust-item"><span class="arv-trust-icon">${tSvg('<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>')}</span><span>Secure Payments</span></div>
+        <div class="arv-trust-item"><span class="arv-trust-icon">${tSvg('<path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>')}</span><span>Nationwide Delivery</span></div>
       `;
 
       header.insertAdjacentElement("afterend", trust);
@@ -340,11 +355,11 @@
               </div>
             </div>
             <nav class="arv-lpdp-nav">
-              <a href="/">🏠 Home</a>
-              <a href="/eyeglasses" class="active">👓 Shop</a>
-              <a href="/HTO">👁️ Virtual Try-On</a>
-              <a href="/stores">📍 Stores</a>
-              <a href="/gfaq">❓ Help</a>
+              <a href="/">Home</a>
+              <a href="/eyeglasses" class="active">Shop Eyewear</a>
+              <a href="/HTO">Virtual Try-On</a>
+              <a href="/stores">Stores</a>
+              <a href="/gfaq">Help</a>
             </nav>
             <div class="arv-lpdp-rail-foot">
               More than glasses; it's your perspective.
@@ -355,8 +370,8 @@
             <div class="arv-lpdp-topbar">
               <button type="button" class="arv-lpdp-back" id="arv-lpdp-close">← Back to Collection</button>
               <div class="arv-lpdp-top-icons">
-                <a href="/wishlist" title="Wishlist">♡</a>
-                <a href="/cart" title="Cart">🛍️</a>
+                <a href="/wishlist" title="Wishlist" aria-label="Wishlist"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></a>
+                <a href="/cart" title="Cart" aria-label="Cart"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></a>
               </div>
             </div>
 
@@ -375,7 +390,7 @@
                 </div>
 
                 <div class="arv-lpdp-stage">
-                  <span class="arv-lpdp-vto-pill">✨ Virtual Try-On</span>
+                  <span class="arv-lpdp-vto-pill">Virtual Try-On</span>
                   <span class="arv-lpdp-360">360°</span>
                   <img id="arv-lpdp-hero-img" src="${product.image}" alt="${product.name}" />
                   <button type="button" class="arv-lpdp-arrow left" id="arv-lpdp-prev">‹</button>
@@ -475,8 +490,8 @@
                   stock > 0
                     ? `
                   <div class="arv-lpdp-cta-row">
-                    <button type="button" class="arv-lpdp-add-btn" id="arv-lpdp-add-cart">🛍️ Add to Cart</button>
-                    <button type="button" class="arv-lpdp-add-btn" id="arv-lpdp-buy-now" style="background:#3A004D;">⚡ Buy Now</button>
+                    <button type="button" class="arv-lpdp-add-btn" id="arv-lpdp-add-cart">Add to Cart</button>
+                    <button type="button" class="arv-lpdp-add-btn" id="arv-lpdp-buy-now" style="background:#3A004D;">Buy Now</button>
                     <button type="button" class="arv-lpdp-wish-btn" id="arv-lpdp-wish" title="Save to Wishlist">♡</button>
                   </div>`
                     : `
@@ -492,9 +507,9 @@
                 }
 
                 <div class="arv-lpdp-trust-trio">
-                  <div>🚚<span>Free Shipping<br/><small>Above ₹999</small></span></div>
-                  <div>↺<span>7 Days<br/><small>Easy Returns</small></span></div>
-                  <div>🛡️<span>1 Year<br/><small>Warranty</small></span></div>
+                  <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg><span>Free Shipping<br/><small>Above ₹999</small></span></div>
+                  <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>14 Days<br/><small>Easy Returns</small></span></div>
+                  <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>1 Year<br/><small>Warranty</small></span></div>
                 </div>
               </div>
             </div>

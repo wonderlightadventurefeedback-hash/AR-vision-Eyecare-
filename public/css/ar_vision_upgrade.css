@@ -1231,9 +1231,21 @@
   #desktop-home {
     width: 100% !important;
     min-width: 0 !important;
-    max-width: 100vw !important;
+    max-width: 100% !important;
     overflow-x: hidden !important;
+    overflow-x: clip !important;
     box-sizing: border-box !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  /* Ensure Next.js scroll-reveal never leaves sections invisible on mobile */
+  #desktop-home section,
+  #desktop-home [data-revealed="false"],
+  main#main-content section {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
   }
 
   /* 1. AI Chat FAB: clean circle icon on mobile, hide "AI Assistant" text so nothing clips as "Ass" */
@@ -1574,12 +1586,65 @@
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 2px !important;
+    gap: 3px !important;
     font-size: 10.5px !important;
     font-weight: 700 !important;
     color: #5A2859 !important;
     text-decoration: none !important;
     white-space: nowrap !important;
+    min-height: 44px !important;
+  }
+
+  .arv-mobile-nav-link svg {
+    display: block !important;
+    width: 19px !important;
+    height: 19px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Fix oversized desktop clamp() headings (48px-83px min) & tall 972px-1056px boxes on mobile */
+  #desktop-home h1,
+  #desktop-home h1 span {
+    font-size: clamp(22px, 6vw, 32px) !important;
+    line-height: 1.2 !important;
+    overflow-wrap: break-word !important;
+  }
+
+  #desktop-home h2,
+  #desktop-home h2 span {
+    font-size: clamp(19px, 5vw, 26px) !important;
+    line-height: 1.25 !important;
+    overflow-wrap: break-word !important;
+  }
+
+  #desktop-home h3 {
+    font-size: 16.5px !important;
+    line-height: 1.3 !important;
+  }
+
+  #desktop-home p {
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    overflow-wrap: break-word !important;
+  }
+
+  #desktop-home section > div,
+  #desktop-home section > div > div {
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* Prevent iOS auto-zoom on form inputs & ensure comfortable tap targets */
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 
   /* Ensure Cookie Consent modal & Auth modal stay above bottom nav & fit screen */
@@ -1639,24 +1704,25 @@
   }
 }
 
-/* Small mobile refinements (320px–374px) */
+/* Small mobile refinements (320px–374px — Oppo/Vivo/Samsung 360px viewports) */
 @media (max-width: 374px) {
   .ar-vision-logo-img {
     height: 32px !important;
-    max-width: 86px !important;
+    max-width: 88px !important;
   }
   body:not(.workable-page) .arv-glass-nav-pill {
-    max-width: calc(100vw - 102px) !important;
+    max-width: calc(100vw - 104px) !important;
     gap: 2px !important;
   }
   .arv-glass-auth-btn span {
-    display: none !important;
+    display: inline !important;
+    font-size: 10.5px !important;
   }
   .arv-trust-strip {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: repeat(2, 1fr) !important;
   }
   .arv-mobile-nav-link {
-    font-size: 9.5px !important;
+    font-size: 10px !important;
   }
 }
 

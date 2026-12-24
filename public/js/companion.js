@@ -815,7 +815,7 @@
               </div>
 
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
-                <a href="/cart" style="text-decoration:none;padding:12px;border:1px solid #E2D5B8;border-radius:10px;background:#ffffff;color:#0B4635;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px;">🛒 My Orders &amp; Cart</a>
+                <a href="/cart" style="text-decoration:none;padding:12px;border:1px solid #E2D5B8;border-radius:10px;background:#ffffff;color:#0B4635;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px;">My Orders &amp; Cart</a>
                 <a href="/wishlist" style="text-decoration:none;padding:12px;border:1px solid #E2D5B8;border-radius:10px;background:#ffffff;color:#0B4635;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px;">❤️ Saved Wishlist</a>
                 <a href="/HTO" style="text-decoration:none;padding:12px;border:1px solid #E2D5B8;border-radius:10px;background:#ffffff;color:#0B4635;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px;">🏠 Home Eye Test</a>
                 <a href="/stores" style="text-decoration:none;padding:12px;border:1px solid #E2D5B8;border-radius:10px;background:#ffffff;color:#0B4635;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px;">📍 Nearby Stores</a>
@@ -1061,7 +1061,7 @@
           });
           notifyAdminRealtime(data.is_new ? "customer_registered" : "customer_login", cust);
           authModal.classList.remove("open");
-          window.LK.toast(`Welcome back, ${cust.full_name || uname}! Signed in successfully 🎉`);
+          window.LK.toast(`Welcome back, ${cust.full_name || uname}! Signed in successfully `);
         } catch (e) {
           window.LK.toast("Unable to sign in right now. Please try again.");
         }
@@ -1241,7 +1241,7 @@
               const otpBox = document.getElementById("lk-email-otp-box");
               if (otpBox) otpBox.style.display = "none";
               authModal.classList.remove("open");
-              window.LK.toast(`Email verified! Welcome to AR VISION, ${displayName} 🎉`);
+              window.LK.toast(`Email verified! Welcome to AR VISION, ${displayName} `);
             }, 650);
           } catch (e) {
             window.LK.toast("Network error while verifying OTP.");
@@ -1272,7 +1272,7 @@
             email: pendingUser.email || "",
           });
           authModal.classList.remove("open");
-          window.LK.toast(`Welcome, ${pendingUser.name}! Signed in successfully 🎉`);
+          window.LK.toast(`Welcome, ${pendingUser.name}! Signed in successfully `);
         } else {
           window.LK.toast("Please enter the 4-digit OTP (1234)");
         }
@@ -1875,7 +1875,7 @@
             <img src="/public/images/icons-3d/support.png?v=1" alt="AI" class="ar-3d-icon-img ar-3d-sm" data-ar-crystal-done="1" />
             <div style="min-width:0;">
               <strong id="lk-ai-bot-title" style="color:#ffffff;font-size:14px;display:block;">AR Vision AI Assistant</strong>
-              <div id="lk-ai-status-sub" style="font-size:11px;opacity:0.9;">🟢 AI Online 24/7 • Live Inventory</div>
+              <div id="lk-ai-status-sub" style="font-size:11px;opacity:0.9;">AI Online 24/7 • Live Inventory</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -1975,7 +1975,7 @@
             if (titleEl) titleEl.textContent = d.bot_name || "AR Vision AI Assistant";
             if (!d.enabled) {
               const subEl = document.getElementById("lk-ai-status-sub");
-              if (subEl) subEl.textContent = "👤 Human Support Desk";
+              if (subEl) subEl.textContent = "Human Support Desk";
             }
             const chipsBox = document.getElementById("lk-ai-quick-chips");
             if (chipsBox && Array.isArray(d.quick_prompts)) {
@@ -2002,13 +2002,13 @@
 
         if (session && subEl) {
           if (session.status === "human_takeover") {
-            subEl.textContent = `👤 Human Agent Active (${session.assigned_agent || "Support"})`;
+            subEl.textContent = `Human Agent Active (${session.assigned_agent || "Support"})`;
           } else if (session.status === "human_escalated") {
-            subEl.textContent = `🎫 Escalated (${session.escalated_ticket_no || "Ticket Open"})`;
+            subEl.textContent = `Escalated (${session.escalated_ticket_no || "Ticket Open"})`;
           } else if (session.status === "resolved") {
-            subEl.textContent = "✅ Resolved • Ask anything anytime";
+            subEl.textContent = "Resolved • Ask anything anytime";
           } else {
-            subEl.textContent = aiCfg.enabled ? "🟢 AI Online 24/7 • Live Inventory" : "👤 Human Support Desk";
+            subEl.textContent = aiCfg.enabled ? "AI Online 24/7 • Live Inventory" : "Human Support Desk";
           }
         }
 
@@ -2023,7 +2023,7 @@
           const welcome = langSel === "hi" ? aiCfg.welcome_message_hi : aiCfg.welcome_message_en;
           box.innerHTML = `
             <div style="align-self:flex-start;max-width:90%;background:#ffffff;color:#1e1b4b;border:1px solid #e9d5ff;padding:10px 12px;border-radius:14px 14px 14px 4px;box-shadow:0 2px 8px rgba(88,28,135,0.06);">
-              <div style="font-size:10.5px;font-weight:800;color:#7e22ce;margin-bottom:4px;">🤖 ${aiCfg.bot_name || "AR Vision AI Assistant"}</div>
+              <div style="font-size:10.5px;font-weight:800;color:#7e22ce;margin-bottom:4px;">${aiCfg.bot_name || "AR Vision AI Assistant"}</div>
               <div>${formatAiMarkdown(welcome)}</div>
             </div>
           `;
@@ -2037,7 +2037,7 @@
           if (isSys) {
             return `<div style="align-self:center;text-align:center;font-size:11.5px;background:#f3e8ff;color:#581c87;border:1px solid #d8b4fe;padding:6px 10px;border-radius:10px;max-width:92%;">${formatAiMarkdown(m.message)}</div>`;
           }
-          const badge = isCust ? "You" : (isAdmin ? `👤 ${m.sender_name || "Human Support"}` : `🤖 ${m.sender_name || aiCfg.bot_name}`);
+          const badge = isCust ? "You" : (isAdmin ? `${m.sender_name || "Human Support"}` : `${m.sender_name || aiCfg.bot_name}`);
           const bg = isCust ? "linear-gradient(135deg,#7e22ce,#581c87)" : (isAdmin ? "#ecfdf5" : "#ffffff");
           const fg = isCust ? "#ffffff" : "#1e1b4b";
           const brd = isCust ? "transparent" : (isAdmin ? "#6ee7b7" : "#e9d5ff");
@@ -2093,7 +2093,7 @@
           const typing = document.createElement("div");
           typing.id = "lk-ai-typing";
           typing.style.cssText = "align-self:flex-start;background:#ffffff;border:1px solid #e9d5ff;padding:8px 12px;border-radius:12px;font-size:12px;color:#7e22ce;font-weight:700;";
-          typing.textContent = "🤖 Checking live catalog & inventory...";
+          typing.textContent = "Checking live catalog & inventory...";
           box.appendChild(typing);
           box.scrollTop = box.scrollHeight;
         }

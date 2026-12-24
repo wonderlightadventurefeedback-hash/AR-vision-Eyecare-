@@ -4,8 +4,8 @@
 
 <title>Shopping Cart | AR Vision Eye Care</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/public/css/workable.css?v=21">
-  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=12">
+  <link rel="stylesheet" href="/public/css/workable.css?v=22">
+  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=14">
   <style>
     .lk-cart-container {
       max-width: 1200px;
@@ -183,9 +183,9 @@
 
       <div id="cart-stock-alert" style="display:none;margin-top:14px;padding:12px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#b91c1c;font-size:13px;font-weight:700;line-height:1.45;"></div>
 
-      <button id="btn-checkout" class="lk-btn-primary" style="width:100%;padding:14px;font-size:16px;margin-top:20px;border-radius:10px;">Proceed to Checkout 🔒</button>
+      <button id="btn-checkout" class="lk-btn-primary" style="width:100%;padding:14px;font-size:16px;margin-top:20px;border-radius:10px;">Proceed to Checkout</button>
       <div style="margin-top:12px;text-align:center;font-size:12px;color:#64748b;">
-        🛡️ 100% Genuine Eyewear • 14 Days Free Return • 1 Year Warranty
+        100% Genuine Eyewear • 14 Days Free Return • 1 Year Warranty
       </div>
     </div>
   </main>
@@ -267,7 +267,7 @@
   <div id="lk-success-modal" class="lk-modal-backdrop">
     <div class="lk-modal-box" style="max-width:480px;text-align:center;">
       <div class="lk-modal-body" style="padding:40px 24px;">
-        <div style="font-size:54px;margin-bottom:12px;">🎉</div>
+        <div style="width:58px;height:58px;margin:0 auto 14px;border-radius:999px;background:#ecfdf5;color:#16a34a;display:grid;place-items:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></div>
         <h2 style="margin:0 0 8px 0;color:#0B4635;">Order Confirmed!</h2>
         <p style="margin:0 0 20px 0;color:#64748b;font-size:14px;">Thank you for shopping with AR Vision Eye Care! Your glasses are being custom crafted in our automated lab.</p>
         <div style="background:#f8fafc;padding:16px;border-radius:10px;margin-bottom:24px;text-align:left;">
@@ -281,7 +281,7 @@
   </div>
 
   <script src="/public/js/companion.js"></script>
-  <script src="/public/js/ar_vision_upgrade.js?v=6"></script>
+  <script src="/public/js/ar_vision_upgrade.js?v=12"></script>
   <script>
     let appliedCoupon = null;
     let activeCoupons = [];
@@ -340,7 +340,7 @@
       if (cart.length === 0) {
         listEl.innerHTML = `
           <div style="background:white;padding:60px 20px;border-radius:12px;text-align:center;box-shadow:var(--lk-shadow);">
-            <div style="font-size:48px;margin-bottom:16px;">🛍️</div>
+            <div style="width:64px;height:64px;margin:0 auto 16px;border-radius:999px;background:#f1f5f9;color:#0B4635;display:grid;place-items:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
             <h2 style="margin:0 0 8px 0;color:#0B4635;">Your cart is empty</h2>
             <p style="color:#64748b;margin-bottom:24px;">Explore our trending eyeglasses and sunglasses collections</p>
             <a href="/eyeglasses.html" class="lk-btn-primary" style="display:inline-block;padding:12px 28px;text-decoration:none;">Explore Eyeglasses</a>
@@ -388,7 +388,7 @@
             <div style="font-size:12px;font-weight:700;color:#14805E;text-transform:uppercase;">${item.brand}</div>
             <h3 style="margin:2px 0 6px 0;font-size:16px;color:#0B4635;">${item.name}</h3>
             <div style="font-size:13px;color:#475569;background:#f1f5f9;display:inline-block;padding:2px 8px;border-radius:4px;margin-bottom:8px;">
-              🔍 Lens: <strong>${item.lensType || 'Zero Power'}</strong>
+              Lens: <strong>${item.lensType || 'Zero Power'}</strong>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
               <span style="font-size:18px;font-weight:800;color:#0B4635;">₹${item.price}</span>
@@ -409,7 +409,7 @@
       if (stockIssues.length > 0) {
         const uniqueIssues = Array.from(new Set(stockIssues));
         if (stockAlertEl) {
-          stockAlertEl.innerHTML = `🚫 Cannot proceed to checkout:<br>${uniqueIssues.map(m => "• " + m).join("<br>")}`;
+          stockAlertEl.innerHTML = `Cannot proceed to checkout:<br>${uniqueIssues.map(m => "• " + m).join("<br>")}`;
           stockAlertEl.style.display = "block";
         }
         checkoutBtn.disabled = true;
@@ -484,7 +484,7 @@
       const validCodes = activeCoupons.map(c => c.code.toUpperCase());
       if (validCodes.includes(code)) {
         appliedCoupon = code;
-        msg.textContent = `Coupon ${code} applied successfully! 🎉`;
+        msg.textContent = `Coupon ${code} applied successfully!`;
         msg.style.color = "#00875a";
         msg.style.display = "block";
         window.LK.toast(`Coupon ${code} Applied!`);

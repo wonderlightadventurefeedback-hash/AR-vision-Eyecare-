@@ -1,54 +1,135 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 
-<title>Buy Eyeglasses & Sunglasses Online | AR Vision Eye Care</title>
+  <title>Buy Eyeglasses & Sunglasses Online | AR Vision Eye Care</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/public/css/workable.css?v=21">
-  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=12">
+  <link rel="stylesheet" href="/public/css/workable.css?v=22">
+  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=14">
   <style>
     .lk-detail-modal-grid {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 32px;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 28px;
+      align-items: start;
     }
+
+    .lk-detail-modal-grid>div {
+      min-width: 0;
+    }
+
     @media (max-width: 768px) {
       .lk-detail-modal-grid {
         grid-template-columns: 1fr;
+        gap: 18px;
       }
     }
+
     .lk-modal-gallery {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
+
     .lk-modal-main-img {
       width: 100%;
-      height: 320px;
+      height: 300px;
       object-fit: contain;
       background: #f8fafc;
       border-radius: 12px;
       padding: 16px;
+      border: 1px solid #e2e8f0;
     }
+
+    .lk-order-benefits {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lk-order-benefits-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #0B4635;
+      margin-bottom: 2px;
+    }
+
+    .lk-order-benefit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+
     .lk-power-pill {
-      border: 1px solid #cbd5e1;
-      padding: 10px 14px;
-      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      padding: 11px 14px;
+      border-radius: 10px;
       cursor: pointer;
       font-size: 13px;
       font-weight: 600;
       color: #0B4635;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      gap: 12px;
+      margin-bottom: 9px;
+      background: #ffffff;
     }
+
+    .lk-power-pill:hover {
+      border-color: #14805E;
+      background: #f8fafc;
+    }
+
+    .lk-power-pill-label {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.35;
+      overflow-wrap: break-word;
+    }
+
+    .lk-power-pill-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    .lk-power-pill strong {
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
     .lk-power-pill.active {
       border-color: #14805E;
-      background: rgba(0, 186, 198, 0.08);
-      color: #008f99;
+      background: rgba(20, 128, 94, 0.07);
+      color: #0B4635;
     }
+
+    .lk-power-pill.active strong {
+      background: #dcfce7;
+      color: #166534;
+    }
+
     /* Try On Overlay */
     .lk-tryon-frame-canvas {
       position: relative;
@@ -61,33 +142,38 @@
       align-items: center;
       justify-content: center;
     }
+
     .lk-tryon-face {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
+
     .lk-tryon-overlay-glasses {
       position: absolute;
       top: 38%;
       width: 58%;
       transform: translateY(-50%);
-      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
       transition: all 0.3s ease;
     }
   </style>
 </head>
+
 <body class="workable-page">
 
   <!-- Top Strip -->
   <div class="lk-top-strip">
     <div>Do More, Be More | <strong>Buy 1 Get 1 Free with Gold Membership</strong></div>
-    <div>Call us: <strong>1800-111-111</strong> | <a href="/stores">Find a Store</a> | <a href="/offers">Offers</a></div>
+    <div>Call us: <strong>1800-111-111</strong> | <a href="/stores">Find a Store</a> | <a href="/offers">Offers</a>
+    </div>
   </div>
 
   <!-- Header -->
   <header class="lk-header">
     <div class="lk-nav-bar">
-      <a href="/" class="lk-logo" title="AR Vision Eye Care"><img src="/public/images/ar-vision-logo.png" alt="AR Vision Eye Care" class="ar-vision-logo-img"></a>
+      <a href="/" class="lk-logo" title="AR Vision Eye Care"><img src="/public/images/ar-vision-logo.png"
+          alt="AR Vision Eye Care" class="ar-vision-logo-img"></a>
       <ul class="lk-nav-links">
         <li><a href="/eyeglasses.html" id="nav-eyeglasses" class="active">EYEGLASSES</a></li>
         <li><a href="/sunglasses.html" id="nav-sunglasses">SUNGLASSES</a></li>
@@ -106,7 +192,9 @@
         </button>
         <a href="/wishlist" class="lk-icon-btn" data-analytics-target-id="wishlist" title="Wishlist">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            <path
+              d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+            </path>
           </svg>
           <span>Wishlist</span>
         </a>
@@ -133,13 +221,13 @@
   <div style="background:#f1f5f9;padding:12px 28px;font-size:13px;color:#64748b;">
     <div style="max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;">
       <div style="display:flex;gap:8px;">
-        <a href="/" style="color:#0B4635;text-decoration:none;font-weight:600;">Home</a> &gt; 
+        <a href="/" style="color:#0B4635;text-decoration:none;font-weight:600;">Home</a> &gt;
         <span id="breadcrumb-category" style="color:#14805E;font-weight:700;">Eyeglasses</span>
       </div>
       <div style="display:flex;gap:12px;">
-        <a href="/HTO" style="color:#0B4635;text-decoration:none;font-weight:600;">🏡 Try at Home</a>
+        <a href="/HTO" style="color:#0B4635;text-decoration:none;font-weight:600;">Try at Home</a>
         <span style="color:#cbd5e1;">|</span>
-        <a href="/offers" style="color:#00875a;text-decoration:none;font-weight:700;">🏷️ Gold BOGO Offers</a>
+        <a href="/offers" style="color:#00875a;text-decoration:none;font-weight:700;">Gold BOGO Offers</a>
       </div>
     </div>
   </div>
@@ -196,7 +284,8 @@
           <label class="lk-filter-label"><input type="checkbox" name="material" value="Titanium"> Titanium</label>
           <label class="lk-filter-label"><input type="checkbox" name="material" value="Metal"> Metal</label>
           <label class="lk-filter-label"><input type="checkbox" name="material" value="TR90"> TR90</label>
-          <label class="lk-filter-label"><input type="checkbox" name="material" value="Stainless Steel"> Stainless Steel</label>
+          <label class="lk-filter-label"><input type="checkbox" name="material" value="Stainless Steel"> Stainless
+            Steel</label>
         </div>
       </div>
 
@@ -204,9 +293,11 @@
       <div class="lk-filter-group">
         <h4>Brand</h4>
         <div class="lk-filter-options">
-          <label class="lk-filter-label"><input type="checkbox" name="brand" value="Vincent Chase"> Vincent Chase</label>
+          <label class="lk-filter-label"><input type="checkbox" name="brand" value="Vincent Chase"> Vincent
+            Chase</label>
           <label class="lk-filter-label"><input type="checkbox" name="brand" value="John Jacobs"> John Jacobs</label>
-          <label class="lk-filter-label"><input type="checkbox" name="brand" value="AR Vision Air"> AR Vision Air</label>
+          <label class="lk-filter-label"><input type="checkbox" name="brand" value="AR Vision Air"> AR Vision
+            Air</label>
           <label class="lk-filter-label"><input type="checkbox" name="brand" value="Hustlr"> Hustlr</label>
           <label class="lk-filter-label"><input type="checkbox" name="brand" value="Owndays"> Owndays</label>
           <label class="lk-filter-label"><input type="checkbox" name="brand" value="Hooper"> Hooper Kids</label>
@@ -220,7 +311,8 @@
         <div class="lk-filter-options">
           <label class="lk-filter-label"><input type="radio" name="price_range" value="all" checked> All Prices</label>
           <label class="lk-filter-label"><input type="radio" name="price_range" value="under_2000"> Under ₹2,000</label>
-          <label class="lk-filter-label"><input type="radio" name="price_range" value="2000_3000"> ₹2,000 - ₹3,000</label>
+          <label class="lk-filter-label"><input type="radio" name="price_range" value="2000_3000"> ₹2,000 -
+            ₹3,000</label>
           <label class="lk-filter-label"><input type="radio" name="price_range" value="above_3000"> Above ₹3,000</label>
         </div>
       </div>
@@ -259,52 +351,84 @@
         <div class="lk-detail-modal-grid">
           <div class="lk-modal-gallery">
             <img id="detail-img" class="lk-modal-main-img" src="" alt="Frame Image">
-            <button id="btn-tryon-modal" class="lk-btn-secondary" style="width:100%;padding:10px;font-size:13px;border-color:#14805E;color:#008f99;font-weight:700;">
-              ✨ Open 3D Virtual Try-On
+            <button id="btn-tryon-modal" class="lk-btn-secondary" style="width:100%;padding:11px;font-size:13.5px;border-color:#14805E;color:#0B4635;font-weight:700;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Open 3D Virtual Try-On</span>
             </button>
+            <div class="lk-order-benefits">
+              <div class="lk-order-benefits-title">Included With Your Order</div>
+              <div class="lk-order-benefit-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14805E" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><strong>UV400 &amp; Anti-Glare Ready</strong> — engineered for everyday clarity and comfort.</span></div>
+              <div class="lk-order-benefit-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14805E" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Protective Hard Case &amp; Microfiber Cloth</strong> included in the box.</span></div>
+              <div class="lk-order-benefit-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14805E" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span><strong>Need a Power Check?</strong> Book a free eye test at <a href="/HTO" style="color:#0B4635;font-weight:700;">Home Try-On</a> or <a href="/stores" style="color:#0B4635;font-weight:700;">Stores</a>.</span></div>
+            </div>
           </div>
           <div>
-            <div id="detail-brand" style="font-size:13px;font-weight:700;color:#14805E;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;"></div>
-            <h2 id="detail-title" style="margin:0 0 10px 0;font-size:22px;color:#0B4635;"></h2>
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
-              <span id="detail-rating" style="background:#ecfdf5;color:#00875a;font-weight:700;font-size:13px;padding:3px 8px;border-radius:4px;">★ 4.8</span>
-              <span id="detail-stock-badge" style="font-weight:700;font-size:12.5px;padding:3px 10px;border-radius:999px;"></span>
-              <span id="detail-size" style="font-size:13px;color:#64748b;"></span>
+            <div id="detail-brand"
+              style="font-size:12.5px;font-weight:800;color:#14805E;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">
             </div>
-            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:20px;">
-              <span id="detail-price" style="font-size:26px;font-weight:800;color:#0B4635;">₹0</span>
+            <h2 id="detail-title"
+              style="margin:0 0 10px 0;font-size:22px;line-height:1.25;color:#0B4635;overflow-wrap:break-word;word-break:break-word;">
+            </h2>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+              <span id="detail-rating"
+                style="background:#ecfdf5;color:#00875a;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;">★
+                4.8</span>
+              <span id="detail-stock-badge"
+                style="font-weight:700;font-size:12.5px;padding:4px 10px;border-radius:999px;"></span>
+              <span id="detail-size" style="font-size:13px;color:#64748b;overflow-wrap:break-word;"></span>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
+              <span id="detail-price" style="font-size:28px;font-weight:800;color:#0B4635;">₹0</span>
               <span id="detail-mrp" style="font-size:15px;color:#94a3b8;text-decoration:line-through;">₹0</span>
-              <span id="detail-discount" style="font-size:13px;font-weight:700;color:#00875a;"></span>
+              <span id="detail-discount"
+                style="font-size:13px;font-weight:800;color:#00875a;background:#ecfdf5;padding:2px 8px;border-radius:6px;"></span>
             </div>
 
-            <div style="margin-bottom:20px;">
-              <h4 style="margin:0 0 10px 0;font-size:13px;text-transform:uppercase;color:#0B4635;">Select Lens Power Type:</h4>
+            <div style="margin-bottom:18px;">
+              <h4
+                style="margin:0 0 10px 0;font-size:12.5px;text-transform:uppercase;letter-spacing:0.05em;color:#0B4635;">
+                Select Lens Power Type:</h4>
               <div class="lk-power-pill active" data-power="Zero Power Blue Light">
-                <span>🛡️ Zero Power (Anti-Glare & Blue Light Block)</span>
+                <span class="lk-power-pill-label">
+                  <span>Zero Power (Anti-Glare &amp; Blue Light)</span>
+                  <span class="lk-power-pill-sub">Blocks digital screen glare &amp; UV rays</span>
+                </span>
                 <strong>Included Free</strong>
               </div>
               <div class="lk-power-pill" data-power="Single Vision Prescription">
-                <span>👓 Single Vision (Distance or Reading Power)</span>
-                <strong>+₹500</strong>
+                <span class="lk-power-pill-label">
+                  <span>Single Vision Prescription</span>
+                  <span class="lk-power-pill-sub">Custom distance or reading power</span>
+                </span>
+                <strong>+ ₹500</strong>
               </div>
               <div class="lk-power-pill" data-power="Bifocal / Progressive Lenses">
-                <span>🔍 Progressive / Bifocal (Dual Focus)</span>
-                <strong>+₹1,200</strong>
+                <span class="lk-power-pill-label">
+                  <span>Progressive / Bifocal Lenses</span>
+                  <span class="lk-power-pill-sub">Seamless dual-focus near &amp; far vision</span>
+                </span>
+                <strong>+ ₹1,200</strong>
               </div>
               <div class="lk-power-pill" data-power="Frame Only">
-                <span>🕶️ Frame Only (Without Prescription Lenses)</span>
+                <span class="lk-power-pill-label">
+                  <span>Frame Only</span>
+                  <span class="lk-power-pill-sub">Delivered without prescription lenses</span>
+                </span>
                 <strong>Included</strong>
               </div>
             </div>
 
-            <p id="detail-desc" style="font-size:13px;color:#475569;line-height:1.6;margin-bottom:16px;"></p>
-            <div id="detail-oos-alert" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:16px;">
-              🚫 This product is currently Out of Stock and cannot be ordered.
+            <p id="detail-desc"
+              style="font-size:13.5px;color:#475569;line-height:1.6;margin:0 0 16px 0;overflow-wrap:break-word;word-break:break-word;">
+            </p>
+            <div id="detail-oos-alert"
+              style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:16px;">
+              This product is currently Out of Stock and cannot be ordered.
             </div>
 
-            <div style="display:flex;gap:12px;">
-              <button id="modal-btn-add-cart" class="lk-btn-primary" style="flex:1;padding:14px;font-size:15px;">Add to Cart 🛒</button>
-              <button id="modal-btn-buy-now" class="lk-btn-secondary" style="flex:1;padding:14px;font-size:15px;background:#0B4635;color:white;">Buy Now ⚡</button>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button id="modal-btn-add-cart" class="lk-btn-primary" style="flex:1 1 160px;padding:14px;font-size:15px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Add to Cart</span></button>
+              <button id="modal-btn-buy-now" class="lk-btn-secondary" style="flex:1 1 160px;padding:14px;font-size:15px;background:#0B4635;color:white;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Buy Now</span></button>
             </div>
           </div>
         </div>
@@ -318,20 +442,24 @@
       <button class="lk-modal-close" id="lk-tryon-close">&times;</button>
       <div class="lk-modal-body" style="padding:28px;">
         <h2 style="margin:0 0 6px 0;color:#0B4635;">Ditto 3D Virtual Try-On 👓</h2>
-        <p style="margin:0 0 16px 0;font-size:13px;color:#64748b;">See how this frame looks and fits on your face instantly</p>
-        
+        <p style="margin:0 0 16px 0;font-size:13px;color:#64748b;">See how this frame looks and fits on your face
+          instantly</p>
+
         <div class="lk-tryon-frame-canvas">
           <img class="lk-tryon-face" src="/static.lenskart.com/media/desktop/img/men_pic.png" alt="Try on model" />
           <img id="tryon-overlay-img" class="lk-tryon-overlay-glasses" src="" alt="Glasses Overlay" />
         </div>
 
         <div style="display:flex;justify-content:center;gap:12px;margin-top:16px;">
-          <button onclick="changeModel('men')" class="lk-btn-secondary" style="padding:6px 14px;font-size:12px;">Men Model</button>
-          <button onclick="changeModel('women')" class="lk-btn-secondary" style="padding:6px 14px;font-size:12px;">Women Model</button>
+          <button onclick="changeModel('men')" class="lk-btn-secondary" style="padding:6px 14px;font-size:12px;">Men
+            Model</button>
+          <button onclick="changeModel('women')" class="lk-btn-secondary" style="padding:6px 14px;font-size:12px;">Women
+            Model</button>
         </div>
 
         <div style="margin-top:20px;">
-          <button id="btn-tryon-add-cart" class="lk-btn-primary" style="width:100%;padding:12px;font-size:15px;">Looks Great! Add to Cart 🛒</button>
+          <button id="btn-tryon-add-cart" class="lk-btn-primary" style="width:100%;padding:12px;font-size:15px;">Looks
+            Great! Add to Cart 🛒</button>
         </div>
       </div>
     </div>
@@ -339,7 +467,7 @@
 
   <!-- Scripts -->
   <script src="/public/js/companion.js?v=34"></script>
-  <script src="/public/js/ar_vision_upgrade.js?v=10"></script>
+  <script src="/public/js/ar_vision_upgrade.js?v=12"></script>
   <script>
     let allProducts = [];
     let selectedProduct = null;
@@ -477,10 +605,10 @@
         if (initialQuery) {
           const q = initialQuery.toLowerCase();
           const match = p.name.toLowerCase().includes(q) ||
-                        p.brand.toLowerCase().includes(q) ||
-                        p.shape.toLowerCase().includes(q) ||
-                        p.color.toLowerCase().includes(q) ||
-                        (p.material && p.material.toLowerCase().includes(q));
+            p.brand.toLowerCase().includes(q) ||
+            p.shape.toLowerCase().includes(q) ||
+            p.color.toLowerCase().includes(q) ||
+            (p.material && p.material.toLowerCase().includes(q));
           if (!match) return false;
         }
 
@@ -562,8 +690,8 @@
               <div class="lk-card-actions">
                 <button class="lk-btn-secondary" onclick="openDetailModal('${p.id}')">Quick View</button>
                 ${isOutOfStock
-                  ? `<button class="lk-btn-primary" disabled style="background:#94a3b8;color:#fff;cursor:not-allowed;opacity:0.85;">Out of Stock</button>`
-                  : `<button class="lk-btn-primary" onclick="quickAddCart('${p.id}')">Add to Cart</button>`}
+            ? `<button class="lk-btn-primary" disabled style="background:#94a3b8;color:#fff;cursor:not-allowed;opacity:0.85;">Out of Stock</button>`
+            : `<button class="lk-btn-primary" onclick="quickAddCart('${p.id}')">Add to Cart</button>`}
               </div>
               <button onclick="openTryOn('${p.id}')" style="margin-top:8px;background:none;border:none;color:#008f99;font-size:12px;font-weight:700;cursor:pointer;text-align:center;">
                 ✨ Try on in 3D
@@ -586,7 +714,7 @@
       renderProducts();
     });
 
-    window.toggleWish = function(e, id) {
+    window.toggleWish = function (e, id) {
       e.stopPropagation();
       const product = allProducts.find(p => p.id === id);
       if (product) {
@@ -595,7 +723,7 @@
       }
     };
 
-    window.quickAddCart = function(id) {
+    window.quickAddCart = function (id) {
       const product = allProducts.find(p => p.id === id);
       if (!product) return;
       if (window.ARVUpgrade && !window.ARVUpgrade.requireAuthThen(() => window.quickAddCart(id))) return;
@@ -623,7 +751,7 @@
       _viewedProductRef = null;
     }
 
-    window.openDetailModal = function(id) {
+    window.openDetailModal = function (id) {
       const product = allProducts.find(p => String(p.id) === String(id));
       if (!product) return;
       if (window.ARVUpgrade && window.ARVUpgrade.openLuxuryProductPage) {
@@ -656,7 +784,7 @@
       document.getElementById("detail-size").textContent = `${product.size} | ${product.material} | ${product.color}`;
       document.getElementById("detail-price").textContent = `₹${product.price}`;
       document.getElementById("detail-mrp").textContent = `₹${product.mrp}`;
-      document.getElementById("detail-discount").textContent = `${Math.round(((product.mrp - product.price)/product.mrp)*100)}% OFF`;
+      document.getElementById("detail-discount").textContent = `${Math.round(((product.mrp - product.price) / product.mrp) * 100)}% OFF`;
       document.getElementById("detail-desc").textContent = product.description;
 
       const stockBadge = document.getElementById("detail-stock-badge");
@@ -742,7 +870,7 @@
       btn.style.cursor = isOos ? "not-allowed" : "pointer";
     }
 
-    window.openTryOn = function(id) {
+    window.openTryOn = function (id) {
       const product = allProducts.find(p => p.id === id);
       if (!product) return;
       selectedProduct = product;
@@ -777,7 +905,7 @@
       }
     };
 
-    window.changeModel = function(type) {
+    window.changeModel = function (type) {
       const faceImg = document.querySelector(".lk-tryon-face");
       if (type === 'women') {
         faceImg.src = "/static.lenskart.com/media/desktop/img/women_pic.png";
@@ -789,4 +917,5 @@
     initCatalog();
   </script>
 </body>
+
 </html>

@@ -4,7 +4,7 @@
 
 <title>Store Locator | Find AR Vision Eye Care Stores Near You</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/public/css/workable.css?v=21">
+  <link rel="stylesheet" href="/public/css/workable.css?v=22">
   <style>
     .lk-city-pill {
       background: #ffffff;
@@ -82,7 +82,7 @@
 
   <main style="max-width:1200px;margin:32px auto;padding:0 24px;">
     <div style="text-align:center;margin-bottom:32px;">
-      <h1 style="margin:0 0 8px 0;font-size:28px;color:#0B4635;">Find a AR Vision Eye Care Store Near You 📍</h1>
+      <h1 style="margin:0 0 8px 0;font-size:28px;color:#0B4635;">Find a AR Vision Eye Care Store Near You</h1>
       <p style="color:#64748b;font-size:15px;">Experience 1500+ stores with Free 12-Step Eye Checkup & Instant Frame Fitting</p>
     </div>
 
@@ -108,7 +108,7 @@
     <div class="lk-modal-box" style="max-width:480px;">
       <button class="lk-modal-close" id="lk-store-close">&times;</button>
       <div class="lk-modal-body">
-        <h2 style="margin:0 0 4px 0;color:#0B4635;">Book Free Eye Test 👁️</h2>
+        <h2 style="margin:0 0 4px 0;color:#0B4635;">Book Free Eye Test</h2>
         <p id="store-modal-name" style="margin:0 0 16px 0;color:#14805E;font-weight:700;font-size:14px;"></p>
         
         <form onsubmit="confirmStoreBooking(event)" style="display:flex;flex-direction:column;gap:12px;">
@@ -123,7 +123,7 @@
               <option value="07:00 PM">07:00 PM</option>
             </select>
           </div>
-          <button type="submit" class="lk-btn-primary" style="padding:12px;font-size:15px;margin-top:8px;">Confirm Free Appointment 📅</button>
+          <button type="submit" class="lk-btn-primary" style="padding:12px;font-size:15px;margin-top:8px;">Confirm Free Appointment</button>
         </form>
       </div>
     </div>
@@ -146,8 +146,8 @@
           <div style="font-size:12px;font-weight:700;color:#14805E;text-transform:uppercase;">${s.city} Store</div>
           <h3 style="margin:0;font-size:17px;color:#0B4635;">${s.name}</h3>
           <div style="font-size:13px;color:#475569;line-height:1.5;">${s.address}</div>
-          <div style="font-size:13px;color:#64748b;">🕒 ${s.timings}</div>
-          <div style="font-size:13px;color:#64748b;">📞 ${s.phone}</div>
+          <div style="font-size:13px;color:#64748b;">Hours: ${s.timings}</div>
+          <div style="font-size:13px;color:#64748b;">Phone: ${s.phone}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
             ${s.features.map(f => `<span style="background:#f1f5f9;color:#0B4635;font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;">✓ ${f}</span>`).join("")}
           </div>
@@ -198,7 +198,7 @@
         });
       } catch (err) {}
       storeModal.classList.remove("open");
-      window.LK.toast(`Free eye appointment booked at ${currentStore} on ${date} at ${slot}! 👁️`);
+      window.LK.toast(`Free eye appointment booked at ${currentStore} on ${date} at ${slot}!`);
     };
 
     document.querySelectorAll(".lk-city-pill").forEach(pill => {
