@@ -3,6 +3,7 @@
 
   function mountGlassNavPill() {
     if (window.location.pathname.startsWith("/admin")) return;
+    if (document.body.getAttribute("data-fk-home") === "1") return;
     const headerEl = document.querySelector("header#header") || document.querySelector("header");
     if (!headerEl) return;
     headerEl.classList.add("arv-header-upgraded");
@@ -22,6 +23,12 @@
     pill.id = "arv-glass-nav-pill";
     pill.className = "arv-glass-nav-pill";
     pill.innerHTML = `
+      <form id="arv-header-search-form" class="arv-header-search-form" action="/search" method="get" role="search">
+        <input type="search" name="q" placeholder="Search eyeglasses, sunglasses, brands..." aria-label="Search eyewear" />
+        <button type="submit" aria-label="Submit search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      </form>
       <a href="/search" class="arv-glass-discover" title="Search Eyewear">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <span>Search</span>
@@ -48,7 +55,7 @@
       let u = null;
       try {
         u = window.LK && window.LK.getUser ? window.LK.getUser() : JSON.parse(localStorage.getItem("ar_vision_user") || "null");
-      } catch {}
+      } catch { }
       const loggedInName = u && u.loggedIn ? (u.name || u.username || "Account") : "";
       if (lbl) lbl.textContent = loggedInName || "Login / Sign Up";
       if (mobLbl) mobLbl.textContent = loggedInName || "Account";
@@ -123,10 +130,111 @@
       }
     }
 
-    // 2. Only render Scheduled Hero & Trust Strip on Homepage
+    // 2. Only render Scheduled Hero & Trust Strip on legacy Homepage (views/home.html has its own Flipkart layout)
     if (window.location.pathname !== "/" && window.location.pathname !== "/index.html") {
       return;
     }
+    if (document.body.getAttribute("data-fk-home") === "1") {
+      return;
+    }
+
+    // 2A. Horizontal E-Commerce Category Navigation Strip
+    const hdrEl = document.querySelector("header#header") || document.querySelector("header");
+    if (hdrEl && !document.getElementById("arv-fk-cat-strip")) {
+      const catStrip = document.createElement("nav");
+      catStrip.id = "arv-fk-cat-strip";
+      catStrip.className = "arv-fk-cat-strip";
+      catStrip.setAttribute("aria-label", "Eyewear Categories");
+      const catSvg = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+      const cats = [
+        { href: "/eyeglasses", label: "Eyeglasses", icon: catSvg('<circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M10 15a2 2 0 0 1 4 0"/><path d="M2 15l2-6h2"/><path d="M22 15l-2-6h-2"/>') },
+        { href: "/sunglasses", label: "Sunglasses", icon: catSvg('<circle cx="6" cy="14" r="4"/><circle cx="18" cy="14" r="4"/><path d="M10 14h4"/><path d="M2 14l2-5"/><path d="M22 14l-2-5"/>') },
+        { href: "/eyeglasses.html?category=screen", label: "Computer Glasses", icon: catSvg('<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/>') },
+        { href: "/eyeglasses.html?gender=Kids", label: "Kids Eyewear", icon: catSvg('<circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>') },
+        { href: "/contact-lenses", label: "Contact Lenses", icon: catSvg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>') },
+        { href: "/HTO", label: "Free Eye Test", icon: catSvg('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>') },
+        { href: "/stores", label: "Stores", icon: catSvg('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>') },
+        { href: "/offers", label: "Offers", icon: catSvg('<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>') },
+      ];
+      catStrip.innerHTML = `<div class="arv-fk-cat-inner">${cats
+        .map((c) => `<a href="${c.href}" class="arv-fk-cat-item"><span class="arv-fk-cat-ico">${c.icon}</span><span>${c.label}</span></a>`)
+        .join("")}</div>`;
+      hdrEl.insertAdjacentElement("afterend", catStrip);
+    }
+
+    // 2B. Live Product Discovery Shelf (Real database products only — hidden if catalog is empty)
+    try {
+      const pRes = await fetch("/api/products", { cache: "no-store" });
+      const prods = await pRes.json();
+      if (Array.isArray(prods) && prods.length > 0 && !document.getElementById("arv-fk-discovery")) {
+        const anchor = document.getElementById("arv-fk-cat-strip") || hdrEl;
+        if (anchor) {
+          const shelf = document.createElement("section");
+          shelf.id = "arv-fk-discovery";
+          shelf.className = "arv-fk-discovery";
+          const cardsHtml = prods.slice(0, 8).map((p, idx) => {
+            const price = Number(p.price || 0);
+            const mrp = Number(p.mrp || price);
+            const disc = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+            const stock = Number(p.stock || 0);
+            const img = p.image || "/public/images/ar-vision-logo.png";
+            return `
+              <article class="arv-fk-card" data-prod-idx="${idx}">
+                <a href="/eyeglasses" class="arv-fk-card-img-wrap" data-quick-idx="${idx}">
+                  <img src="${img}" alt="${String(p.name || "Eyewear").replace(/"/g, "&quot;")}" loading="eager" decoding="async" />
+                  ${disc > 0 ? `<span class="arv-fk-disc-badge">${disc}% OFF</span>` : ""}
+                </a>
+                <div class="arv-fk-card-body">
+                  <div class="arv-fk-brand">${p.brand || "AR VISION"}</div>
+                  <a href="/eyeglasses" class="arv-fk-title" data-quick-idx="${idx}">${p.name || "Eyewear"}</a>
+                  <div class="arv-fk-meta-row">
+                    <span class="arv-fk-rating">★ ${p.rating || 4.8}</span>
+                    <span class="arv-fk-stock ${stock > 0 ? "in" : "out"}">${stock > 0 ? "In Stock" : "Out of Stock"}</span>
+                  </div>
+                  <div class="arv-fk-price-row">
+                    <strong class="arv-fk-price">₹${price.toLocaleString("en-IN")}</strong>
+                    ${mrp > price ? `<span class="arv-fk-mrp">₹${mrp.toLocaleString("en-IN")}</span>` : ""}
+                  </div>
+                  <div class="arv-fk-card-actions">
+                    <button type="button" class="arv-fk-btn-cart" data-add-idx="${idx}" ${stock <= 0 ? "disabled" : ""}>${stock > 0 ? "Add to Cart" : "Out of Stock"}</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join("");
+
+          shelf.innerHTML = `
+            <div class="arv-fk-discovery-head">
+              <div>
+                <h2>Featured Eyewear</h2>
+                <p>Live collection from AR VISION Eye Care</p>
+              </div>
+              <a href="/eyeglasses" class="arv-fk-view-all">View All →</a>
+            </div>
+            <div class="arv-fk-grid">${cardsHtml}</div>
+          `;
+          anchor.insertAdjacentElement("afterend", shelf);
+
+          shelf.querySelectorAll("[data-add-idx]").forEach((btn) => {
+            btn.onclick = () => {
+              const prod = prods[Number(btn.getAttribute("data-add-idx"))];
+              if (prod && window.LK && window.LK.addToCart) {
+                window.LK.addToCart(prod, "Zero Power Blue Light");
+              }
+            };
+          });
+          shelf.querySelectorAll("[data-quick-idx]").forEach((lnk) => {
+            lnk.onclick = (e) => {
+              const prod = prods[Number(lnk.getAttribute("data-quick-idx"))];
+              if (prod && window.ARVUpgrade && window.ARVUpgrade.openProductModal) {
+                e.preventDefault();
+                window.ARVUpgrade.openProductModal(prod);
+              }
+            };
+          });
+        }
+      }
+    } catch {}
 
     try {
       const res = await fetch("/api/public/scheduled-media");
@@ -226,7 +334,7 @@
       let u = null;
       try {
         u = window.LK && window.LK.getUser ? window.LK.getUser() : JSON.parse(localStorage.getItem("ar_vision_user") || "null");
-      } catch {}
+      } catch { }
       if (u && u.loggedIn) {
         if (typeof fn === "function") fn();
         return true;
@@ -380,13 +488,13 @@
               <div class="arv-lpdp-stage-wrap">
                 <div class="arv-lpdp-thumbs">
                   ${angles
-                    .map(
-                      (a, idx) => `
+          .map(
+            (a, idx) => `
                     <button type="button" class="arv-lpdp-thumb ${idx === 0 ? "active" : ""}" data-angle="${idx}">
                       <img src="${product.image}" alt="${a.label}" style="object-position:${a.pos};" />
                     </button>`
-                    )
-                    .join("")}
+          )
+          .join("")}
                 </div>
 
                 <div class="arv-lpdp-stage">
@@ -423,13 +531,13 @@
                   </div>
                   <div class="arv-lpdp-swatches">
                     ${colors
-                      .map(
-                        (c, i) => `
+          .map(
+            (c, i) => `
                       <button type="button" class="arv-lpdp-swatch ${i === 0 ? "active" : ""}" data-color="${c.name}" title="${c.name}">
                         <span style="background:${c.hex};"></span>
                       </button>`
-                      )
-                      .join("")}
+          )
+          .join("")}
                   </div>
                 </div>
 
@@ -437,11 +545,11 @@
                   <div class="arv-lpdp-opt-label"><span>Lens Type</span></div>
                   <div class="arv-lpdp-pills" id="arv-lpdp-lens-pills">
                     ${lenses
-                      .map(
-                        (l, i) =>
-                          `<button type="button" class="arv-lpdp-pill ${i === 0 ? "active" : ""}" data-lens="${l}">${l}</button>`
-                      )
-                      .join("")}
+          .map(
+            (l, i) =>
+              `<button type="button" class="arv-lpdp-pill ${i === 0 ? "active" : ""}" data-lens="${l}">${l}</button>`
+          )
+          .join("")}
                   </div>
                 </div>
 
@@ -449,11 +557,11 @@
                   <div class="arv-lpdp-opt-label"><span>Frame Size</span></div>
                   <div class="arv-lpdp-pills" id="arv-lpdp-size-pills">
                     ${sizes
-                      .map(
-                        (s, i) =>
-                          `<button type="button" class="arv-lpdp-pill ${i === 0 ? "active" : ""}" data-size="${s}">${s}</button>`
-                      )
-                      .join("")}
+          .map(
+            (s, i) =>
+              `<button type="button" class="arv-lpdp-pill ${i === 0 ? "active" : ""}" data-size="${s}">${s}</button>`
+          )
+          .join("")}
                   </div>
                 </div>
 
@@ -486,15 +594,14 @@
                   </div>
                 </div>
 
-                ${
-                  stock > 0
-                    ? `
+                ${stock > 0
+          ? `
                   <div class="arv-lpdp-cta-row">
                     <button type="button" class="arv-lpdp-add-btn" id="arv-lpdp-add-cart">Add to Cart</button>
                     <button type="button" class="arv-lpdp-add-btn" id="arv-lpdp-buy-now" style="background:#3A004D;">Buy Now</button>
                     <button type="button" class="arv-lpdp-wish-btn" id="arv-lpdp-wish" title="Save to Wishlist">♡</button>
                   </div>`
-                    : `
+          : `
                   <div class="arv-oos-box">
                     <div class="arv-oos-title">Currently Out of Stock</div>
                     <div class="arv-oos-sub">Enter your email address to get notified when this product is available again.</div>
@@ -504,7 +611,7 @@
                     </form>
                     <div id="arv-lpdp-oos-msg" style="font-size:11.5px;margin-top:6px;"></div>
                   </div>`
-                }
+        }
 
                 <div class="arv-lpdp-trust-trio">
                   <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg><span>Free Shipping<br/><small>Above ₹999</small></span></div>
@@ -524,16 +631,16 @@
               </div>
               <div class="arv-lpdp-rel-grid">
                 ${relatedCards
-                  .map(
-                    (rp) => `
+          .map(
+            (rp) => `
                   <button type="button" class="arv-lpdp-rel-card" data-rel-id="${rp.id}">
                     <span class="arv-lpdp-rel-heart">♡</span>
                     <div class="arv-lpdp-rel-img"><img src="${rp.image}" alt="${rp.name}" /></div>
                     <div class="arv-lpdp-rel-name">${rp.name}</div>
                     <div class="arv-lpdp-rel-price">₹${Number(rp.price || 1999).toLocaleString("en-IN")}</div>
                   </button>`
-                  )
-                  .join("")}
+          )
+          .join("")}
               </div>
             </div>
           </div>

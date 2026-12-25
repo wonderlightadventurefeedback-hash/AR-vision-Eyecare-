@@ -17,6 +17,7 @@ import ai_chatbot
 import enterprise_suite
 import ar_vision_upgrade
 import privacy_consent
+import optical_customization
 
 import shutil
 
@@ -117,6 +118,12 @@ ROLE_PERMISSIONS = {
     "CMS Editor": ["dashboard.view", "cms.edit", "media.manage", "catalog.manage", "customers.view", "email.manage", "shipping.manage", "support.manage", "analytics.view", "ai.manage"],
     "Ad Manager": ["dashboard.view", "ads.manage", "media.manage", "email.manage", "analytics.view"],
     "Analyst": ["dashboard.view", "customers.view", "finance.view", "analytics.view"],
+    "Product Manager": ["dashboard.view", "catalog.manage", "media.manage", "cms.edit"],
+    "Inventory Manager": ["dashboard.view", "catalog.manage", "shipping.manage"],
+    "Order Manager": ["dashboard.view", "customers.view", "shipping.manage", "finance.view"],
+    "Optical Staff": ["dashboard.view", "catalog.manage", "customers.view"],
+    "Customer Support": ["dashboard.view", "customers.view", "support.manage"],
+    "Marketing Manager": ["dashboard.view", "ads.manage", "email.manage", "email.send", "analytics.view"],
 }
 
 
@@ -365,6 +372,7 @@ def init_db():
         full_name TEXT NOT NULL,
         email TEXT NOT NULL DEFAULT '',
         mobile TEXT NOT NULL DEFAULT '',
+        gender TEXT NOT NULL DEFAULT '',
         whatsapp_optin INTEGER NOT NULL DEFAULT 1,
         total_orders INTEGER NOT NULL DEFAULT 0,
         status TEXT NOT NULL DEFAULT 'active',
@@ -408,6 +416,8 @@ def init_db():
         cur.execute("ALTER TABLE customers ADD COLUMN last_active_at TEXT")
     if "privacy_consent" not in cust_cols:
         cur.execute("ALTER TABLE customers ADD COLUMN privacy_consent INTEGER NOT NULL DEFAULT 1")
+    if "gender" not in cust_cols:
+        cur.execute("ALTER TABLE customers ADD COLUMN gender TEXT NOT NULL DEFAULT ''")
 
     order_cols = [r[1] for r in cur.execute("PRAGMA table_info(orders)").fetchall()]
     if "customer_id" not in order_cols:
@@ -447,6 +457,7 @@ def init_db():
     enterprise_suite.init_enterprise_suite_tables(conn)
     ar_vision_upgrade.init_upgrade_tables(conn)
     privacy_consent.init_privacy_tables(conn)
+    optical_customization.init_optical_tables(conn)
     conn.execute("""
         CREATE TABLE IF NOT EXISTS partner_enquiries (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -786,6 +797,33 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             vid = (qs.get("visitor_id") or [""])[0].strip()
             return send_json(200, privacy_consent.get_latest_consent(conn, vid))
 
+        # === OPTICAL CUSTOMIZATION & PROTECTED PRESCRIPTIONS (PUBLIC) ===
+        if clean_path == "api/public/optical-config" and method == "GET":
+            qs = urllib.parse.parse_qs(query_string or "")
+            pid = (qs.get("product_id") or [""])[0].strip()
+            prods = load_catalog()
+            return send_json(200, optical_customization.get_public_optical_config(conn, pid, prods))
+
+        if clean_path == "api/public/optical-price" and method == "POST":
+            pid = str(body.get("product_id") or "").strip()
+            prods = load_catalog()
+            prod = next((p for p in prods if str(p.get("id")) == pid), None)
+            if not prod:
+                return send_json(404, {"ok": False, "error": "Product not found"})
+            res = optical_customization.calculate_customization_price(conn, prod, body.get("customization") or body)
+            return send_json(200 if res.get("ok") else 400, res)
+
+        if clean_path == "api/public/prescription-upload" and method == "POST":
+            cid = body.get("customer_id")
+            try:
+                cid = int(cid) if cid not in (None, "", "null") else None
+            except (ValueError, TypeError):
+                cid = None
+            res = optical_customization.save_prescription_record(conn, body, customer_id=cid)
+            if res.get("ok"):
+                conn.commit()
+            return send_json(200 if res.get("ok") else 400, res)
+
         # === PARTNER WITH US & REFER & EARN (PUBLIC) ===
         if clean_path == "api/public/partner-enquiry" and method == "POST":
             full_name = str(body.get("full_name") or "").strip()
@@ -871,6 +909,7 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             username = str(body.get("username") or p.get("username") or email.split("@")[0]).strip()
             full_name = str(body.get("full_name") or p.get("full_name") or username).strip()
             mobile = str(body.get("mobile") or p.get("mobile") or "").strip()
+            gender = str(body.get("gender") or p.get("gender") or "").strip().lower()
             visitor_id = str(body.get("visitor_id") or p.get("visitor_id") or "").strip()
             wa = 1 if p.get("whatsapp_optin", True) else 0
             consent = 1 if p.get("privacy_consent", True) else 0
@@ -878,12 +917,12 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             existing = conn.execute("SELECT * FROM customers WHERE LOWER(username)=LOWER(?) OR (email != '' AND LOWER(email)=LOWER(?))", (username, email)).fetchone()
             if existing:
                 cust_id = existing["id"]
-                conn.execute("UPDATE customers SET full_name=?, email=?, mobile=?, last_login=?, last_active_at=? WHERE id=?", (full_name, email, mobile, ts_now, ts_now, cust_id))
+                conn.execute("UPDATE customers SET full_name=?, email=?, mobile=?, gender=CASE WHEN ?!='' THEN ? ELSE gender END, last_login=?, last_active_at=? WHERE id=?", (full_name, email, mobile, gender, gender, ts_now, ts_now, cust_id))
             else:
                 cur = conn.execute("""
-                    INSERT INTO customers (username, full_name, email, mobile, whatsapp_optin, total_orders, status, login_count, last_login, last_active_at, privacy_consent, created_at)
-                    VALUES (?, ?, ?, ?, ?, 0, 'active', 1, ?, ?, ?, ?)
-                """, (username, full_name, email, mobile, wa, ts_now, ts_now, consent, ts_now))
+                    INSERT INTO customers (username, full_name, email, mobile, gender, whatsapp_optin, total_orders, status, login_count, last_login, last_active_at, privacy_consent, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, 0, 'active', 1, ?, ?, ?, ?)
+                """, (username, full_name, email, mobile, gender, wa, ts_now, ts_now, consent, ts_now))
                 cust_id = cur.lastrowid
                 log_audit(conn, username, "CUSTOMER_SIGNUP_VERIFIED", "customer", cust_id, f"Email-verified signup: {full_name} ({email})", client_ip)
             conn.commit()
@@ -1136,6 +1175,30 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                         stock_alerts.append(f'Low Stock Alert: "{prod.get("name", pid)}" ({pid}) has only {new_stock} unit(s) left.')
 
                 save_catalog(prods)
+
+            # Server-side price validation & prescription linking for customized eyewear items
+            server_calc_subtotal = 0.0
+            has_customized_item = False
+            for it in items:
+                qty_i = max(1, int(it.get("qty") or 1))
+                cust = it.get("customization")
+                if isinstance(cust, dict) and cust.get("lens_type_id"):
+                    has_customized_item = True
+                    prod_obj = prod_map.get(str(it.get("id"))) or {"price": float(it.get("base_price") or it.get("price") or 0)}
+                    calc = optical_customization.calculate_customization_price(conn, prod_obj, cust)
+                    if not calc.get("ok"):
+                        return send_json(400, {"ok": False, "error": calc.get("error") or "Invalid lens customization"})
+                    unit_p = calc["breakdown"]["total_unit_price"]
+                    it["price"] = unit_p
+                    server_calc_subtotal += unit_p * qty_i
+                    rx_ref = str(cust.get("prescription_ref") or "").strip()
+                    if rx_ref:
+                        conn.execute("UPDATE prescription_records SET order_number=? WHERE prescription_ref=?", (order_number, rx_ref))
+                else:
+                    server_calc_subtotal += float(it.get("price") or 0) * qty_i
+            if has_customized_item and server_calc_subtotal > 0:
+                subtotal = round(server_calc_subtotal, 2)
+                total_amount = round(max(0.0, subtotal - discount), 2)
 
             for sh_pid, sh_name, sh_sku, sh_delta, sh_old, sh_new in stock_history_entries:
                 enterprise_erp.record_stock_history(conn, sh_pid, sh_name, sh_sku, "order_deduction", sh_delta, sh_old, sh_new, reference_id=order_number, actor=cname, notes="Automatic deduction on checkout")
@@ -4529,6 +4592,71 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
         if clean_path == "api/admin/partner-enquiries" and method == "GET":
             rows = conn.execute("SELECT * FROM partner_enquiries ORDER BY id DESC LIMIT 200").fetchall()
             return send_json(200, {"ok": True, "enquiries": [dict(r) for r in rows]})
+
+        # === OPTICAL CUSTOMIZATION & PRESCRIPTIONS (ADMIN) ===
+        if clean_path == "api/admin/optical-config" and method == "GET":
+            if not (has_permission(admin_user, "catalog.manage") or has_permission(admin_user, "settings.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            return send_json(200, {"ok": True, "config": optical_customization.get_optical_config(conn), "products": load_catalog()})
+
+        if clean_path == "api/admin/optical-config" and method == "POST":
+            if not (has_permission(admin_user, "catalog.manage") or has_permission(admin_user, "settings.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            mode = str(body.get("_mode") or "publish").strip().lower()
+            cfg = optical_customization.save_optical_config(conn, body, actor=admin_user["username"], mode=mode)
+            log_audit(conn, admin_user["username"], "UPDATE_OPTICAL_CONFIG", "optical", mode, f"Saved optical config ({mode})", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True, "mode": mode, "config": cfg})
+
+        if clean_path == "api/admin/optical-config/publish" and method == "POST":
+            if not (has_permission(admin_user, "catalog.manage") or has_permission(admin_user, "settings.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            cfg = optical_customization.publish_optical_draft(conn, actor=admin_user["username"])
+            log_audit(conn, admin_user["username"], "PUBLISH_OPTICAL_CONFIG", "optical", "master", "Published optical customization draft", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True, "config": cfg})
+
+        if clean_path == "api/admin/prescriptions" and method == "GET":
+            if not (has_permission(admin_user, "customers.view") or has_permission(admin_user, "catalog.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            rows = conn.execute(
+                "SELECT id, prescription_ref, customer_id, order_number, product_id, lens_type, entry_mode, manual_json, file_name, file_mime, status, review_notes, reviewed_by, reviewed_at, created_at FROM prescription_records ORDER BY id DESC LIMIT 150"
+            ).fetchall()
+            return send_json(200, {"ok": True, "prescriptions": [dict(r) for r in rows]})
+
+        if clean_path == "api/admin/prescription-status" and method == "POST":
+            if not (has_permission(admin_user, "customers.view") or has_permission(admin_user, "catalog.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            res = optical_customization.update_prescription_status(
+                conn,
+                str(body.get("prescription_ref") or "").strip(),
+                body.get("status"),
+                body.get("review_notes", ""),
+                actor=admin_user["username"],
+            )
+            if res.get("ok"):
+                log_audit(conn, admin_user["username"], "UPDATE_RX_STATUS", "prescription", str(body.get("prescription_ref")), f"Status -> {body.get('status')}", client_ip)
+                conn.commit()
+            return send_json(200 if res.get("ok") else 400, res)
+
+        if clean_path == "api/admin/prescription-file" and method == "GET":
+            if not (has_permission(admin_user, "customers.view") or has_permission(admin_user, "catalog.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            qs = urllib.parse.parse_qs(query_string or "")
+            ref = (qs.get("ref") or [""])[0].strip()
+            r = conn.execute("SELECT file_name, file_path, file_mime FROM prescription_records WHERE prescription_ref=?", (ref,)).fetchone()
+            if not r or not r["file_path"] or not os.path.isfile(r["file_path"]):
+                return send_json(404, {"ok": False, "error": "Prescription file not found"})
+            with open(r["file_path"], "rb") as f:
+                data = f.read()
+            handler.send_response(200)
+            handler.send_header("Content-Type", r["file_mime"] or "application/octet-stream")
+            handler.send_header("Content-Length", str(len(data)))
+            handler.send_header("Content-Disposition", f'inline; filename="{r["file_name"]}"')
+            handler.end_headers()
+            if method != "HEAD":
+                handler.wfile.write(data)
+            return
 
         return send_json(404, {"ok": False, "error": f"Unknown API endpoint: {clean_path}"})
     finally:

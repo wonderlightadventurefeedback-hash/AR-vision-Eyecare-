@@ -665,3 +665,54 @@ code {
 .kpi-grid > .kpi-card:first-child .kpi-value {
   color: #FFFFFF !important;
 }
+
+/* ============================================================================
+   RESPONSIVE ADMIN PORTAL (Tablet <= 1024px & Mobile <= 768px)
+   ============================================================================ */
+@media (max-width: 1024px) {
+  .adm-sidebar {
+    position: fixed !important;
+    left: -280px !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    z-index: 10050 !important;
+    transition: left 0.22s ease !important;
+    box-shadow: 12px 0 32px rgba(16, 24, 40, 0.16) !important;
+  }
+  .adm-sidebar.collapsed,
+  .adm-sidebar.open {
+    left: 0 !important;
+  }
+  .adm-main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .adm-topbar {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 10px 14px !important;
+  }
+  .topbar-search {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .tab-pane,
+  .tab-panel {
+    padding: 12px !important;
+  }
+  table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}

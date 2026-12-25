@@ -31,8 +31,8 @@
             phone: u && u.loggedIn ? (u.phone || "") : "",
             items: items || [],
           }),
-        }).catch(() => {});
-      } catch (e) {}
+        }).catch(() => { });
+      } catch (e) { }
     },
     addToCart(product, lensType = "Zero Power Blue Light") {
       const hasStockProp = product && product.stock !== undefined && product.stock !== null;
@@ -297,121 +297,8 @@
   }
 
   function apply3DCrystalIcons() {
-    if (!document.body) return;
-    const ICON_BASE = "/public/images/icons-3d/";
-    const make3DImg = (file, alt, sizeClass) => {
-      const img = document.createElement("img");
-      img.src = ICON_BASE + file + "?v=1";
-      img.alt = alt;
-      img.className = "ar-3d-icon-img" + (sizeClass ? " " + sizeClass : "");
-      img.setAttribute("data-ar-crystal-done", "1");
-      img.setAttribute("aria-hidden", "true");
-      return img;
-    };
-
-    const swapTargetSvg = (selector, file, alt, sizeClass) => {
-      document.querySelectorAll(selector).forEach((el) => {
-        if (el.closest(".ar-vision-logo-link") || el.closest('a[data-analytics-target-id="logo"]') || el.closest(".arv-mobile-bottom-nav")) return;
-        const svg = el.tagName === "SVG" ? el : el.querySelector("svg");
-        if (svg && !svg.closest(".ar-crystal-icon")) {
-          svg.replaceWith(make3DImg(file, alt, sizeClass));
-          el.setAttribute("data-ar-crystal-done", "1");
-        }
-      });
-    };
-
-    // 1. Photorealistic 3D Purple Crystal PNG icons for core navigation & actions
-    swapTargetSvg(
-      '[data-analytics-target-id="search"], button[aria-label*="Search" i], .lk-search-icon',
-      "search.png",
-      "Search",
-      ""
-    );
-    swapTargetSvg(
-      '#btn-open-search, .lk-search-btn',
-      "search.png",
-      "Search",
-      "ar-3d-sm"
-    );
-    swapTargetSvg(
-      '[data-analytics-target-id="wishlist"], a[href="/wishlist"], a[aria-label*="Wishlist" i], button[aria-label*="Wishlist" i]',
-      "wishlist.png",
-      "Wishlist",
-      ""
-    );
-    swapTargetSvg(
-      '[data-analytics-target-id="cart"], a[href="/cart"], a[aria-label*="Cart" i], button[aria-label*="Cart" i]',
-      "cart.png",
-      "Cart",
-      ""
-    );
-    swapTargetSvg(
-      '#desktop-home-account-trigger, [data-analytics-target-id="account"], button[aria-label*="Account" i], button[aria-label*="Sign In" i], #btn-open-auth',
-      "account.png",
-      "Account",
-      ""
-    );
-
-    // 2. Product card wishlist buttons (.lk-wish-btn)
-    document.querySelectorAll(".lk-wish-btn").forEach((btn) => {
-      if (btn.querySelector(".ar-3d-icon-img")) return;
-      btn.innerHTML = "";
-      btn.appendChild(make3DImg("wishlist.png", "Wishlist", ""));
-      btn.setAttribute("data-ar-crystal-done", "1");
-    });
-
-    // 3. Wrap all remaining UI <svg> icons across the website in 3D Translucent Purple Crystal Squircle containers
-    document.querySelectorAll("svg").forEach((svg) => {
-      if (svg.getAttribute("data-ar-crystal-done") === "1") return;
-      if (svg.closest(".ar-crystal-icon") || svg.closest(".arv-mobile-bottom-nav")) return;
-      if (svg.closest(".ar-vision-logo-link") || svg.closest('a[data-analytics-target-id="logo"]') || svg.closest(".lgGWdq")) return;
-      if (svg.closest("#lk-live-chat-box")) return;
-
-      // Determine icon size to avoid wrapping large hero illustrations/logos
-      const attrW = parseFloat(svg.getAttribute("width") || "0");
-      const attrH = parseFloat(svg.getAttribute("height") || "0");
-      const rect = svg.getBoundingClientRect();
-      const w = rect.width || attrW;
-      const h = rect.height || attrH;
-      if ((w > 64 || h > 64) || (w === 0 && h === 0 && attrW === 0 && attrH === 0)) {
-        // Skip huge decorative SVGs or zero-size hidden sprite defs
-        if (w > 64 || h > 64) svg.setAttribute("data-ar-crystal-done", "1");
-        return;
-      }
-
-      const parent = svg.parentNode;
-      if (!parent || parent.nodeType !== 1) return;
-
-      const wrap = document.createElement("span");
-      const isSmall = (w > 0 && w <= 18) || (h > 0 && h <= 18);
-      wrap.className = "ar-crystal-icon" + (isSmall ? " ar-crystal-sm" : "");
-      wrap.setAttribute("data-ar-crystal-done", "1");
-      svg.setAttribute("data-ar-crystal-done", "1");
-      parent.insertBefore(wrap, svg);
-      wrap.appendChild(svg);
-    });
-
-    // 4. Wrap small SVG/social icon <img> tags (e.g. footer social icons) in 3D Purple Crystal Squircle containers
-    document.querySelectorAll('footer img[src$=".svg"], footer img[src*="social-"], header img[src$=".svg"]').forEach((img) => {
-      if (img.getAttribute("data-ar-crystal-done") === "1") return;
-      if (img.classList.contains("ar-vision-logo-img") || img.classList.contains("ar-3d-icon-img")) return;
-      if (img.closest(".ar-crystal-icon") || img.closest(".ar-vision-logo-link") || img.closest('a[data-analytics-target-id="logo"]')) return;
-      const rect = img.getBoundingClientRect();
-      const w = rect.width || parseFloat(img.getAttribute("width") || "0");
-      const h = rect.height || parseFloat(img.getAttribute("height") || "0");
-      if (w > 52 || h > 52) {
-        img.setAttribute("data-ar-crystal-done", "1");
-        return;
-      }
-      const parent = img.parentNode;
-      if (!parent || parent.nodeType !== 1) return;
-      const wrap = document.createElement("span");
-      wrap.className = "ar-crystal-icon";
-      wrap.setAttribute("data-ar-crystal-done", "1");
-      img.setAttribute("data-ar-crystal-done", "1");
-      parent.insertBefore(wrap, img);
-      wrap.appendChild(img);
-    });
+    // Clean solid monochrome icons are used across the website (purple 3D crystal icons disabled).
+    return;
   }
 
   function ensureARVisionLogo() {
@@ -458,7 +345,7 @@
         reloadAllWebsiteImages();
       });
       obs.observe(document.documentElement, { childList: true, subtree: true });
-    } catch (e) {}
+    } catch (e) { }
     window.LK.updateBadges();
     window.LK.updateUserUI();
 
@@ -663,6 +550,14 @@
                 <input type="text" id="lk-reg-username" class="lk-input-field" placeholder="User Name *" />
               </div>
 
+              <div class="lk-input-group">
+                <select id="lk-reg-gender" class="lk-input-field" aria-label="Gender" style="cursor:pointer;">
+                  <option value="">Select Gender *</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+              </div>
+
               <div class="lk-input-row-2">
                 <div class="lk-input-group">
                   <input type="email" id="lk-reg-email" class="lk-input-field" placeholder="Email Address *" />
@@ -856,7 +751,7 @@
             localStorage.removeItem("ar_vision_membership");
             if (planEl) planEl.textContent = "Select a plan below";
           }
-        } catch {}
+        } catch { }
       }
 
       let _selectedMembershipPlan = 0;
@@ -1024,7 +919,7 @@
             ch.close();
           }
           localStorage.setItem("ar_vision_inventory_sync_ts", String(Date.now()));
-        } catch (e) {}
+        } catch (e) { }
       }
 
       document.getElementById("lk-auth-submit").onclick = async () => {
@@ -1056,6 +951,7 @@
             id: cust.id || null,
             username: cust.username || uname,
             name: cust.full_name || uname,
+            gender: (cust.gender || "").toLowerCase(),
             phone: cust.mobile || ("@" + uname.toLowerCase().replace(/\s+/g, "")),
             email: cust.email || (uname.includes("@") ? uname : ""),
           });
@@ -1119,9 +1015,10 @@
         const uname = document.getElementById("lk-reg-username").value.trim();
         const email = document.getElementById("lk-reg-email").value.trim();
         const mobile = (document.getElementById("lk-reg-mobile")?.value || "").trim();
+        const gender = (document.getElementById("lk-reg-gender")?.value || "").trim().toLowerCase();
         const pass = document.getElementById("lk-reg-pass").value.trim();
-        if (!fname || !uname || !email || !mobile || !pass) {
-          return window.LK.toast("Please fill in First Name, User Name, Email, Mobile Number, and Password");
+        if (!fname || !uname || !email || !mobile || !gender || !pass) {
+          return window.LK.toast("Please fill in First Name, User Name, Gender, Email, Mobile Number, and Password");
         }
         const displayName = (fname + " " + lname).trim() || uname;
         const waOpt = document.getElementById("lk-signup-wa")?.checked ?? true;
@@ -1141,6 +1038,7 @@
               full_name: displayName,
               email: email,
               mobile: mobile,
+              gender: gender,
               visitor_id: localStorage.getItem("ar_vision_visitor_id") || "",
               privacy_consent: true,
               marketing_consent: mktConsent,
@@ -1193,6 +1091,7 @@
           const uname = document.getElementById("lk-reg-username").value.trim();
           const email = document.getElementById("lk-reg-email").value.trim();
           const mobile = (document.getElementById("lk-reg-mobile")?.value || "").trim();
+          const gender = (document.getElementById("lk-reg-gender")?.value || "").trim().toLowerCase();
           const otp = Array.from(otpCapInputs).map((i) => i.value.trim()).join("");
           const otpStatus = document.getElementById("lk-reg-otp-status");
           const displayName = (fname + " " + lname).trim() || uname;
@@ -1213,6 +1112,7 @@
                 username: uname,
                 full_name: displayName,
                 mobile: mobile,
+                gender: gender,
                 visitor_id: localStorage.getItem("ar_vision_visitor_id") || "",
               }),
             });
@@ -1233,6 +1133,7 @@
               id: cust.id || null,
               username: cust.username || uname,
               name: displayName,
+              gender: (cust.gender || gender || "").toLowerCase(),
               phone: mobile || ("@" + uname),
               email: email,
             });
@@ -1291,7 +1192,7 @@
               username: currUser.username || currUser.name || "",
               full_name: currUser.name || "",
             }),
-          }).then(() => notifyAdminRealtime("customer_logout", {})).catch(() => {});
+          }).then(() => notifyAdminRealtime("customer_logout", {})).catch(() => { });
         }
         window.LK.setUser({ loggedIn: false });
         authModal.classList.remove("open");
@@ -1366,7 +1267,7 @@
         if (slide.videoSrc) {
           heroVideo.src = slide.videoSrc;
           heroVideo.style.display = "block";
-          heroVideo.play().catch(() => {});
+          heroVideo.play().catch(() => { });
         } else {
           heroVideo.pause();
           heroVideo.style.display = "none";
@@ -1789,8 +1690,8 @@
             ch.postMessage({ type: "page_view", page: window.location.pathname || "/", ts: Date.now() });
             ch.close();
           }
-        } catch (e) {}
-      }).catch(() => {});
+        } catch (e) { }
+      }).catch(() => { });
     }
     if (window.ARVConsent && window.ARVConsent.hasConsent("analytics")) {
       sendConsentGatedPageView();
@@ -1823,7 +1724,7 @@
       if (details.useBeacon && navigator.sendBeacon) {
         try {
           navigator.sendBeacon("/api/public/customer-activity", new Blob([bodyStr], { type: "application/json" }));
-        } catch (e) {}
+        } catch (e) { }
       } else {
         fetch("/api/public/customer-activity", {
           method: "POST",
@@ -1836,8 +1737,8 @@
               ch.postMessage({ type: "customer_activity", eventType, ts: Date.now() });
               ch.close();
             }
-          } catch (e) {}
-        }).catch(() => {});
+          } catch (e) { }
+        }).catch(() => { });
       }
     };
 
@@ -1862,17 +1763,17 @@
       const fab = document.createElement("button");
       fab.id = "lk-live-chat-fab";
       fab.title = "AR Vision AI Assistant & Live Support";
-      fab.style.cssText = "position:fixed;bottom:22px;right:22px;z-index:9980;background:linear-gradient(135deg,#7e22ce,#581c87);color:#ffffff;border:1.5px solid rgba(233,213,255,0.85);border-radius:999px;padding:7px 16px 7px 9px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(147,51,234,0.45);display:flex;align-items:center;gap:8px;";
-      fab.innerHTML = '<img src="/public/images/icons-3d/support.png?v=1" alt="AI Support" class="ar-3d-icon-img ar-3d-sm" data-ar-crystal-done="1" /><span>AI Assistant</span>';
+      fab.style.cssText = "position:fixed;bottom:22px;right:22px;z-index:9980;background:#131A26;color:#ffffff;border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:10px 18px 10px 14px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 8px 22px rgba(19,26,38,0.28);display:flex;align-items:center;gap:8px;";
+      fab.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a9 9 0 0 0-9 9v4a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-4a9 9 0 0 0-9-9Z"/></svg><span>AI Assistant</span>';
       document.body.appendChild(fab);
 
       const chatBox = document.createElement("div");
       chatBox.id = "lk-live-chat-box";
-      chatBox.style.cssText = "display:none;position:fixed;bottom:78px;right:22px;width:390px;max-width:94vw;z-index:9981;background:#fff;border:1.5px solid #7e22ce;border-radius:18px;overflow:hidden;box-shadow:0 22px 52px rgba(88,28,135,0.34);font-family:inherit;flex-direction:column;";
+      chatBox.style.cssText = "display:none;position:fixed;bottom:78px;right:22px;width:390px;max-width:94vw;z-index:9981;background:#fff;border:1px solid #E7E0D8;border-radius:16px;overflow:hidden;box-shadow:0 22px 52px rgba(19,26,38,0.24);font-family:inherit;flex-direction:column;";
       chatBox.innerHTML = `
-        <div style="background:linear-gradient(135deg,#581c87,#7e22ce 60%,#9333ea);color:#ffffff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="background:#131A26;color:#ffffff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-            <img src="/public/images/icons-3d/support.png?v=1" alt="AI" class="ar-3d-icon-img ar-3d-sm" data-ar-crystal-done="1" />
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a9 9 0 0 0-9 9v4a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-4a9 9 0 0 0-9-9Z"/></svg>
             <div style="min-width:0;">
               <strong id="lk-ai-bot-title" style="color:#ffffff;font-size:14px;display:block;">AR Vision AI Assistant</strong>
               <div id="lk-ai-status-sub" style="font-size:11px;opacity:0.9;">AI Online 24/7 • Live Inventory</div>
@@ -1892,7 +1793,7 @@
         <div id="lk-ai-quick-chips" class="ar-ai-chips"></div>
         <div id="lk-ai-rate-bar" style="display:none;padding:6px 12px;background:#fefce8;border-top:1px solid #fde68a;font-size:11.5px;align-items:center;justify-content:space-between;color:#713f12;">
           <span>Rate this AI support:</span>
-          <span id="lk-ai-stars">${[1,2,3,4,5].map((n) => `<button type="button" class="ar-ai-star-btn" data-star="${n}" title="${n} Star">⭐</button>`).join("")}</span>
+          <span id="lk-ai-stars">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="ar-ai-star-btn" data-star="${n}" title="${n} Star">⭐</button>`).join("")}</span>
         </div>
         <div style="display:flex;gap:6px;padding:10px;background:#fff;border-top:1px solid #e9d5ff;">
           <input id="lk-chat-input" type="text" placeholder="Ask about prices, stock, sunglasses, orders..." style="flex:1;padding:9px 11px;border:1.5px solid #d8b4fe;border-radius:10px;font-size:13px;outline:none;color:#1e1b4b;" />
@@ -1990,7 +1891,7 @@
               });
             }
           }
-        } catch (e) {}
+        } catch (e) { }
       }
       loadAiConfig();
 
@@ -2057,7 +1958,7 @@
             try {
               const p = JSON.parse(decodeURIComponent(btn.getAttribute("data-ai-prod") || ""));
               window.LK.addToCart(p, "Frame Only");
-            } catch (e) {}
+            } catch (e) { }
           };
         });
         box.scrollTop = box.scrollHeight;
@@ -2075,7 +1976,7 @@
               renderMessages(d.messages || [], d.session);
             }
           }
-        } catch (e) {}
+        } catch (e) { }
       }
 
       async function sendSiteChat() {
@@ -2112,7 +2013,7 @@
               message,
             }),
           });
-        } catch (e) {}
+        } catch (e) { }
         isSendingAi = false;
         await pollSiteChat(true);
       }
@@ -2130,7 +2031,7 @@
             phone: u && u.loggedIn ? (u.mobile || "") : "",
             reason: "Customer requested human support representative",
           }),
-        }).catch(() => {});
+        }).catch(() => { });
         await pollSiteChat(true);
       };
 
@@ -2142,7 +2043,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ session_id: sessionId, rating: stars }),
-          }).catch(() => {});
+          }).catch(() => { });
           const rateBar = document.getElementById("lk-ai-rate-bar");
           if (rateBar) rateBar.innerHTML = `<span style="color:#166534;font-weight:700;">✅ Thank you for rating us ${stars}/5 ⭐!</span>`;
           setTimeout(() => { if (rateBar) rateBar.style.display = "none"; }, 2800);
@@ -2174,7 +2075,7 @@
             page_path: window.location.pathname || "/",
             visitor_id: visitorId,
           }),
-        }).catch(() => {});
+        }).catch(() => { });
       }
       if (type === "click" && destUrl) {
         window.location.href = destUrl;
@@ -2415,9 +2316,9 @@
         <div style="position:relative;width:420px;height:420px;max-width:92vw;max-height:92vw;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#072A20;border:2.5px solid #F5B700;box-shadow:0 28px 70px rgba(0,0,0,0.65);display:flex;flex-direction:column;justify-content:flex-end;">
           <!-- Ad Image or Video filling the Square Box -->
           ${isVideo
-            ? `<video src="${ad.creative_url}" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer;" onclick="window.LK.trackAdEvent(${ad.id},'click','${ad.destination_url}')"></video>`
-            : `<img src="${ad.creative_url}" alt="${ad.headline}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer;" onclick="window.LK.trackAdEvent(${ad.id},'click','${ad.destination_url}')" />`
-          }
+          ? `<video src="${ad.creative_url}" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer;" onclick="window.LK.trackAdEvent(${ad.id},'click','${ad.destination_url}')"></video>`
+          : `<img src="${ad.creative_url}" alt="${ad.headline}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer;" onclick="window.LK.trackAdEvent(${ad.id},'click','${ad.destination_url}')" />`
+        }
 
           <!-- Upper-Right Corner Cross (Close) Button -->
           <button

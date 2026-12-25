@@ -201,6 +201,9 @@ class LenskartHandler(BaseHTTPRequestHandler):
     _HOME_CACHE = {"mtime": None, "raw": b"", "gzip": b""}
 
     def serve_home_index(self, send_body=True):
+        home_tpl = os.path.join(BASE_DIR, "views", "home.html")
+        if os.path.isfile(home_tpl):
+            return self.serve_template("views/home.html", send_body)
         index_file = os.path.join(BASE_DIR, "www.lenskart.com", "index.html")
         if not os.path.isfile(index_file):
             self.send_response(404)
@@ -248,27 +251,27 @@ class LenskartHandler(BaseHTTPRequestHandler):
             )
             html = re.sub(logo_pattern, logo_replacement, html, flags=re.DOTALL)
 
-            # Inject workable css and inline logo theme styles in <head>
+            # Inject workable css and inline Flipkart-inspired AR Vision theme styles in <head>
             head_inject = (
-                '<link rel="stylesheet" href="/public/css/workable.css?v=22">\n'
-                '<link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=15">\n'
+                '<link rel="stylesheet" href="/public/css/workable.css?v=23">\n'
+                '<link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=16">\n'
                 '<link rel="stylesheet" href="/public/css/privacy_consent.css?v=1">\n'
                 '<style>'
-                'html, body, #__next, main#main-content { background-color: #F5EEF2 !important; color: #2A0835 !important; }'
-                'header#header, header[data-analytics-section="header"], .iqmsvF { background: linear-gradient(90deg, #3A004D 0%, #5A2859 50%, #3A004D 100%) !important; border-bottom: 2px solid #D5B9CC !important; box-shadow: 0 4px 18px rgba(58, 0, 77, 0.25) !important; }'
-                'header#header *, header[data-analytics-section="header"] * { color: #F5EEF2 !important; }'
-                'header#header input { color: #3A004D !important; background: #F5EEF2 !important; }'
-                'header#header.lk-header-scrolled, header[data-analytics-section="header"].lk-header-scrolled, .iqmsvF.lk-header-scrolled { background: linear-gradient(90deg, #3A004D 0%, #8B4F67 50%, #3A004D 100%) !important; border-bottom: 2px solid #D5B9CC !important; box-shadow: 0 6px 22px rgba(58, 0, 77, 0.35) !important; }'
-                '.dCJlle, .hGVYWZ, .kRZWPg { background: linear-gradient(180deg, #F5EEF2 0%, #EADBE5 100%) !important; }'
-                '.jIupjo, .hLulyu, .ecYlxC { background: linear-gradient(180deg, #EADBE5 0%, #F5EEF2 100%) !important; }'
-                '.kvzLwB { background: linear-gradient(135deg, #3A004D 0%, #8B4F67 55%, #5A2859 100%) !important; color: #F5EEF2 !important; }'
-                '.fLykkd, .hZubDx { background-color: #3A004D !important; color: #F5EEF2 !important; }'
-                'footer[data-analytics-section="footer"], .ePWRRt { background: linear-gradient(180deg, #3A004D 0%, #240030 100%) !important; border-top: 2px solid #9E7B99 !important; color: #F5EEF2 !important; }'
-                'footer[data-analytics-section="footer"] * { color: #F5EEF2 !important; }'
+                'html, body, #__next, main#main-content { background-color: #F1F3F6 !important; color: #111827 !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }'
+                'header#header, header[data-analytics-section="header"], .iqmsvF { background: #111827 !important; border-bottom: 2px solid #FF6B00 !important; box-shadow: 0 4px 16px rgba(17, 24, 39, 0.18) !important; }'
+                'header#header *, header[data-analytics-section="header"] * { color: #FFFFFF !important; }'
+                'header#header input { color: #111827 !important; background: #FFFFFF !important; }'
+                'header#header.lk-header-scrolled, header[data-analytics-section="header"].lk-header-scrolled, .iqmsvF.lk-header-scrolled { background: #111827 !important; border-bottom: 2px solid #FF6B00 !important; box-shadow: 0 6px 20px rgba(17, 24, 39, 0.28) !important; }'
+                '.dCJlle, .hGVYWZ, .kRZWPg { background: #FFFFFF !important; border-radius: 12px; }'
+                '.jIupjo, .hLulyu, .ecYlxC { background: #F1F3F6 !important; }'
+                '.kvzLwB { background: linear-gradient(135deg, #111827 0%, #1F2937 60%, #FF6B00 130%) !important; color: #FFFFFF !important; }'
+                '.fLykkd, .hZubDx { background-color: #111827 !important; color: #FFFFFF !important; }'
+                'footer[data-analytics-section="footer"], .ePWRRt { background: #111827 !important; border-top: 3px solid #FF6B00 !important; color: #F9FAFB !important; }'
+                'footer[data-analytics-section="footer"] * { color: #F3F4F6 !important; }'
                 '.iCBOgc { mix-blend-mode: normal !important; filter: none !important; }'
                 'header#header a[data-analytics-target-id="logo"] svg, .sc-37933dc4-2 a svg, .lgGWdq svg { display: none !important; }'
                 '.sc-37933dc4-3.lgGWdq, .ar-vision-logo-link { display: flex !important; align-items: center !important; width: auto !important; height: 46px !important; }'
-                '.ar-vision-logo-img { height: 44px !important; width: auto !important; max-width: 120px !important; object-fit: contain !important; border-radius: 5px !important; display: block !important; box-shadow: 0 0 12px rgba(245, 183, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.5) !important; }'
+                '.ar-vision-logo-img { height: 42px !important; width: auto !important; max-width: 120px !important; object-fit: contain !important; border-radius: 6px !important; display: block !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important; }'
                 '</style>\n'
             )
             if "</head>" in html:
@@ -299,9 +302,9 @@ class LenskartHandler(BaseHTTPRequestHandler):
 
             # Inject companion js before </body>
             body_inject = (
-                '<script src="/public/js/privacy_consent.js?v=1"></script>\n'
+                '<script src="/public/js/privacy_consent.js?v=2"></script>\n'
                 '<script src="/public/js/companion.js?v=39"></script>\n'
-                '<script src="/public/js/ar_vision_upgrade.js?v=12"></script>\n'
+                '<script src="/public/js/ar_vision_upgrade.js?v=13"></script>\n'
             )
             if "</body>" in html:
                 html = html.replace("</body>", body_inject + "</body>", 1)
@@ -358,7 +361,7 @@ class LenskartHandler(BaseHTTPRequestHandler):
                 else:
                     raw_html = inject_css + raw_html
             if "privacy_consent.js" not in raw_html:
-                inject_js = '<script src="/public/js/privacy_consent.js?v=1"></script>\n'
+                inject_js = '<script src="/public/js/privacy_consent.js?v=2"></script>\n'
                 if "</body>" in raw_html:
                     raw_html = raw_html.replace("</body>", inject_js + "</body>", 1)
                 else:

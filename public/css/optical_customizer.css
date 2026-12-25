@@ -1,0 +1,422 @@
+/* AR VISION Eye Care — Multi-Step Optical & Prescription Customizer */
+
+.arv-opt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10075;
+  background: rgba(17, 24, 39, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.arv-opt-backdrop[hidden] {
+  display: none !important;
+}
+
+.arv-opt-modal {
+  width: 100%;
+  max-width: 960px;
+  max-height: 92vh;
+  background: #FFFFFF;
+  color: #111827;
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.arv-opt-header {
+  padding: 16px 22px;
+  background: #111827;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2px solid #FF6B00;
+}
+.arv-opt-header h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+.arv-opt-header small {
+  display: block;
+  font-size: 12px;
+  color: #D1D5DB;
+}
+.arv-opt-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  font-size: 20px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* Progress Stepper */
+.arv-opt-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 22px;
+  background: #F8FAFC;
+  border-bottom: 1px solid #E5E7EB;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.arv-opt-steps::-webkit-scrollbar { display: none; }
+.arv-opt-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6B7280;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.arv-opt-step-pill.active {
+  background: #FF6B00;
+  color: #FFFFFF;
+  border-color: #FF6B00;
+}
+.arv-opt-step-pill.done {
+  background: #ECFDF5;
+  color: #166534;
+  border-color: #BBF7D0;
+}
+
+.arv-opt-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.arv-opt-heading {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 800;
+  color: #111827;
+}
+.arv-opt-sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #4B5563;
+}
+
+/* Selection Cards */
+.arv-opt-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.arv-opt-card {
+  border: 1.5px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  text-align: left;
+}
+.arv-opt-card:hover {
+  border-color: #FF6B00;
+  background: #FFFBF7;
+}
+.arv-opt-card.selected {
+  border-color: #FF6B00;
+  background: #FFF7ED;
+  box-shadow: 0 0 0 1px #FF6B00;
+}
+.arv-opt-card.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: #F3F4F6;
+}
+.arv-opt-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.arv-opt-card-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #111827;
+}
+.arv-opt-price-tag {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #111827;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.arv-opt-card.selected .arv-opt-price-tag {
+  background: #FF6B00;
+  color: #FFFFFF;
+}
+.arv-opt-card-desc {
+  font-size: 12.5px;
+  color: #4B5563;
+  line-height: 1.45;
+}
+
+/* Frame Step Layout */
+.arv-opt-frame-grid {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.arv-opt-frame-preview {
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+.arv-opt-frame-preview img {
+  width: 100%;
+  height: 170px;
+  object-fit: contain;
+}
+.arv-opt-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.arv-opt-chip {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1.5px solid #D1D5DB;
+  background: #FFFFFF;
+  color: #111827;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.arv-opt-chip.selected {
+  border-color: #FF6B00;
+  background: #FFF7ED;
+  color: #C2410C;
+}
+
+/* Prescription Form */
+.arv-rx-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.arv-rx-tab {
+  padding: 11px 12px;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 10px;
+  background: #FFFFFF;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  color: #111827;
+  text-align: center;
+}
+.arv-rx-tab.active {
+  border-color: #FF6B00;
+  background: #FFF7ED;
+  color: #C2410C;
+}
+.arv-rx-eye-box {
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 14px;
+  background: #F9FAFB;
+  margin-bottom: 12px;
+}
+.arv-rx-eye-box h4 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #111827;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.arv-rx-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.arv-rx-field label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 4px;
+}
+.arv-rx-field select,
+.arv-rx-field input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  background: #FFFFFF;
+}
+.arv-rx-help {
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #1E3A8A;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+.arv-rx-safety {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #92400E;
+  margin-top: 10px;
+}
+
+/* Swatches */
+.arv-col-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 2px solid rgba(17, 24, 39, 0.2);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Summary Table */
+.arv-sum-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 18px;
+}
+.arv-sum-box {
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 16px;
+  background: #F9FAFB;
+}
+.arv-sum-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dashed #E5E7EB;
+  font-size: 13px;
+}
+.arv-sum-row:last-child { border-bottom: none; }
+.arv-sum-edit {
+  background: none;
+  border: none;
+  color: #FF6B00;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Footer Navigation */
+.arv-opt-footer {
+  padding: 14px 22px;
+  background: #FFFFFF;
+  border-top: 1px solid #E5E7EB;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.arv-opt-total-live {
+  font-size: 14px;
+  color: #4B5563;
+}
+.arv-opt-total-live strong {
+  font-size: 20px;
+  color: #111827;
+  margin-left: 6px;
+}
+.arv-opt-nav-btns {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.arv-opt-btn-sec {
+  background: #FFFFFF;
+  border: 1.5px solid #D1D5DB;
+  color: #111827;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.arv-opt-btn-pri {
+  background: #FF6B00;
+  border: none;
+  color: #FFFFFF;
+  padding: 11px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.arv-opt-btn-pri:hover { background: #E05A00; }
+.arv-opt-btn-dark {
+  background: #111827;
+  border: none;
+  color: #FFFFFF;
+  padding: 11px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .arv-opt-backdrop { padding: 0; }
+  .arv-opt-modal {
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .arv-opt-body { padding: 14px; }
+  .arv-opt-frame-grid,
+  .arv-sum-grid,
+  .arv-rx-tabs { grid-template-columns: 1fr; }
+  .arv-rx-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arv-opt-cards { grid-template-columns: 1fr; }
+  .arv-opt-footer {
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+}

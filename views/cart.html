@@ -4,8 +4,9 @@
 
 <title>Shopping Cart | AR Vision Eye Care</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/public/css/workable.css?v=22">
-  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=15">
+  <link rel="stylesheet" href="/public/css/workable.css?v=23">
+  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=16">
+  <link rel="stylesheet" href="/public/css/optical_customizer.css?v=1">
   <style>
     .lk-cart-container {
       max-width: 1200px;
@@ -294,7 +295,7 @@
   </div>
 
   <script src="/public/js/companion.js"></script>
-  <script src="/public/js/ar_vision_upgrade.js?v=12"></script>
+  <script src="/public/js/ar_vision_upgrade.js?v=13"></script>
   <script>
     let appliedCoupon = null;
     let activeCoupons = [];
@@ -375,7 +376,7 @@
 
       const stockIssues = [];
 
-      listEl.innerHTML = cart.map(item => {
+      listEl.innerHTML = cart.map((item, idx) => {
         const avail = getAvailableStock(item);
         const totalForProd = qtyByProd[item.id] || (item.qty || 1);
         const isOos = avail <= 0;
@@ -400,9 +401,18 @@
           <div style="flex:1;">
             <div style="font-size:12px;font-weight:700;color:#14805E;text-transform:uppercase;">${item.brand}</div>
             <h3 style="margin:2px 0 6px 0;font-size:16px;color:#0B4635;">${item.name}</h3>
-            <div style="font-size:13px;color:#475569;background:#f1f5f9;display:inline-block;padding:2px 8px;border-radius:4px;margin-bottom:8px;">
+            <div style="font-size:13px;color:#475569;background:#f1f5f9;display:inline-block;padding:4px 10px;border-radius:6px;margin-bottom:8px;">
               Lens: <strong>${item.lensType || 'Zero Power'}</strong>
+              ${item.customization_summary ? `
+                <div style="font-size:11.5px;color:#475569;margin-top:4px;line-height:1.45;">
+                  ${item.customization_summary.frame ? `<div>Frame: ${item.customization_summary.frame}</div>` : ''}
+                  ${item.customization_summary.index ? `<div>Index: ${item.customization_summary.index}</div>` : ''}
+                  ${item.customization_summary.coatings && item.customization_summary.coatings.length ? `<div>Coatings: ${item.customization_summary.coatings.join(', ')}</div>` : ''}
+                  ${item.customization_summary.prescription_ref ? `<div>Rx Ref: <code>${item.customization_summary.prescription_ref}</code></div>` : ''}
+                </div>
+              ` : ''}
             </div>
+            ${item.customization ? `<div><button type="button" onclick="editCartCustomization(${idx})" style="background:none;border:none;color:#FF6B00;font-size:12px;font-weight:700;cursor:pointer;padding:0;margin-bottom:6px;text-decoration:underline;">Edit Lens Customization</button></div>` : ''}
             <div style="display:flex;align-items:center;gap:10px;">
               <span style="font-size:18px;font-weight:800;color:#0B4635;">₹${item.price}</span>
               <span style="font-size:13px;color:#94a3b8;text-decoration:line-through;">₹${item.mrp}</span>
@@ -488,6 +498,14 @@
     window.removeItem = function(id, lensType) {
       window.LK.removeFromCart(id, lensType);
       renderCart();
+    };
+
+    window.editCartCustomization = function(idx) {
+      const cart = window.LK.getCart();
+      const item = cart[idx];
+      if (!item || !window.ARVOpticalCustomizer) return;
+      const prod = liveCatalogMap[item.id] || item;
+      window.ARVOpticalCustomizer.open(prod, item.customization, idx);
     };
 
     // Coupon logic (synced with Admin Portal live coupons)
@@ -652,6 +670,13 @@
     };
 
     renderCart();
+    if (window.location.search.includes("checkout=1") && window.LK.getCart().length > 0) {
+      setTimeout(() => {
+        const cb = document.getElementById("btn-checkout");
+        if (cb && !cb.disabled) cb.click();
+      }, 300);
+    }
   </script>
+  <script src="/public/js/optical_customizer.js?v=1"></script>
 </body>
 </html>

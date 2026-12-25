@@ -393,30 +393,10 @@
 
   function mountFooterLegalStrip() {
     if (window.location.pathname.startsWith("/admin")) return;
-    if (document.getElementById("arv-legal-footer-strip")) return;
-
-    const strip = document.createElement("div");
-    strip.id = "arv-legal-footer-strip";
-    strip.className = "arv-legal-footer-strip";
-    strip.innerHTML = `
-      <div class="arv-legal-footer-inner">
-        <div class="arv-legal-footer-links" aria-label="Privacy and legal links">
-          <a href="/privacy-policy">Privacy Policy</a>
-          <a href="/cookie-policy">Cookie Policy</a>
-          <button type="button" id="arv-footer-cookie-settings">Cookie Settings</button>
-          <a href="/terms-and-conditions">Terms &amp; Conditions</a>
-          <a href="/return-refund-policy">Return and Refund Policy</a>
-          <a href="/shipping-policy">Shipping Policy</a>
-          <a href="/contact-us">Contact Us</a>
-        </div>
-        <div class="arv-legal-footer-copy">&copy; AR VISION Eye Care</div>
-      </div>
-    `;
-
+    const oldStrip = document.getElementById("arv-legal-footer-strip");
+    if (oldStrip) oldStrip.remove();
     const existingFooter = document.querySelector("footer");
-    if (existingFooter && existingFooter.parentNode) {
-      existingFooter.insertAdjacentElement("afterend", strip);
-      // Wire existing footer Cookie Settings button & update legacy Refer/Partner links
+    if (existingFooter) {
       existingFooter.querySelectorAll('button[data-analytics-target-id="cookie-settings"]').forEach((cb) => {
         cb.onclick = (e) => {
           e.preventDefault();
@@ -426,11 +406,7 @@
       existingFooter.querySelectorAll('a[href="/paytm-referral"]').forEach((a) => a.setAttribute("href", "/refer-and-earn"));
       existingFooter.querySelectorAll('a[href="/franchise_enquiry"]').forEach((a) => a.setAttribute("href", "/partner-with-us"));
       existingFooter.querySelectorAll('a[href="/terms-conditions"]').forEach((a) => a.setAttribute("href", "/terms-and-conditions"));
-    } else {
-      document.body.appendChild(strip);
     }
-    const btn = strip.querySelector("#arv-footer-cookie-settings");
-    if (btn) btn.onclick = () => openModal("customize");
   }
 
   // Expose public Consent API
