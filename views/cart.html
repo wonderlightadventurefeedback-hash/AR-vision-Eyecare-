@@ -4,9 +4,9 @@
 
 <title>Shopping Cart | AR Vision Eye Care</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/public/css/workable.css?v=23">
+  <link rel="stylesheet" href="/public/css/workable.css?v=24">
   <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=16">
-  <link rel="stylesheet" href="/public/css/optical_customizer.css?v=1">
+  <link rel="stylesheet" href="/public/css/optical_customizer.css?v=2">
   <style>
     .lk-cart-container {
       max-width: 1200px;
@@ -294,8 +294,8 @@
     </div>
   </div>
 
-  <script src="/public/js/companion.js"></script>
-  <script src="/public/js/ar_vision_upgrade.js?v=13"></script>
+  <script src="/public/js/companion.js?v=41"></script>
+  <script src="/public/js/ar_vision_upgrade.js?v=14"></script>
   <script>
     let appliedCoupon = null;
     let activeCoupons = [];
@@ -643,6 +643,9 @@
         }
 
         // Notify Admin Panel & any open Catalog tabs of real-time stock deduction
+        if (window.ARVNotifyAnim) {
+          window.ARVNotifyAnim.show("order", "Your Product Has Been Ordered!", "Order confirmation and details have been sent to your email inbox.", 6000);
+        }
         try {
           if (typeof BroadcastChannel !== "undefined") {
             const ch = new BroadcastChannel("ar_vision_inventory_sync");

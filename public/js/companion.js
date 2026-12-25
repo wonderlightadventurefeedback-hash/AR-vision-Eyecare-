@@ -1062,6 +1062,9 @@
           startOtpCountdown();
           btn.disabled = false;
           btn.textContent = "Verify Mail & Send 6-Digit OTP";
+          if (window.ARVNotifyAnim) {
+            window.ARVNotifyAnim.show("otp", "OTP Sent to Your Mail", "Check your inbox (and Spam folder) of your mail for the 6-digit OTP.", 5500);
+          }
           window.LK.toast(data.message || "6-digit OTP sent! Please check your Inbox and Spam folder.");
         } catch (e) {
           btn.disabled = false;

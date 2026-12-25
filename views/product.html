@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Product Details | AR VISION Eye Care</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/public/css/workable.css?v=24" />
+  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=16" />
+  <link rel="stylesheet" href="/public/css/privacy_consent.css?v=1" />
+  <link rel="stylesheet" href="/public/css/optical_customizer.css?v=2" />
+  <style>
+    html, body, body.workable-page {
+      background: #FFFFFF !important;
+      color: #111827;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .pdp-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 24px 56px;
+    }
+    .pdp-breadcrumb {
+      font-size: 12.5px;
+      color: #6B7280;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pdp-breadcrumb a {
+      color: #6B7280;
+      text-decoration: none;
+    }
+    .pdp-breadcrumb a:hover {
+      color: #8C5835;
+      text-decoration: underline;
+    }
+    .pdp-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+    /* Left: 2x2 Photo Grid Gallery (Flipkart-style) */
+    .pdp-gallery-wrap {
+      position: relative;
+    }
+    .pdp-gallery-actions {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pdp-gal-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #111827;
+    }
+    .pdp-gal-icon.active {
+      color: #DC2626;
+    }
+    .pdp-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .pdp-photo-tile {
+      position: relative;
+      background: #F6F5F3;
+      border: 1px solid #EAE6DF;
+      border-radius: 12px;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      padding: 16px;
+    }
+    .pdp-photo-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.25s ease;
+    }
+    .pdp-photo-tile:hover img {
+      transform: scale(1.04);
+    }
+    .pdp-photo-tile.zoom-alt img {
+      transform: scale(1.18);
+    }
+    .pdp-more-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      color: #FFFFFF;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Right: Product Info & Controls */
+    .pdp-info {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .pdp-var-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pdp-var-label {
+      font-size: 13.5px;
+      color: #374151;
+    }
+    .pdp-var-label strong {
+      color: #111827;
+    }
+    .pdp-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pdp-chip {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1.5px solid #D1D5DB;
+      background: #FFFFFF;
+      color: #111827;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pdp-chip.active {
+      background: #131A26;
+      color: #FFFFFF;
+      border-color: #131A26;
+    }
+    .pdp-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      margin: 4px 0 0;
+      line-height: 1.3;
+    }
+    .pdp-rating-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #F3F4F6;
+      border: 1px solid #E5E7EB;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111827;
+      width: fit-content;
+    }
+    .pdp-rating-pill .star { color: #16A34A; }
+    .pdp-price-block {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .pdp-disc {
+      color: #16A34A;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .pdp-mrp {
+      color: #9CA3AF;
+      text-decoration: line-through;
+      font-size: 17px;
+    }
+    .pdp-price {
+      color: #111827;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .pdp-offer-box {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #BFDBFE;
+    }
+    .pdp-offer-top {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pdp-offer-sub {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .pdp-cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .pdp-btn-cart {
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1.5px solid #131A26;
+      background: #FFFFFF;
+      color: #131A26;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pdp-btn-buy {
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: #8C5835;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pdp-btn-tryon {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px dashed #8C5835;
+      background: #FAF8F5;
+      color: #8C5835;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pdp-card {
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #FFFFFF;
+    }
+    .pdp-card-head {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0 0 10px;
+    }
+    .pdp-deliv-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 13px;
+      color: #374151;
+      border-top: 1px solid #F3F4F6;
+    }
+    .pdp-deliv-row:first-of-type { border-top: 0; padding-top: 0; }
+    .pdp-pin-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .pdp-pin-form input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      font-size: 13px;
+      min-width: 0;
+    }
+    .pdp-pin-form button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 0;
+      background: #131A26;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pdp-trust-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .pdp-trust-pill {
+      border: 1px solid #E5E7EB;
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1F2937;
+      text-align: center;
+      background: #FAFAFA;
+    }
+    .pdp-specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 18px;
+    }
+    .pdp-spec-item small {
+      display: block;
+      font-size: 11.5px;
+      color: #6B7280;
+    }
+    .pdp-spec-item strong {
+      font-size: 13px;
+      color: #111827;
+      font-weight: 600;
+    }
+
+    /* Dark Mode Support */
+    body.mc-dark .pdp-title,
+    body.mc-dark .pdp-price,
+    body.mc-dark .pdp-card-head,
+    body.mc-dark .pdp-spec-item strong,
+    body.mc-dark .pdp-var-label strong { color: #F3F4F6; }
+    body.mc-dark .pdp-card,
+    body.mc-dark .pdp-chip,
+    body.mc-dark .pdp-trust-pill,
+    body.mc-dark .pdp-btn-cart { background: #171E29; border-color: #263142; color: #F3F4F6; }
+    body.mc-dark .pdp-chip.active { background: #8C5835; border-color: #8C5835; }
+    body.mc-dark .pdp-photo-tile { background: #1E2736; border-color: #263142; }
+    body.mc-dark .pdp-deliv-row { color: #D1D5DB; border-top-color: #263142; }
+    body.mc-dark .pdp-btn-tryon { background: #171E29; color: #D6A178; }
+
+    /* Lightbox */
+    .pdp-lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      background: rgba(0, 0, 0, 0.85);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .pdp-lightbox.open { display: flex; }
+    .pdp-lightbox img {
+      max-width: 92vw;
+      max-height: 86vh;
+      border-radius: 12px;
+      background: #FFFFFF;
+      padding: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .pdp-wrap { padding: 12px 14px 86px; }
+      .pdp-grid { grid-template-columns: 1fr; gap: 18px; }
+      .pdp-cta-row { grid-template-columns: 1fr 1fr; }
+      .pdp-trust-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body class="workable-page">
+
+  <header class="lk-header"></header>
+
+  <main class="pdp-wrap" id="pdp-root">
+    <div style="padding:48px 0;text-align:center;color:#6B7280;">Loading product details...</div>
+  </main>
+
+  <div class="pdp-lightbox" id="pdp-lightbox" onclick="this.classList.remove('open')">
+    <img id="pdp-lightbox-img" src="" alt="Preview" />
+  </div>
+
+  <script>
+    (function () {
+      const qs = new URLSearchParams(window.location.search);
+      const pid = qs.get("id") || "";
+
+      fetch("/api/products", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((prods) => {
+          const list = Array.isArray(prods) ? prods : (prods.products || []);
+          const prod = list.find((x) => String(x.id) === String(pid)) || list[0];
+          const root = document.getElementById("pdp-root");
+          if (!prod || !root) {
+            if (root) root.innerHTML = '<div style="padding:60px 0;text-align:center;"><h2>Product not found</h2><a href="/eyeglasses">Browse Eyewear</a></div>';
+            return;
+          }
+
+          document.title = (prod.name || "Product") + " | AR VISION Eye Care";
+          const price = Number(prod.price || 0);
+          const mrp = Number(prod.mrp || price);
+          const disc = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+          const stock = Number(prod.stock || 0);
+          const imgs = Array.isArray(prod.images) && prod.images.length ? prod.images : [prod.image || "/public/images/ar-vision-logo.png"];
+          const tiles = imgs.length >= 4 ? imgs.slice(0, 4) : [imgs[0], imgs[1] || imgs[0], imgs[2] || imgs[0], imgs[3] || imgs[0]];
+          const extraCount = imgs.length > 4 ? imgs.length - 4 : 0;
+
+          const colors = Array.isArray(prod.colors) && prod.colors.length ? prod.colors : [prod.color || "Black", "Gold", "Tortoise"].filter(Boolean);
+          const sizes = Array.isArray(prod.sizes) && prod.sizes.length ? prod.sizes : ["Small", prod.size || "Medium", "Large"].filter((v, i, a) => v && a.indexOf(v) === i);
+          let selectedColor = colors[0] || "Black";
+          let selectedSize = sizes[0] || "Medium";
+
+          root.innerHTML = `
+            <nav class="pdp-breadcrumb" aria-label="Breadcrumb">
+              <a href="/">Home</a> <span>/</span>
+              <a href="/eyeglasses">${prod.category || "Eyewear"}</a> <span>/</span>
+              <span>${prod.brand || "AR VISION"}</span> <span>/</span>
+              <strong>${prod.name || "Frame"}</strong>
+            </nav>
+
+            <div class="pdp-grid">
+              <div class="pdp-gallery-wrap">
+                <div class="pdp-gallery-actions">
+                  <button type="button" class="pdp-gal-icon" id="pdp-wish-btn" title="Add to Wishlist" aria-label="Wishlist">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/></svg>
+                  </button>
+                  <button type="button" class="pdp-gal-icon" id="pdp-share-btn" title="Share" aria-label="Share">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7l-7.05 4.11a3 3 0 1 0 0 4.38l7.05 4.11c-.05.21-.09.44-.09.68a3 3 0 1 0 3-2.9Z"/></svg>
+                  </button>
+                </div>
+
+                <div class="pdp-photo-grid">
+                  ${tiles.map((src, idx) => `
+                    <div class="pdp-photo-tile ${imgs.length === 1 && idx % 2 === 1 ? "zoom-alt" : ""}" data-src="${src}">
+                      <img src="${src}" alt="${String(prod.name || "Eyewear").replace(/"/g, "&quot;")}" />
+                      ${idx === 3 && extraCount > 0 ? `<div class="pdp-more-overlay">+${extraCount}</div>` : ""}
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="pdp-info">
+                <div class="pdp-var-group">
+                  <div class="pdp-var-label">Selected Color: <strong id="pdp-color-val">${selectedColor}</strong></div>
+                  <div class="pdp-chip-row" id="pdp-color-chips">
+                    ${colors.map((c, i) => `<button type="button" class="pdp-chip ${i === 0 ? "active" : ""}" data-color="${c}">${c}</button>`).join("")}
+                  </div>
+                </div>
+
+                <div class="pdp-var-group">
+                  <div class="pdp-var-label">Selected Frame Size: <strong id="pdp-size-val">${selectedSize}</strong></div>
+                  <div class="pdp-chip-row" id="pdp-size-chips">
+                    ${sizes.map((s, i) => `<button type="button" class="pdp-chip ${i === 0 ? "active" : ""}" data-size="${s}">${s}</button>`).join("")}
+                  </div>
+                </div>
+
+                <h1 class="pdp-title">${prod.brand ? prod.brand + " " : ""}${prod.name || "Eyewear"}</h1>
+
+                <div class="pdp-rating-pill">
+                  <span>${prod.rating || 4.8}</span>
+                  <span class="star">&#9733;</span>
+                  <span>| ${prod.reviews_count || 120}</span>
+                </div>
+
+                <div class="pdp-price-block">
+                  ${disc > 0 ? `<span class="pdp-disc">&darr;${disc}%</span>` : ""}
+                  ${mrp > price ? `<span class="pdp-mrp">&#8377;${mrp.toLocaleString("en-IN")}</span>` : ""}
+                  <strong class="pdp-price">&#8377;${price.toLocaleString("en-IN")}</strong>
+                </div>
+
+                <div class="pdp-offer-box">
+                  <div class="pdp-offer-top">
+                    <span>Special Optical Deal &bull; Frame + Precision Lenses</span>
+                    <span>&rsaquo;</span>
+                  </div>
+                  <div class="pdp-offer-sub">Customize with Single Vision, Bifocal, Progressive or Zero Power Blue Light lenses</div>
+                </div>
+
+                <div class="pdp-cta-row">
+                  <button type="button" class="pdp-btn-cart" id="pdp-add-cart" ${stock <= 0 ? "disabled" : ""}>${stock > 0 ? "Add to Cart" : "Out of Stock"}</button>
+                  <button type="button" class="pdp-btn-buy" id="pdp-buy-now" ${stock <= 0 ? "disabled" : ""}>Buy Now &amp; Select Lenses</button>
+                </div>
+
+                <button type="button" class="pdp-btn-tryon" id="pdp-tryon-btn">Open 3D Virtual Try-On</button>
+
+                <div class="pdp-card">
+                  <h3 class="pdp-card-head">Delivery details</h3>
+                  <form class="pdp-pin-form" id="pdp-pin-form">
+                    <input type="text" id="pdp-pin-input" maxlength="6" placeholder="Enter delivery PIN code" />
+                    <button type="submit">Check</button>
+                  </form>
+                  <div class="pdp-deliv-row" id="pdp-deliv-status">Fast Express Delivery across India (3&ndash;5 business days)</div>
+                  <div class="pdp-deliv-row">Sold by <strong>AR VISION Eye Care</strong> &bull; ${stock > 0 ? `${stock} units in stock` : "Currently out of stock"}</div>
+                </div>
+
+                <div class="pdp-trust-row">
+                  <div class="pdp-trust-pill">14-Day Return</div>
+                  <div class="pdp-trust-pill">Cash on Delivery</div>
+                  <div class="pdp-trust-pill">1-Year Warranty</div>
+                </div>
+
+                <div class="pdp-card">
+                  <h3 class="pdp-card-head">Product highlights</h3>
+                  <div class="pdp-specs-grid">
+                    <div class="pdp-spec-item"><small>Brand</small><strong>${prod.brand || "AR VISION"}</strong></div>
+                    <div class="pdp-spec-item"><small>Category</small><strong>${prod.category || "Eyeglasses"}</strong></div>
+                    <div class="pdp-spec-item"><small>Frame Shape</small><strong>${prod.shape || "Classic"}</strong></div>
+                    <div class="pdp-spec-item"><small>Frame Material</small><strong>${prod.material || "Titanium & Acetate"}</strong></div>
+                    <div class="pdp-spec-item"><small>Frame Color</small><strong id="pdp-spec-color">${selectedColor}</strong></div>
+                    <div class="pdp-spec-item"><small>Frame Size</small><strong id="pdp-spec-size">${selectedSize}</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          root.querySelectorAll(".pdp-photo-tile").forEach((tile) => {
+            tile.onclick = () => {
+              const lb = document.getElementById("pdp-lightbox");
+              const lbImg = document.getElementById("pdp-lightbox-img");
+              if (lb && lbImg) {
+                lbImg.src = tile.getAttribute("data-src");
+                lb.classList.add("open");
+              }
+            };
+          });
+
+          root.querySelectorAll("[data-color]").forEach((btn) => {
+            btn.onclick = () => {
+              root.querySelectorAll("[data-color]").forEach((b) => b.classList.remove("active"));
+              btn.classList.add("active");
+              selectedColor = btn.getAttribute("data-color");
+              document.getElementById("pdp-color-val").textContent = selectedColor;
+              document.getElementById("pdp-spec-color").textContent = selectedColor;
+            };
+          });
+
+          root.querySelectorAll("[data-size]").forEach((btn) => {
+            btn.onclick = () => {
+              root.querySelectorAll("[data-size]").forEach((b) => b.classList.remove("active"));
+              btn.classList.add("active");
+              selectedSize = btn.getAttribute("data-size");
+              document.getElementById("pdp-size-val").textContent = selectedSize;
+              document.getElementById("pdp-spec-size").textContent = selectedSize;
+            };
+          });
+
+          document.getElementById("pdp-add-cart").onclick = () => {
+            if (window.LK && window.LK.addToCart) {
+              window.LK.addToCart(prod, `Zero Power Blue Light (${selectedColor}, ${selectedSize})`);
+            }
+          };
+
+          document.getElementById("pdp-buy-now").onclick = () => {
+            const customizedProd = Object.assign({}, prod, { selectedColor, selectedSize });
+            if (window.ARVOpticalCustomizer) {
+              window.ARVOpticalCustomizer.open(customizedProd);
+            } else if (window.LK && window.LK.addToCart) {
+              window.LK.addToCart(customizedProd, "Zero Power Blue Light");
+            }
+          };
+
+          document.getElementById("pdp-tryon-btn").onclick = () => {
+            if (window.LK && window.LK.openVirtualTryOn) {
+              window.LK.openVirtualTryOn(prod);
+            } else {
+              window.location.href = "/HTO";
+            }
+          };
+
+          document.getElementById("pdp-wish-btn").onclick = function () {
+            this.classList.toggle("active");
+            if (window.LK && window.LK.toggleWishlist) {
+              window.LK.toggleWishlist(prod);
+            } else if (window.LK && window.LK.toast) {
+              window.LK.toast("Saved to Wishlist");
+            }
+          };
+
+          document.getElementById("pdp-share-btn").onclick = () => {
+            if (navigator.share) {
+              navigator.share({ title: prod.name, url: window.location.href }).catch(() => {});
+            } else if (navigator.clipboard) {
+              navigator.clipboard.writeText(window.location.href);
+              if (window.LK && window.LK.toast) window.LK.toast("Product link copied!");
+            }
+          };
+
+          document.getElementById("pdp-pin-form").onsubmit = (e) => {
+            e.preventDefault();
+            const pin = (document.getElementById("pdp-pin-input").value || "").trim();
+            const st = document.getElementById("pdp-deliv-status");
+            if (!/^\d{6}$/.test(pin)) {
+              st.textContent = "Please enter a valid 6-digit PIN code.";
+              st.style.color = "#DC2626";
+            } else {
+              st.textContent = `Delivery available to ${pin} within 3–4 business days.`;
+              st.style.color = "#16A34A";
+            }
+          };
+        })
+        .catch(() => {});
+    })();
+  </script>
+  <script src="/public/js/privacy_consent.js?v=2"></script>
+  <script src="/public/js/companion.js?v=41"></script>
+  <script src="/public/js/ar_vision_upgrade.js?v=14"></script>
+  <script src="/public/js/optical_customizer.js?v=1"></script>
+</body>
+</html>

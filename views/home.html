@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/public/css/workable.css?v=24" />
   <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=16" />
   <link rel="stylesheet" href="/public/css/privacy_consent.css?v=1" />
-  <link rel="stylesheet" href="/public/css/optical_customizer.css?v=1" />
+  <link rel="stylesheet" href="/public/css/optical_customizer.css?v=2" />
   <style>
     :root {
       --mc-bg: #FFFFFF;
@@ -1358,12 +1358,12 @@
               const badgeText = disc > 0 ? `${disc}% OFF` : badges[i % badges.length];
               return `
                 <article class="mc-prod-card">
-                  <a href="/eyeglasses" class="mc-prod-img-wrap" data-quick="${i}">
+                  <a href="/product?id=${encodeURIComponent(p.id)}" class="mc-prod-img-wrap">
                     <span class="mc-prod-badge">${badgeText}</span>
                     <img src="${img}" alt="${String(p.name || "Eyewear").replace(/"/g, "&quot;")}" loading="eager" decoding="async" />
                   </a>
                   <div class="mc-prod-body">
-                    <a href="/eyeglasses" class="mc-prod-title" data-quick="${i}">${p.name || "Eyewear"}</a>
+                    <a href="/product?id=${encodeURIComponent(p.id)}" class="mc-prod-title">${p.name || "Eyewear"}</a>
                     <div class="mc-prod-rating">
                       <span class="mc-prod-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
                       <span>(${p.reviews_count || 120})</span>
@@ -1389,15 +1389,6 @@
                 window.ARVOpticalCustomizer.open(prod);
               } else if (prod && window.LK && window.LK.addToCart) {
                 window.LK.addToCart(prod, "Zero Power Blue Light");
-              }
-            };
-          });
-          grid.querySelectorAll("[data-quick]").forEach((lnk) => {
-            lnk.onclick = (e) => {
-              const prod = prods[Number(lnk.getAttribute("data-quick"))];
-              if (prod && window.ARVUpgrade && window.ARVUpgrade.openProductModal) {
-                e.preventDefault();
-                window.ARVUpgrade.openProductModal(prod);
               }
             };
           });

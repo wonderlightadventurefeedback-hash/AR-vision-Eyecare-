@@ -8,7 +8,7 @@
   --lk-orange: #FF6B00;
   --lk-red: #DC2626;
   --lk-green: #16A34A;
-  --lk-bg: #F1F3F6;
+  --lk-bg: #FFFFFF;
   --lk-card-bg: #FFFFFF;
   --lk-text: #111827;
   --lk-muted: #4B5563;
@@ -29,7 +29,8 @@ body.workable-page {
   margin: 0;
   padding: 0;
   font-family: var(--font-main);
-  background-color: var(--lk-bg) !important;
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
   color: var(--lk-text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;

@@ -738,6 +738,9 @@
             prescription_ref: data.prescription_ref,
             preview_url: f.type.startsWith("image/") ? reader.result : "",
           };
+          if (window.ARVNotifyAnim) {
+            window.ARVNotifyAnim.show("upload", "File Uploaded Successfully!", `${f.name} has been securely uploaded.`, 5000);
+          }
           _state.cust.prescription_ref = data.prescription_ref;
           render();
         };

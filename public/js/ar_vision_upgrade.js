@@ -1,79 +1,229 @@
 (function () {
   "use strict";
 
+  function applyGlobalTheme(mode) {
+    const isDark = mode === "dark";
+    document.body.classList.toggle("mc-dark", isDark);
+    const btn = document.getElementById("mc-theme-toggle");
+    if (btn) {
+      btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      btn.title = isDark ? "Switch to Light Mode" : "Switch to Dark Mode";
+    }
+  }
+
   function mountGlassNavPill() {
     if (window.location.pathname.startsWith("/admin")) return;
+    try {
+      applyGlobalTheme(localStorage.getItem("arv_theme") || "light");
+    } catch { }
     if (document.body.getAttribute("data-fk-home") === "1") return;
-    const headerEl = document.querySelector("header#header") || document.querySelector("header");
-    if (!headerEl) return;
-    headerEl.classList.add("arv-header-upgraded");
 
-    // Hide all legacy purple 3D icon triggers & search bar inside header
-    headerEl
-      .querySelectorAll(
-        '.evHdJc, .kTnovr, .kNJlzc, [data-analytics-section="search"], #desktop-home-wishlist-trigger, #desktop-home-cart-trigger, #desktop-home-account-trigger, [data-analytics-target-id="wishlist"], [data-analytics-target-id="cart"], [data-analytics-target-id="account"], [data-analytics-target-id="search"]'
-      )
-      .forEach((el) => {
-        el.style.setProperty("display", "none", "important");
-      });
+    const existingPill = document.getElementById("arv-glass-nav-pill");
+    if (existingPill) existingPill.remove();
 
-    if (document.getElementById("arv-glass-nav-pill")) return;
+    if (!document.getElementById("mc-shared-nav-style")) {
+      const st = document.createElement("style");
+      st.id = "mc-shared-nav-style";
+      st.textContent = `
+        :root {
+          --mc-bg: #FFFFFF;
+          --mc-surface: #FFFFFF;
+          --mc-sand: #F3EFE9;
+          --mc-navy: #131A26;
+          --mc-ink: #1C1917;
+          --mc-muted: #57534E;
+          --mc-bronze: #8C5835;
+          --mc-border: #E7E0D8;
+        }
+        html, body, body.workable-page { min-height: 100vh !important; background: #FFFFFF !important; background-color: #FFFFFF !important; color: var(--mc-ink); }
+        @media (min-width: 901px) { .arv-mobile-bottom-nav { display: none !important; } }
+        @media (max-width: 900px) {
+          .arv-mobile-bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9995; background: #FFFFFF; border-top: 1px solid #E7E0D8; display: flex; justify-content: space-around; align-items: center; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(19,26,38,0.08); }
+          .arv-mobile-bottom-nav a, .arv-mobile-bottom-nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; color: #374151; font-size: 10.5px; font-weight: 600; text-decoration: none; padding: 4px 6px; cursor: pointer; }
+        }
+        #lk-floating-cart-btn { background: #131A26 !important; color: #FFFFFF !important; border: 1px solid rgba(255,255,255,0.16) !important; }
+        .lk-btn-primary, .lk-cta-btn { background: #8C5835 !important; border-color: #8C5835 !important; color: #FFFFFF !important; }
+        .mc-announce { background: #131A26; color: #F5F2ED; font-size: 12px; font-weight: 500; text-align: center; padding: 8px 16px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .mc-announce .mc-sep { opacity: 0.35; }
+        header#header.mc-header, header.mc-header { position: sticky !important; top: 0 !important; z-index: 10000 !important; background: #FFFFFF !important; background-color: #FFFFFF !important; background-image: none !important; border-bottom: 1px solid var(--mc-border) !important; box-shadow: 0 2px 12px rgba(19,26,38,0.05) !important; height: auto !important; min-height: 0 !important; padding: 0 !important; }
+        .mc-header-inner { max-width: 1320px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .mc-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #131A26; flex-shrink: 0; }
+        .mc-brand img { height: 36px; width: auto; object-fit: contain; border-radius: 6px; }
+        .mc-brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+        .mc-brand-text strong { font-family: Georgia, serif; font-size: 20px; font-weight: 700; letter-spacing: 0.06em; color: #131A26; }
+        .mc-brand-text small { font-size: 9.5px; font-weight: 600; letter-spacing: 0.24em; color: #8C5835; text-transform: uppercase; }
+        .mc-nav { display: flex; align-items: center; gap: 26px; }
+        .mc-nav a { text-decoration: none; color: #1C1917; font-size: 14px; font-weight: 500; padding: 6px 2px; border-bottom: 2px solid transparent; white-space: nowrap; }
+        .mc-nav a:hover, .mc-nav a.active { color: #8C5835; border-bottom-color: #8C5835; }
+        .mc-header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .mc-icon-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; background: transparent !important; background-image: none !important; border: 1px solid transparent; color: #131A26 !important; padding: 7px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; filter: none !important; }
+        .mc-icon-btn:hover { background: #F3EFE9 !important; color: #8C5835 !important; }
+        .mc-avatar-img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid #E7E0D8; box-shadow: 0 2px 6px rgba(19,26,38,0.1); display: none; flex-shrink: 0; }
+        .mc-theme-btn { border: 1px solid #E7E0D8 !important; padding: 7px 10px !important; }
+        .mc-theme-btn .mc-icon-sun { display: none; }
+        body.mc-dark .mc-theme-btn .mc-icon-sun { display: inline-block; color: #FBBF24; }
+        body.mc-dark .mc-theme-btn .mc-icon-moon { display: none; }
+        .mc-search-drawer { display: none; background: #FFFFFF; border-top: 1px solid #E7E0D8; padding: 12px 24px; }
+        .mc-search-drawer.open { display: block; }
+        .mc-search-form { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 10px; background: #FAF8F5; border: 1px solid #E7E0D8; border-radius: 999px; padding: 6px 8px 6px 16px; }
+        .mc-search-form input { flex: 1; border: 0; background: transparent; outline: none; font-size: 14px; color: #1C1917; min-width: 0; }
+        .mc-search-form button { background: #131A26; color: #FFFFFF; border: 0; border-radius: 999px; padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        body.mc-dark, body.mc-dark main, body.mc-dark .lk-main, body.mc-dark .lk-catalog-wrap { background: #0F141C !important; color: #F3F4F6 !important; }
+        body.mc-dark header#header.mc-header, body.mc-dark header.mc-header { background: #131A26 !important; border-bottom-color: #263142 !important; }
+        body.mc-dark .mc-brand-text strong, body.mc-dark .mc-nav a, body.mc-dark .mc-icon-btn { color: #F3F4F6 !important; }
+        body.mc-dark .mc-nav a.active, body.mc-dark .mc-nav a:hover { color: #D6A178 !important; }
+        body.mc-dark .mc-search-drawer { background: #131A26; border-top-color: #263142; }
+        body.mc-dark .mc-search-form { background: #0F141C; border-color: #263142; }
+        body.mc-dark .mc-search-form input { color: #F3F4F6; }
+        @media (max-width: 900px) {
+          .mc-announce { font-size: 11px; padding: 6px 10px; }
+          .mc-header-inner { padding: 10px 14px; }
+          .mc-nav { display: none; }
+          #fk-login-btn { display: none !important; }
+        }
+      `;
+      document.head.appendChild(st);
+    }
 
-    const pill = document.createElement("div");
-    pill.id = "arv-glass-nav-pill";
-    pill.className = "arv-glass-nav-pill";
-    pill.innerHTML = `
-      <form id="arv-header-search-form" class="arv-header-search-form" action="/search" method="get" role="search">
-        <input type="search" name="q" placeholder="Search eyeglasses, sunglasses, brands..." aria-label="Search eyewear" />
-        <button type="submit" aria-label="Submit search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        </button>
-      </form>
-      <a href="/search" class="arv-glass-discover" title="Search Eyewear">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <span>Search</span>
-      </a>
-      <a href="/wishlist" class="arv-glass-icon-btn arv-glass-labeled" title="Wishlist" aria-label="Wishlist">
-        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-        <span>Wishlist</span>
-      </a>
-      <a href="/cart" class="arv-glass-icon-btn arv-glass-labeled" title="Add to Cart / Bag" aria-label="Cart">
-        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-        <span>Cart</span>
-      </a>
-      <button type="button" class="arv-glass-icon-btn arv-glass-labeled arv-glass-auth-btn" id="arv-glass-account-btn" title="Account" aria-label="Account">
-        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span id="arv-glass-auth-label">Login / Sign Up</span>
-      </button>
+    const p = window.location.pathname.toLowerCase();
+    const isShop = p.includes("eyeglass") || p.includes("catalog") || p.includes("contact-lens") || p.includes("search");
+    const isCol = p.includes("sunglass") || p.includes("offer");
+    const isStory = p.includes("guide");
+    const isEyeCare = p.includes("hto") || p.includes("store");
+    const isContact = p.includes("contact-us") || p.includes("partner") || p.includes("refer");
+
+    const oldHeader = document.querySelector("header.lk-header, header.arv-policy-topbar, header#header, header");
+    if (!document.getElementById("mc-shared-announce")) {
+      const ann = document.createElement("div");
+      ann.id = "mc-shared-announce";
+      ann.className = "mc-announce";
+      ann.innerHTML = '<span>New Year Lens Event</span><span class="mc-sep">|</span><span>20% Off All Prescription Lenses</span><span class="mc-sep">|</span><span>Free Shipping Over ₹999</span>';
+      document.body.insertBefore(ann, document.body.firstChild);
+    }
+
+    const newHeader = document.createElement("header");
+    newHeader.id = "header";
+    newHeader.className = "mc-header";
+    newHeader.innerHTML = `
+      <div class="mc-header-inner">
+        <a href="/" class="mc-brand" aria-label="AR VISION Eye Care">
+          <img src="/public/images/ar-vision-logo.png?v=12" alt="AR VISION" class="ar-vision-logo-img" />
+          <div class="mc-brand-text">
+            <strong>AR VISION</strong>
+            <small>OPTICS</small>
+          </div>
+        </a>
+        <nav class="mc-nav" aria-label="Main Navigation">
+          <a href="/">Home</a>
+          <a href="/eyeglasses" class="${isShop ? "active" : ""}">Shop</a>
+          <a href="/sunglasses" class="${isCol ? "active" : ""}">Collections</a>
+          <a href="/buying-guide" class="${isStory ? "active" : ""}">Our Story</a>
+          <a href="/HTO" class="${isEyeCare ? "active" : ""}">Eye Care</a>
+          <a href="/contact-us" class="${isContact ? "active" : ""}">Contact</a>
+        </nav>
+        <div class="mc-header-actions">
+          <button type="button" class="mc-icon-btn mc-theme-btn" id="mc-theme-toggle" title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode">
+            <svg class="mc-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="mc-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm-1-16h2v3h-2V2Zm0 17h2v3h-2v-3ZM2 11h3v2H2v-2Zm17 0h3v2h-3v-2ZM4.93 3.51l1.41-1.41 2.12 2.12-1.41 1.41-2.12-2.12Zm12.02 12.02 1.41-1.41 2.12 2.12-1.41 1.41-2.12-2.12Zm2.12-12.02 1.41 1.41-2.12 2.12-1.41-1.41 2.12-2.12ZM7.05 15.53l1.41 1.41-2.12 2.12-1.41-1.41 2.12-2.12Z"/></svg>
+          </button>
+          <button type="button" class="mc-icon-btn" id="mc-search-toggle" title="Search" aria-label="Search">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 3a7.5 7.5 0 1 0 4.66 13.38l4.23 4.23a1 1 0 0 0 1.42-1.42l-4.23-4.23A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"/></svg>
+          </button>
+          <button type="button" class="mc-icon-btn" id="fk-login-btn" title="Account">
+            <img id="fk-login-avatar" class="mc-avatar-img" src="" alt="Profile" />
+            <svg id="fk-login-svg" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.42 0-8 2.24-8 5v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1c0-2.76-3.58-5-8-5Z"/></svg>
+            <span id="fk-login-lbl" class="mc-lbl">Login</span>
+          </button>
+          <a href="/wishlist" class="mc-icon-btn" data-analytics-target-id="wishlist" title="Wishlist" aria-label="Wishlist">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/></svg>
+          </a>
+          <a href="/cart" class="mc-icon-btn" data-analytics-target-id="cart" title="Cart" aria-label="Cart">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2Zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2ZM7.16 14.26l.04-.12L8.1 12h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 3H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44C4.52 14.37 5.48 16 7 16h12v-2H7.42c-.14 0-.25-.11-.26-.25Z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="mc-search-drawer" id="mc-search-drawer">
+        <form class="mc-search-form" action="/search" method="get" role="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 3a7.5 7.5 0 1 0 4.66 13.38l4.23 4.23a1 1 0 0 0 1.42-1.42l-4.23-4.23A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"/></svg>
+          <input type="search" name="q" id="mc-search-input" placeholder="Search for Eyeglasses, Sunglasses, Blue Light &amp; More..." aria-label="Search eyewear" />
+          <button type="submit">Search</button>
+        </form>
+      </div>
     `;
 
-    document.body.appendChild(pill);
+    if (oldHeader && oldHeader.parentNode) {
+      oldHeader.parentNode.replaceChild(newHeader, oldHeader);
+    } else {
+      const ann = document.getElementById("mc-shared-announce");
+      if (ann && ann.parentNode) ann.parentNode.insertBefore(newHeader, ann.nextSibling);
+    }
 
-    function syncGlassAuthLabel() {
-      const lbl = document.getElementById("arv-glass-auth-label");
+    const themeBtn = document.getElementById("mc-theme-toggle");
+    if (themeBtn) {
+      themeBtn.onclick = function () {
+        const next = document.body.classList.contains("mc-dark") ? "light" : "dark";
+        applyGlobalTheme(next);
+        try { localStorage.setItem("arv_theme", next); } catch { }
+      };
+    }
+    const searchToggle = document.getElementById("mc-search-toggle");
+    const searchDrawer = document.getElementById("mc-search-drawer");
+    const searchInput = document.getElementById("mc-search-input");
+    if (searchToggle && searchDrawer) {
+      searchToggle.onclick = function () {
+        searchDrawer.classList.toggle("open");
+        if (searchDrawer.classList.contains("open") && searchInput) searchInput.focus();
+      };
+    }
+    const loginBtn = document.getElementById("fk-login-btn");
+    if (loginBtn) {
+      loginBtn.onclick = function () {
+        if (window.LK && window.LK.openAuthModal) window.LK.openAuthModal();
+      };
+    }
+
+    function syncEditorialAuth() {
+      const btn = document.getElementById("fk-login-btn");
+      const lbl = document.getElementById("fk-login-lbl");
+      const av = document.getElementById("fk-login-avatar");
+      const sv = document.getElementById("fk-login-svg");
       const mobLbl = document.querySelector("#arv-mob-account-btn span:last-child");
       let u = null;
       try {
         u = window.LK && window.LK.getUser ? window.LK.getUser() : JSON.parse(localStorage.getItem("ar_vision_user") || "null");
       } catch { }
-      const loggedInName = u && u.loggedIn ? (u.name || u.username || "Account") : "";
-      if (lbl) lbl.textContent = loggedInName || "Login / Sign Up";
-      if (mobLbl) mobLbl.textContent = loggedInName || "Account";
-      if (u && u.loggedIn && typeof window._arvPendingAction === "function") {
+      const isLogged = !!(u && u.loggedIn);
+      if (lbl) {
+        if (isLogged) {
+          lbl.style.display = "none";
+          if (btn) btn.title = u.name || u.username || "Account";
+          const g = String(u.gender || "").toLowerCase();
+          const targetSrc = g === "female" ? "/public/images/avatar-female.jpg" : "/public/images/avatar-male.jpg";
+          if (av && sv) {
+            if (!av.getAttribute("src") || !av.getAttribute("src").endsWith(targetSrc)) av.src = targetSrc;
+            av.style.display = "inline-block";
+            sv.style.display = "none";
+          }
+        } else {
+          lbl.style.display = "";
+          lbl.textContent = "Login";
+          if (btn) btn.title = "Account";
+          if (av && sv) {
+            av.style.display = "none";
+            sv.style.display = "inline-block";
+          }
+        }
+      }
+      if (mobLbl) mobLbl.textContent = isLogged ? (u.name || u.username || "Account") : "Account";
+      if (isLogged && typeof window._arvPendingAction === "function") {
         const pending = window._arvPendingAction;
         window._arvPendingAction = null;
         setTimeout(pending, 200);
       }
     }
 
-    syncGlassAuthLabel();
-    setInterval(syncGlassAuthLabel, 800);
-
-    document.getElementById("arv-glass-account-btn").onclick = function () {
-      if (window.LK && window.LK.openAuthModal) {
-        window.LK.openAuthModal();
-      }
-    };
+    syncEditorialAuth();
+    setInterval(syncEditorialAuth, 600);
   }
 
   function optimizeMobileMedia() {
@@ -377,6 +527,9 @@
         });
         const data = await res.json();
         if (!data || !data.ok || !data.receipt) return;
+        if (window.ARVNotifyAnim) {
+          window.ARVNotifyAnim.show("payment", "Payment Successful!", "Your payment has been verified and receipt is ready.", 5500);
+        }
         const r = data.receipt;
         const wrap = document.createElement("div");
         wrap.className = "arv-receipt-backdrop";
@@ -745,9 +898,401 @@
     },
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initScheduledHeroAndTrust);
-  } else {
+  window.ARVNotifyAnim = {
+    show(type, title, subtitle, durationMs) {
+      const ms = Math.min(Math.max(Number(durationMs) || 4500, 3000), 5000);
+      if (!document.getElementById("arv-notify-anim-style")) {
+        const st = document.createElement("style");
+        st.id = "arv-notify-anim-style";
+        st.textContent = `
+          @keyframes arvAnimPopIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+          }
+          @keyframes arvMailRise {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+          }
+          @keyframes arvProgressShrink {
+            from { width: 100%; }
+            to { width: 0%; }
+          }
+          .arv-anim-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 25000;
+            background: rgba(19, 26, 38, 0.58);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+          }
+          .arv-anim-modal {
+            position: relative;
+            width: 360px;
+            max-width: 92vw;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(19, 26, 38, 0.28);
+            padding: 28px 24px 24px;
+            text-align: center;
+            animation: arvAnimPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            overflow: hidden;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          }
+          body.mc-dark .arv-anim-modal {
+            background: #171E29;
+            border-color: #263142;
+            color: #F3F4F6;
+          }
+          .arv-anim-close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: #F1F5F9;
+            border: 0;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            color: #475569;
+          }
+          .arv-anim-illus {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 14px;
+            animation: arvMailRise 2s ease-in-out infinite;
+          }
+          .arv-anim-title {
+            margin: 0 0 6px;
+            font-size: 18px;
+            font-weight: 800;
+            color: #131A26;
+          }
+          body.mc-dark .arv-anim-title { color: #F3F4F6; }
+          .arv-anim-sub {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #475569;
+          }
+          body.mc-dark .arv-anim-sub { color: #CBD5E1; }
+          .arv-anim-bar {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #6366F1, #8C5835);
+            animation: arvProgressShrink ${ms}ms linear forwards;
+          }
+        `;
+        document.head.appendChild(st);
+      }
+
+      const old = document.getElementById("arv-notify-anim-backdrop");
+      if (old) old.remove();
+
+      const svgs = {
+        otp: `<svg class="arv-anim-illus" viewBox="0 0 96 96" fill="none">
+          <circle cx="48" cy="48" r="40" fill="#EEF2FF"/>
+          <rect x="20" y="34" width="56" height="38" rx="6" fill="#818CF8" stroke="#1E293B" stroke-width="2"/>
+          <rect x="27" y="18" width="42" height="30" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+          <line x1="34" y1="27" x2="62" y2="27" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="34" y1="34" x2="56" y2="34" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+          <path d="M20 38L48 56L76 38" stroke="#1E293B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="76" cy="22" r="4" fill="#F43F5E"/>
+        </svg>`,
+        order: `<svg class="arv-anim-illus" viewBox="0 0 96 96" fill="none">
+          <circle cx="48" cy="48" r="40" fill="#EEF2FF"/>
+          <rect x="24" y="32" width="48" height="40" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+          <path d="M24 44H72" stroke="#1E293B" stroke-width="2"/>
+          <path d="M36 32V44M60 32V44" stroke="#6366F1" stroke-width="2"/>
+          <circle cx="68" cy="66" r="12" fill="#6366F1" stroke="#1E293B" stroke-width="2"/>
+          <path d="M63 66L66.5 69.5L73.5 62.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+        payment: `<svg class="arv-anim-illus" viewBox="0 0 96 96" fill="none">
+          <circle cx="48" cy="48" r="40" fill="#EEF2FF"/>
+          <path d="M48 18L72 28V46C72 61 61.5 72.5 48 78C34.5 72.5 24 61 24 46V28L48 18Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+          <circle cx="48" cy="48" r="14" fill="#818CF8" stroke="#1E293B" stroke-width="2"/>
+          <path d="M42 48L46 52L55 43" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+        upload: `<svg class="arv-anim-illus" viewBox="0 0 96 96" fill="none">
+          <circle cx="48" cy="48" r="40" fill="#EEF2FF"/>
+          <path d="M30 22H56L68 34V74H30V22Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M56 22V34H68" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="49" cy="52" r="12" fill="#818CF8" stroke="#1E293B" stroke-width="2"/>
+          <path d="M49 57V46M44 51L49 46L54 51" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+      };
+
+      const backdrop = document.createElement("div");
+      backdrop.id = "arv-notify-anim-backdrop";
+      backdrop.className = "arv-anim-backdrop";
+      backdrop.innerHTML = `
+        <div id="arv-notify-anim-modal" class="arv-anim-modal" role="dialog" aria-modal="true">
+          ${svgs[type] || svgs.otp}
+          <h3 class="arv-anim-title">${title || "Success"}</h3>
+          <p class="arv-anim-sub">${subtitle || ""}</p>
+          <div class="arv-anim-bar"></div>
+        </div>
+      `;
+      const prevHtmlOverflow = document.documentElement.style.overflow;
+      const prevBodyOverflow = document.body.style.overflow;
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      document.body.appendChild(backdrop);
+
+      const closeAnim = () => {
+        if (backdrop.parentNode) backdrop.remove();
+        document.documentElement.style.overflow = prevHtmlOverflow;
+        document.body.style.overflow = prevBodyOverflow;
+      };
+      setTimeout(closeAnim, ms);
+    },
+  };
+
+  function mountFirstVisitLoginArrow() {
+    if (window.location.pathname.startsWith("/admin")) return;
+    if (!document.getElementById("arv-anim-style")) {
+      const st = document.createElement("style");
+      st.id = "arv-anim-style";
+      st.textContent = `
+        @keyframes arvLoopFloat {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-6px); }
+        }
+        @keyframes arvDrawLoop {
+          from { stroke-dashoffset: 260; }
+          to { stroke-dashoffset: 0; }
+        }
+        @keyframes arvSparklePulse {
+          0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+          50% { transform: scale(1.22) rotate(12deg); opacity: 1; }
+        }
+        #arv-login-pointer {
+          position: fixed;
+          top: 96px;
+          right: 110px;
+          z-index: 10020;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          pointer-events: auto;
+          animation: arvLoopFloat 2.2s ease-in-out infinite;
+        }
+        #arv-login-pointer svg.arv-curly-arrow {
+          width: 78px;
+          height: 78px;
+          overflow: visible;
+          margin-right: 18px;
+          margin-bottom: -6px;
+        }
+        #arv-login-pointer .arv-curly-path {
+          stroke: #131A26;
+          stroke-width: 2;
+          fill: none;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+          stroke-dasharray: 260;
+          animation: arvDrawLoop 1.2s ease forwards;
+        }
+        body.mc-dark #arv-login-pointer .arv-curly-path {
+          stroke: #F3F4F6;
+        }
+        #arv-login-pointer .arv-sparkle {
+          fill: #8C5835;
+          transform-origin: center;
+          animation: arvSparklePulse 2s ease-in-out infinite;
+        }
+        #arv-login-pointer .arv-login-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: #131A26;
+          color: #FFFFFF;
+          padding: 9px 14px;
+          border-radius: 999px;
+          font-size: 12.5px;
+          font-weight: 700;
+          box-shadow: 0 10px 26px rgba(19, 26, 38, 0.25);
+          cursor: pointer;
+          border: 1.5px solid #D6A178;
+        }
+        #arv-login-pointer .arv-login-pill-close {
+          background: rgba(255,255,255,0.16);
+          border: 0;
+          color: #FFFFFF;
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          font-size: 12px;
+          line-height: 1;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        @media (max-width: 900px) {
+          #arv-login-pointer {
+            top: auto;
+            bottom: 76px;
+            right: 12px;
+          }
+          #arv-login-pointer svg.arv-curly-arrow {
+            transform: rotate(180deg);
+            margin-bottom: 0;
+            margin-top: -4px;
+            order: 2;
+          }
+        }
+        html { scroll-behavior: smooth; }
+        .arv-reveal-ready {
+          opacity: 0;
+          transform: translateY(20px);
+          transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: opacity, transform;
+        }
+        .arv-reveal-ready.arv-reveal-in {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .arv-reveal-ready { opacity: 1; transform: none; transition: none; }
+          #arv-login-pointer { animation: none; }
+        }
+      `;
+      document.head.appendChild(st);
+    }
+
+    function syncLoginPointer() {
+      let u = null;
+      try {
+        u = window.LK && window.LK.getUser ? window.LK.getUser() : JSON.parse(localStorage.getItem("ar_vision_user") || "null");
+      } catch { }
+      const isLogged = !!(u && u.loggedIn);
+      const dismissed = sessionStorage.getItem("arv_login_guide_dismissed") === "1";
+      const existing = document.getElementById("arv-login-pointer");
+      if (isLogged || dismissed) {
+        if (existing) existing.remove();
+        return;
+      }
+      if (existing) {
+        const loginBtn = document.getElementById("fk-login-btn");
+        if (loginBtn && window.innerWidth > 900) {
+          const r = loginBtn.getBoundingClientRect();
+          if (r.width > 0) {
+            existing.style.top = Math.round(r.bottom + 4) + "px";
+            existing.style.right = Math.max(16, Math.round(window.innerWidth - r.right - 12)) + "px";
+          }
+        }
+        return;
+      }
+
+      const ptr = document.createElement("div");
+      ptr.id = "arv-login-pointer";
+      ptr.innerHTML = `
+        <svg class="arv-curly-arrow" viewBox="0 0 90 90" aria-hidden="true">
+          <path class="arv-curly-path" d="M 16 74 C 42 72, 62 56, 50 42 C 40 31, 24 44, 36 53 C 48 61, 68 38, 66 12" />
+          <path class="arv-curly-path" d="M 59 19 L 66 10 L 73 19" />
+          <path class="arv-sparkle" d="M 22 20 L 25 26 L 31 29 L 25 32 L 22 38 L 19 32 L 13 29 L 19 26 Z" />
+          <circle cx="76" cy="48" r="2.5" fill="#8C5835" />
+        </svg>
+        <div class="arv-login-pill" id="arv-login-pill-btn">
+          <span>Start here: Login / Create Account</span>
+          <button type="button" class="arv-login-pill-close" id="arv-login-pill-close" aria-label="Dismiss">&times;</button>
+        </div>
+      `;
+      document.body.appendChild(ptr);
+
+      const loginBtn = document.getElementById("fk-login-btn");
+      if (loginBtn && window.innerWidth > 900) {
+        const r = loginBtn.getBoundingClientRect();
+        if (r.width > 0) {
+          ptr.style.top = Math.round(r.bottom + 4) + "px";
+          ptr.style.right = Math.max(16, Math.round(window.innerWidth - r.right - 12)) + "px";
+        }
+      }
+
+      document.getElementById("arv-login-pill-btn").onclick = function (e) {
+        if (e.target && e.target.id === "arv-login-pill-close") {
+          sessionStorage.setItem("arv_login_guide_dismissed", "1");
+          ptr.remove();
+          return;
+        }
+        if (window.LK && window.LK.openAuthModal) {
+          window.LK.openAuthModal();
+        }
+      };
+    }
+
+    syncLoginPointer();
+    setInterval(syncLoginPointer, 700);
+  }
+
+  let _arvRevealObserver = null;
+  function revealVisibleFallback() {
+    const vh = window.innerHeight || 800;
+    document.querySelectorAll(".arv-reveal-ready:not(.arv-reveal-in)").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top <= vh * 0.96 && r.bottom >= -40) {
+        el.classList.add("arv-reveal-in");
+        if (_arvRevealObserver) _arvRevealObserver.unobserve(el);
+      }
+    });
+  }
+
+  function initScrollRevealAnimations() {
+    const targets = document.querySelectorAll(
+      ".mc-section, .mc-cat-card, .mc-prod-card, .mc-story-grid, .mc-review-card, .mc-horizon-banner, .lk-product-card, .lk-faq-item"
+    );
+    if (!targets.length) return;
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((el) => el.classList.add("arv-reveal-in"));
+      return;
+    }
+    if (!_arvRevealObserver) {
+      _arvRevealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("arv-reveal-in");
+              _arvRevealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.05, rootMargin: "0px 0px -16px 0px" }
+      );
+      window.addEventListener("scroll", revealVisibleFallback, { passive: true });
+      if ("MutationObserver" in window && document.body) {
+        let mutTimer = null;
+        new MutationObserver(() => {
+          clearTimeout(mutTimer);
+          mutTimer = setTimeout(initScrollRevealAnimations, 120);
+        }).observe(document.body, { childList: true, subtree: true });
+      }
+    }
+    targets.forEach((el, idx) => {
+      if (el.classList.contains("arv-reveal-ready")) return;
+      el.classList.add("arv-reveal-ready");
+      el.style.transitionDelay = Math.min((idx % 6) * 50, 250) + "ms";
+      _arvRevealObserver.observe(el);
+    });
+    revealVisibleFallback();
+  }
+
+  function startUpgrades() {
     initScheduledHeroAndTrust();
+    mountFirstVisitLoginArrow();
+    initScrollRevealAnimations();
+    setTimeout(initScrollRevealAnimations, 600);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startUpgrades);
+  } else {
+    startUpgrades();
   }
 })();

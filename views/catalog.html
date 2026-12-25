@@ -5,9 +5,9 @@
 
   <title>Buy Eyeglasses & Sunglasses Online | AR Vision Eye Care</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/public/css/workable.css?v=21">
-  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=12">
-  <link rel="stylesheet" href="/public/css/optical_customizer.css?v=1">
+  <link rel="stylesheet" href="/public/css/workable.css?v=24">
+  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=16">
+  <link rel="stylesheet" href="/public/css/optical_customizer.css?v=2">
   <style>
     .lk-detail-modal-grid {
       display: grid;
@@ -562,8 +562,8 @@
   </div>
 
   <!-- Scripts -->
-  <script src="/public/js/companion.js?v=34"></script>
-  <script src="/public/js/ar_vision_upgrade.js?v=10"></script>
+  <script src="/public/js/companion.js?v=41"></script>
+  <script src="/public/js/ar_vision_upgrade.js?v=14"></script>
   <script>
     let allProducts = [];
     let selectedProduct = null;
@@ -848,7 +848,8 @@
     }
 
     window.openDetailModal = function (id) {
-      const product = allProducts.find(p => String(p.id) === String(id));
+      window.location.href = "/product?id=" + encodeURIComponent(id);
+      return;
       if (!product) return;
       if (window.ARVUpgrade && window.ARVUpgrade.openLuxuryProductPage) {
         try {

@@ -93,6 +93,9 @@ class LenskartHandler(BaseHTTPRequestHandler):
             return self.serve_home_index(send_body)
 
         # 3. Interactive Application Routes
+        if clean_path in ("product", "product.html"):
+            return self.serve_template("views/product.html", send_body)
+
         if clean_path in ("cart", "cart.html"):
             return self.serve_template("views/cart.html", send_body)
 
