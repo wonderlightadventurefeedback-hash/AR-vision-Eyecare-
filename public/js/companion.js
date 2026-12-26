@@ -594,27 +594,41 @@
                 By creating this account, you agree to our <span style="color:#0B4635;text-decoration:underline;font-weight:600;">Privacy Policy</span>
               </div>
 
-              <button type="button" id="lk-reg-submit" class="lk-pill-submit">Verify Mail &amp; Send 6-Digit OTP</button>
+              <button type="button" id="lk-reg-submit" class="lk-pill-submit">Verify Mail &amp; WhatsApp (Send OTPs)</button>
 
               <div id="lk-email-otp-box" class="arv-otp-glass-modal" style="display:none;">
-                <h2 class="arv-otp-title">Verify the<br/>shared OTP</h2>
-                <p class="arv-otp-sub">
-                  We have shared a 6-digit OTP to your email<br/>
+                <h2 class="arv-otp-title">Verify Email &amp;<br/>WhatsApp OTPs</h2>
+                <p class="arv-otp-sub" style="margin-bottom:6px;">
+                  1. 6-digit Email OTP sent to<br/>
                   <strong id="lk-reg-otp-email-label"></strong>
                 </p>
 
-                <div class="arv-otp-capsules" id="lk-reg-otp-capsules">
-                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Digit 1" />
-                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Digit 2" />
-                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Digit 3" />
-                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Digit 4" />
-                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Digit 5" />
-                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Digit 6" />
+                <div class="arv-otp-capsules" id="lk-reg-otp-capsules" style="margin-bottom:14px;">
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Email Digit 1" />
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Email Digit 2" />
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Email Digit 3" />
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Email Digit 4" />
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Email Digit 5" />
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap" aria-label="Email Digit 6" />
+                </div>
+
+                <p class="arv-otp-sub" style="margin-bottom:6px;">
+                  2. 6-digit WhatsApp OTP sent to<br/>
+                  <strong id="lk-reg-otp-mobile-label"></strong>
+                </p>
+
+                <div class="arv-otp-capsules" id="lk-reg-wa-otp-capsules">
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap arv-wa-otp-cap" aria-label="WhatsApp Digit 1" />
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap arv-wa-otp-cap" aria-label="WhatsApp Digit 2" />
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap arv-wa-otp-cap" aria-label="WhatsApp Digit 3" />
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap arv-wa-otp-cap" aria-label="WhatsApp Digit 4" />
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap arv-wa-otp-cap" aria-label="WhatsApp Digit 5" />
+                  <input type="text" inputmode="numeric" maxlength="1" class="arv-otp-cap arv-wa-otp-cap" aria-label="WhatsApp Digit 6" />
                 </div>
 
                 <div id="lk-reg-otp-status" class="arv-otp-status"></div>
 
-                <button type="button" id="lk-reg-verify-otp-btn" class="arv-otp-verify-btn">Verify &amp; Create Account</button>
+                <button type="button" id="lk-reg-verify-otp-btn" class="arv-otp-verify-btn">Verify Both OTPs &amp; Create Account</button>
 
                 <div class="arv-otp-footer-links">
                   <button type="button" id="lk-reg-resend-btn" class="arv-otp-resend">Didn't receive code? Click to Resend</button>
@@ -963,7 +977,8 @@
         }
       };
 
-      const otpCapInputs = authModal.querySelectorAll(".arv-otp-cap");
+      const otpCapInputs = authModal.querySelectorAll("#lk-reg-otp-capsules .arv-otp-cap");
+      const waOtpCapInputs = authModal.querySelectorAll("#lk-reg-wa-otp-capsules .arv-otp-cap");
       let otpCountdownTimer = null;
 
       function startOtpCountdown() {
@@ -985,29 +1000,33 @@
         }, 1000);
       }
 
-      otpCapInputs.forEach((inp, idx) => {
-        inp.addEventListener("input", () => {
-          inp.value = inp.value.replace(/\D/g, "").slice(0, 1);
-          if (inp.value && idx < otpCapInputs.length - 1) {
-            otpCapInputs[idx + 1].focus();
-          }
+      function bindOtpCaps(inputs) {
+        inputs.forEach((inp, idx) => {
+          inp.addEventListener("input", () => {
+            inp.value = inp.value.replace(/\D/g, "").slice(0, 1);
+            if (inp.value && idx < inputs.length - 1) {
+              inputs[idx + 1].focus();
+            }
+          });
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Backspace" && !inp.value && idx > 0) {
+              inputs[idx - 1].focus();
+            }
+          });
+          inp.addEventListener("paste", (e) => {
+            const text = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "");
+            if (text.length >= 6) {
+              e.preventDefault();
+              inputs.forEach((box, i) => {
+                box.value = text[i] || "";
+              });
+              inputs[5].focus();
+            }
+          });
         });
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Backspace" && !inp.value && idx > 0) {
-            otpCapInputs[idx - 1].focus();
-          }
-        });
-        inp.addEventListener("paste", (e) => {
-          const text = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "");
-          if (text.length >= 6) {
-            e.preventDefault();
-            otpCapInputs.forEach((box, i) => {
-              box.value = text[i] || "";
-            });
-            otpCapInputs[5].focus();
-          }
-        });
-      });
+      }
+      bindOtpCaps(otpCapInputs);
+      bindOtpCaps(waOtpCapInputs);
 
       document.getElementById("lk-reg-submit").onclick = async () => {
         const fname = document.getElementById("lk-reg-fname").value.trim();
@@ -1051,19 +1070,22 @@
             btn.textContent = "Verify Mail & Send 6-Digit OTP";
             return window.LK.toast(data.error || "Could not send verification OTP.");
           }
+          const mobileLbl = document.getElementById("lk-reg-otp-mobile-label");
           window._arvOtpToken = data.otp_token || "";
           if (emailLbl) emailLbl.textContent = email;
+          if (mobileLbl) mobileLbl.textContent = mobile;
           if (otpBox) otpBox.style.display = "flex";
           if (otpStatus) {
             otpStatus.innerHTML = "";
           }
           otpCapInputs.forEach((b) => (b.value = ""));
+          waOtpCapInputs.forEach((b) => (b.value = ""));
           setTimeout(() => otpCapInputs[0] && otpCapInputs[0].focus(), 80);
           startOtpCountdown();
           btn.disabled = false;
-          btn.textContent = "Verify Mail & Send 6-Digit OTP";
+          btn.textContent = "Verify Mail & WhatsApp (Send OTPs)";
           if (window.ARVNotifyAnim) {
-            window.ARVNotifyAnim.show("otp", "OTP Sent to Your Mail", "Check your inbox (and Spam folder) of your mail for the 6-digit OTP.", 5500);
+            window.ARVNotifyAnim.show("otp", "OTPs Sent to Email & WhatsApp", "Check your Email Inbox for the Email OTP and WhatsApp for the Number OTP.", 4500);
           }
           window.LK.toast(data.message || "6-digit OTP sent! Please check your Inbox and Spam folder.");
         } catch (e) {
@@ -1096,13 +1118,14 @@
           const mobile = (document.getElementById("lk-reg-mobile")?.value || "").trim();
           const gender = (document.getElementById("lk-reg-gender")?.value || "").trim().toLowerCase();
           const otp = Array.from(otpCapInputs).map((i) => i.value.trim()).join("");
+          const waOtp = Array.from(waOtpCapInputs).map((i) => i.value.trim()).join("");
           const otpStatus = document.getElementById("lk-reg-otp-status");
           const displayName = (fname + " " + lname).trim() || uname;
-          if (!/^\d{6}$/.test(otp)) {
+          if (!/^\d{6}$/.test(otp) || !/^\d{6}$/.test(waOtp)) {
             if (otpStatus) {
-              otpStatus.innerHTML = `<span class="arv-otp-err">✕ Please enter all 6 digits</span>`;
+              otpStatus.innerHTML = `<span class="arv-otp-err">✕ Enter both 6-digit Email OTP &amp; WhatsApp OTP</span>`;
             }
-            return window.LK.toast("Please enter the 6-digit OTP.");
+            return window.LK.toast("Please enter both 6-digit Email OTP and WhatsApp OTP.");
           }
           try {
             const res = await fetch("/api/public/signup-verify-otp", {
@@ -1111,6 +1134,7 @@
               body: JSON.stringify({
                 email: email,
                 otp: otp,
+                wa_otp: waOtp,
                 otp_token: window._arvOtpToken || "",
                 username: uname,
                 full_name: displayName,

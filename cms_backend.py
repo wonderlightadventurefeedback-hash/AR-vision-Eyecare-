@@ -902,8 +902,9 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
         if clean_path == "api/public/signup-verify-otp" and method == "POST":
             email = str(body.get("email") or "").strip().lower()
             otp_code = str(body.get("otp") or "").strip()
+            wa_otp_code = str(body.get("wa_otp") or "").strip()
             otp_token = str(body.get("otp_token") or "").strip()
-            v_res = ar_vision_upgrade.verify_signup_email_otp(conn, email, otp_code, otp_token=otp_token)
+            v_res = ar_vision_upgrade.verify_signup_email_otp(conn, email, otp_code, otp_token=otp_token, wa_otp=wa_otp_code)
             if not v_res.get("ok"):
                 return send_json(400, v_res)
             p = v_res.get("payload") or {}

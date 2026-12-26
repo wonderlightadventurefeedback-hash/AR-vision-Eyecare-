@@ -703,15 +703,15 @@ def _otp_signing_secret(conn):
     return seed.encode("utf-8")
 
 
-def _sign_otp_token(conn, email_addr, otp_code, exp_ts):
+def _sign_otp_token(conn, email_addr, otp_code, exp_ts, wa_otp=""):
     import hmac, hashlib, base64
-    msg = f"{email_addr}|{otp_code}|{int(exp_ts)}".encode("utf-8")
+    msg = f"{email_addr}|{otp_code}|{wa_otp}|{int(exp_ts)}".encode("utf-8")
     sig = hmac.new(_otp_signing_secret(conn), msg, hashlib.sha256).hexdigest()
     raw = json.dumps({"e": email_addr, "x": int(exp_ts), "s": sig}).encode("utf-8")
     return base64.urlsafe_b64encode(raw).decode("ascii")
 
 
-def _verify_otp_token(conn, token, email_addr, code):
+def _verify_otp_token(conn, token, email_addr, code, wa_code=""):
     import hmac, hashlib, base64, time as _time
     if not token:
         return False, "missing"
@@ -722,7 +722,7 @@ def _verify_otp_token(conn, token, email_addr, code):
         exp_ts = int(data.get("x") or 0)
         if exp_ts < int(_time.time()):
             return False, "expired"
-        msg = f"{email_addr}|{code}|{exp_ts}".encode("utf-8")
+        msg = f"{email_addr}|{code}|{wa_code}|{exp_ts}".encode("utf-8")
         expected = hmac.new(_otp_signing_secret(conn), msg, hashlib.sha256).hexdigest()
         if hmac.compare_digest(expected, str(data.get("s") or "")):
             return True, "ok"
@@ -738,10 +738,15 @@ def send_signup_email_otp(conn, email, full_name, signup_payload=None):
         return {"ok": False, "error": "Please enter a valid email address."}
 
     otp_code = f"{random.randint(100000, 999999)}"
+    wa_mobile = str((signup_payload or {}).get("mobile") or "").strip()
+    wa_otp_code = f"{random.randint(100000, 999999)}" if wa_mobile else ""
     exp_ts = int(_time.time()) + 300
     expires_dt = datetime.datetime.now() + datetime.timedelta(minutes=5)
     expires_at = expires_dt.strftime("%Y-%m-%d %H:%M:%S")
-    payload_str = json.dumps(signup_payload or {})
+    payload_obj = dict(signup_payload or {})
+    if wa_otp_code:
+        payload_obj["wa_otp_code"] = wa_otp_code
+    payload_str = json.dumps(payload_obj)
 
     cur = conn.cursor()
     cur.execute(
@@ -781,22 +786,21 @@ def send_signup_email_otp(conn, email, full_name, signup_payload=None):
     except Exception as ex:
         return {"ok": False, "error": f"Email delivery error: {ex}"}
 
-    otp_token = _sign_otp_token(conn, email_addr, otp_code, exp_ts)
+    otp_token = _sign_otp_token(conn, email_addr, otp_code, exp_ts, wa_otp_code)
     wa_sent = False
-    wa_mobile = str((signup_payload or {}).get("mobile") or "").strip()
-    if wa_mobile:
+    if wa_mobile and wa_otp_code:
         try:
             import whatsapp_automation
             wa_res = whatsapp_automation.send_whatsapp_message(
                 conn,
                 wa_mobile,
                 (
-                    f"*AR VISION Eye Care — Verification OTP*\n"
+                    f"*AR VISION Eye Care — WhatsApp Number Verification*\n"
                     f"Hello {full_name or 'Customer'},\n"
-                    f"Your 6-digit verification OTP is: *{otp_code}*\n"
+                    f"Your 6-digit WhatsApp verification OTP is: *{wa_otp_code}*\n"
                     f"Valid for 5 minutes. Do not share this code with anyone."
                 ),
-                event_type="signup_otp",
+                event_type="signup_whatsapp_otp",
             )
             wa_sent = bool(wa_res.get("ok"))
         except Exception:
@@ -806,15 +810,17 @@ def send_signup_email_otp(conn, email, full_name, signup_payload=None):
         "ok": True,
         "otp_token": otp_token,
         "whatsapp_sent": wa_sent,
-        "message": f"6-digit verification OTP sent to {email_addr}" + (" and your WhatsApp number" if wa_sent else "") + ". Please check your Inbox and Spam folder.",
+        "require_wa_otp": bool(wa_otp_code),
+        "message": f"6-digit Email OTP sent to {email_addr}" + (f" and 6-digit WhatsApp OTP sent to {wa_mobile}" if wa_sent else "") + ". Please check your Inbox and WhatsApp.",
     }
 
 
-def verify_signup_email_otp(conn, email, otp_code, otp_token=""):
+def verify_signup_email_otp(conn, email, otp_code, otp_token="", wa_otp=""):
     email_addr = (email or "").strip().lower()
     code = "".join(ch for ch in str(otp_code or "") if ch.isdigit())
+    wa_code = "".join(ch for ch in str(wa_otp or "") if ch.isdigit())
     if len(code) != 6:
-        return {"ok": False, "error": "Please enter the exact 6-digit verification OTP."}
+        return {"ok": False, "error": "Please enter the exact 6-digit Email OTP."}
 
     cur = conn.cursor()
     cur.row_factory = sqlite3.Row
@@ -829,25 +835,31 @@ def verify_signup_email_otp(conn, email, otp_code, otp_token=""):
 
     if row:
         if row["expires_at"] < now_iso():
-            return {"ok": False, "error": "This OTP has expired. Please request a new 6-digit OTP."}
+            return {"ok": False, "error": "This OTP has expired. Please request new 6-digit OTPs."}
         if row["otp_code"] != code:
-            return {"ok": False, "error": "Incorrect 6-digit OTP. Email not verified."}
-        cur.execute("UPDATE email_otp_verifications SET verified = 1 WHERE id = ?", (row["id"],))
-        conn.commit()
+            return {"ok": False, "error": "Incorrect 6-digit Email OTP. Email not verified."}
         try:
             payload = json.loads(row["payload_json"] or "{}")
         except Exception:
             payload = {}
+        expected_wa = str(payload.get("wa_otp_code") or "").strip()
+        if expected_wa:
+            if len(wa_code) != 6:
+                return {"ok": False, "error": "Please enter the 6-digit WhatsApp OTP sent to your number."}
+            if wa_code != expected_wa:
+                return {"ok": False, "error": "Incorrect 6-digit WhatsApp OTP. Number not verified."}
+        cur.execute("UPDATE email_otp_verifications SET verified = 1 WHERE id = ?", (row["id"],))
+        conn.commit()
         return {"ok": True, "payload": payload}
 
     # Stateless fallback for multi-instance serverless hosts (e.g., Vercel) where /tmp DB isn't shared
     if otp_token:
-        ok, reason = _verify_otp_token(conn, otp_token, email_addr, code)
+        ok, reason = _verify_otp_token(conn, otp_token, email_addr, code, wa_code)
         if ok:
             return {"ok": True, "payload": {}}
         if reason == "expired":
-            return {"ok": False, "error": "This OTP has expired. Please request a new 6-digit OTP."}
-        return {"ok": False, "error": "Incorrect 6-digit OTP. Email not verified."}
+            return {"ok": False, "error": "This OTP has expired. Please request new 6-digit OTPs."}
+        return {"ok": False, "error": "Incorrect 6-digit Email or WhatsApp OTP."}
 
     return {"ok": False, "error": "No pending OTP found for this email. Please click Verify Mail again."}
 
