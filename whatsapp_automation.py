@@ -123,16 +123,27 @@ def _post_openwa(base_url, session_id, api_key, endpoint_suffix, payload_dict):
             return resp.status, resp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as he:
         if he.code in (400, 404):
-            new_sid = _discover_ready_session(base_url, api_key)
-            if new_sid and new_sid != session_id:
-                req2 = urllib.request.Request(
-                    f"{base_url}/api/sessions/{new_sid}/messages/{endpoint_suffix}",
-                    data=payload,
+            try:
+                start_req = urllib.request.Request(
+                    f"{base_url}/api/sessions/{session_id}/start",
+                    data=b"{}",
                     headers={"Content-Type": "application/json", "X-API-Key": api_key},
                     method="POST",
                 )
-                with urllib.request.urlopen(req2, timeout=10) as resp2:
-                    return resp2.status, resp2.read().decode("utf-8", "replace")
+                with urllib.request.urlopen(start_req, timeout=5):
+                    pass
+                time.sleep(1.0)
+            except Exception:
+                pass
+            new_sid = _discover_ready_session(base_url, api_key) or session_id
+            req2 = urllib.request.Request(
+                f"{base_url}/api/sessions/{new_sid}/messages/{endpoint_suffix}",
+                data=payload,
+                headers={"Content-Type": "application/json", "X-API-Key": api_key},
+                method="POST",
+            )
+            with urllib.request.urlopen(req2, timeout=10) as resp2:
+                return resp2.status, resp2.read().decode("utf-8", "replace")
         raise
 
 
