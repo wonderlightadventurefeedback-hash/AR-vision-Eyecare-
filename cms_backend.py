@@ -971,21 +971,72 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             conn.execute("UPDATE orders SET status='Confirmed' WHERE order_number=?", (ord_num,))
             conn.commit()
             try:
+                ord_dict = dict(row)
                 r_obj = res.get("receipt") or {}
-                wa_pay_phone = str(r_obj.get("customer_phone") or row["phone"] or "").strip()
+                wa_pay_phone = str(r_obj.get("customer_phone") or ord_dict.get("phone") or "").strip()
                 if wa_pay_phone:
+                    pay_cname = str(r_obj.get("customer_name") or ord_dict.get("customer_name") or "Customer")
+                    pay_amt = float(r_obj.get("total_amount") or ord_dict.get("total_amount") or 0)
+                    ord_items = []
+                    try:
+                        ord_items = json.loads(ord_dict.get("items_json") or "[]")
+                    except Exception:
+                        ord_items = []
+                    prod_summary_lines = []
+                    for it in ord_items:
+                        q_i = max(1, int(it.get("qty") or 1))
+                        line_p = int(round(float(it.get("price") or 0) * q_i))
+                        p_line = f"• *{it.get('name', 'Eyewear')}* ({q_i} PCS) — ₹{line_p}"
+                        cust = it.get("customization") if isinstance(it.get("customization"), dict) else {}
+                        if cust:
+                            lt = str(cust.get("lens_type_name") or cust.get("lens_type_id") or "")
+                            if lt:
+                                p_line += f"\n  Lens: {lt}"
+                            rx = cust.get("prescription") if isinstance(cust.get("prescription"), dict) else {}
+                            if rx and rx.get("mode") == "manual":
+                                od = rx.get("od") or {}
+                                os_e = rx.get("os") or {}
+                                p_line += (
+                                    f"\n  Power OD(SPH:{od.get('sph','')}, CYL:{od.get('cyl','')}, AX:{od.get('axis','')}) | "
+                                    f"OS(SPH:{os_e.get('sph','')}, CYL:{os_e.get('cyl','')}, AX:{os_e.get('axis','')}) | PD:{rx.get('pd','')}"
+                                )
+                        prod_summary_lines.append(p_line)
+                    items_txt = "\n".join(prod_summary_lines) if prod_summary_lines else "• AR VISION Eyewear Order"
                     whatsapp_automation.send_whatsapp_message(
                         conn,
                         wa_pay_phone,
                         (
-                            f"*AR VISION Eye Care — Payment Confirmed*\n"
-                            f"Order ID: *{ord_num}*\n"
-                            f"Payment ID: *{r_obj.get('payment_id', '')}*\n"
-                            f"Method: {r_obj.get('payment_method', 'Online')}\n"
-                            f"Amount Paid: *₹{int(round(float(r_obj.get('total_amount') or 0)))}*\n"
-                            f"Status: {r_obj.get('payment_status', 'Paid')}"
+                            f"*AR VISION Eye Care — Payment Successful & Invoice*\n"
+                            f"Customer: *{pay_cname}*\n"
+                            f"Invoice / Order No.: *{ord_num}*\n"
+                            f"Payment ID: *{r_obj.get('payment_id', '')}* ({r_obj.get('payment_method', 'Online')})\n"
+                            f"--------------------------------\n"
+                            f"{items_txt}\n"
+                            f"--------------------------------\n"
+                            f"*Total Paid: ₹{int(round(pay_amt))}* | Status: {r_obj.get('payment_status', 'Paid')}"
                         ),
                         event_type="payment_confirmed",
+                    )
+                    inv_pdf = ar_vision_upgrade.generate_sales_invoice_pdf_bytes({
+                        "order_number": ord_num,
+                        "customer_name": pay_cname,
+                        "phone": wa_pay_phone,
+                        "address": ord_dict.get("address") or ord_dict.get("shipping_address") or "",
+                        "subtotal": ord_dict.get("subtotal") or pay_amt,
+                        "discount": ord_dict.get("discount") or ord_dict.get("discount_amount") or 0,
+                        "total_amount": pay_amt,
+                        "paid_now_amount": pay_amt,
+                        "items": ord_items,
+                        "created_at": ord_dict.get("created_at") or now_iso(),
+                    })
+                    inv_b64 = "data:application/pdf;base64," + base64.b64encode(inv_pdf).decode("ascii")
+                    whatsapp_automation.send_whatsapp_document(
+                        conn,
+                        wa_pay_phone,
+                        inv_b64,
+                        f"Invoice_{ord_num}.pdf",
+                        caption=f"AR VISION Eye Care — Official Bill Invoice {ord_num} (₹{int(round(pay_amt))})",
+                        event_type="payment_invoice_pdf",
                     )
             except Exception:
                 pass
