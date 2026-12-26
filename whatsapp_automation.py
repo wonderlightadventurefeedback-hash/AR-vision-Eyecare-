@@ -6,7 +6,8 @@ import urllib.request
 import urllib.error
 
 DEFAULT_WHATSAPP_API_KEY = "owa_k1_99c76f2544fc8b27e90f27ff618d379f30045c5defbe2c2280c5f20e2d09c398"
-DEFAULT_WHATSAPP_API_URL = "https://api.openwhatsapp.io/v1/messages"
+DEFAULT_WHATSAPP_BASE_URL = "http://localhost:2785"
+DEFAULT_WHATSAPP_SESSION_ID = "fa8147af-86a9-4383-81cc-0f5edb0c2d9c"
 
 
 def _now_iso():
@@ -29,16 +30,22 @@ def ensure_tables(conn):
     )
     defaults = {
         "whatsapp_api_key": os.environ.get("OWA_WHATSAPP_API_KEY") or DEFAULT_WHATSAPP_API_KEY,
-        "whatsapp_api_url": os.environ.get("OWA_WHATSAPP_API_URL") or DEFAULT_WHATSAPP_API_URL,
+        "whatsapp_api_url": os.environ.get("OWA_WHATSAPP_API_URL") or DEFAULT_WHATSAPP_BASE_URL,
+        "whatsapp_session_id": os.environ.get("OWA_WHATSAPP_SESSION_ID") or DEFAULT_WHATSAPP_SESSION_ID,
         "whatsapp_enabled": "1",
     }
     ts = _now_iso()
     for k, v in defaults.items():
-        row = conn.execute("SELECT key FROM cms_settings WHERE key=?", (k,)).fetchone()
+        row = conn.execute("SELECT key, value_json FROM cms_settings WHERE key=?", (k,)).fetchone()
         if not row:
             conn.execute(
                 "INSERT INTO cms_settings (key, value_json, updated_by, updated_at) VALUES (?, ?, 'system', ?)",
                 (k, json.dumps(v), ts),
+            )
+        elif k == "whatsapp_api_url" and "openwhatsapp.io" in str(row["value_json"]):
+            conn.execute(
+                "UPDATE cms_settings SET value_json=?, updated_at=? WHERE key=?",
+                (json.dumps(DEFAULT_WHATSAPP_BASE_URL), ts, k),
             )
     conn.commit()
 
@@ -46,7 +53,7 @@ def ensure_tables(conn):
 def get_config(conn):
     ensure_tables(conn)
     rows = conn.execute(
-        "SELECT key, value_json FROM cms_settings WHERE key IN ('whatsapp_api_key', 'whatsapp_api_url', 'whatsapp_enabled')"
+        "SELECT key, value_json FROM cms_settings WHERE key IN ('whatsapp_api_key', 'whatsapp_api_url', 'whatsapp_session_id', 'whatsapp_enabled')"
     ).fetchall()
     cfg = {}
     for r in rows:
@@ -54,9 +61,13 @@ def get_config(conn):
             cfg[r["key"]] = json.loads(r["value_json"])
         except Exception:
             cfg[r["key"]] = r["value_json"]
+    base_url = str(os.environ.get("OWA_WHATSAPP_API_URL") or cfg.get("whatsapp_api_url") or DEFAULT_WHATSAPP_BASE_URL).rstrip("/")
+    if "openwhatsapp.io" in base_url:
+        base_url = DEFAULT_WHATSAPP_BASE_URL
     return {
         "api_key": os.environ.get("OWA_WHATSAPP_API_KEY") or cfg.get("whatsapp_api_key") or DEFAULT_WHATSAPP_API_KEY,
-        "api_url": os.environ.get("OWA_WHATSAPP_API_URL") or cfg.get("whatsapp_api_url") or DEFAULT_WHATSAPP_API_URL,
+        "api_url": base_url,
+        "session_id": os.environ.get("OWA_WHATSAPP_SESSION_ID") or cfg.get("whatsapp_session_id") or DEFAULT_WHATSAPP_SESSION_ID,
         "enabled": str(cfg.get("whatsapp_enabled") or "1") == "1",
     }
 
@@ -70,21 +81,51 @@ def normalize_phone(phone):
     return digits
 
 
-def _dispatch_http(api_url, api_key, phone_e164, message):
-    payload = json.dumps({"to": phone_e164, "phone": phone_e164, "message": message, "text": message}).encode("utf-8")
+def _discover_ready_session(base_url, api_key):
     req = urllib.request.Request(
-        api_url,
+        f"{base_url}/api/sessions",
+        headers={"X-API-Key": api_key},
+        method="GET",
+    )
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        data = json.loads(resp.read().decode("utf-8", "replace"))
+        if isinstance(data, list):
+            for s in data:
+                if s.get("status") == "ready" and s.get("id"):
+                    return str(s["id"])
+            if data and data[0].get("id"):
+                return str(data[0]["id"])
+    return ""
+
+
+def _dispatch_http(base_url, session_id, api_key, phone_e164, message):
+    url = f"{base_url}/api/sessions/{session_id}/messages/send-text"
+    payload = json.dumps({"chatId": f"{phone_e164}@c.us", "text": message}).encode("utf-8")
+    req = urllib.request.Request(
+        url,
         data=payload,
         headers={
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-            "x-api-key": api_key,
+            "X-API-Key": api_key,
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=6) as resp:
-        raw = resp.read().decode("utf-8", "replace")
-        return resp.status, raw
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return resp.status, resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as he:
+        if he.code in (400, 404):
+            new_sid = _discover_ready_session(base_url, api_key)
+            if new_sid and new_sid != session_id:
+                req2 = urllib.request.Request(
+                    f"{base_url}/api/sessions/{new_sid}/messages/send-text",
+                    data=payload,
+                    headers={"Content-Type": "application/json", "X-API-Key": api_key},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req2, timeout=8) as resp2:
+                    return resp2.status, resp2.read().decode("utf-8", "replace")
+        raise
 
 
 def send_whatsapp_message(conn, phone, message, event_type="notification", async_send=True):
@@ -107,7 +148,7 @@ def send_whatsapp_message(conn, phone, message, event_type="notification", async
     def _worker():
         import cms_backend
         try:
-            status_code, raw = _dispatch_http(cfg["api_url"], cfg["api_key"], norm_phone, message)
+            status_code, raw = _dispatch_http(cfg["api_url"], cfg["session_id"], cfg["api_key"], norm_phone, message)
             st = "sent" if 200 <= status_code < 300 else f"error_{status_code}"
             resp_txt = raw[:1000]
         except urllib.error.HTTPError as he:
