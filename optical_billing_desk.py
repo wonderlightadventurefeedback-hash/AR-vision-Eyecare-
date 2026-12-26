@@ -752,6 +752,27 @@ def dispatch_invoice_notifications(conn, inv_row, channels=("whatsapp", "email")
         if not wa_phone:
             wa_status, wa_err = "Failed", "Customer WhatsApp number missing"
         else:
+            first_img_url = ""
+            first_caption = ""
+            for it in items_list:
+                raw_img = str(it.get("image") or "").strip()
+                if raw_img and not first_img_url:
+                    first_img_url = ("https://arvisioneyecare.vercel.app" + raw_img) if raw_img.startswith("/") else raw_img
+                    p_nm = str(it.get("name") or "Eyewear")
+                    p_id = str(it.get("product_id") or "")
+                    p_ltot = int(round(float(it.get("line_total") or it.get("price") or 0)))
+                    p_link = f"https://arvisioneyecare.vercel.app/product?id={p_id}" if p_id else "https://arvisioneyecare.vercel.app"
+                    first_caption = f"*AR VISION Eye Care — {p_nm}*\nQty: {max(1, int(it.get('qty') or 1))} PCS | Price: *₹{p_ltot:,}*\nProduct Link: {p_link}"
+                    break
+            if first_img_url:
+                whatsapp_automation.send_whatsapp_image(
+                    conn,
+                    wa_phone,
+                    first_img_url,
+                    caption=first_caption,
+                    event_type="billing_product_image",
+                    async_send=True,
+                )
             msg = (
                 f"Hello {cname},\n\n"
                 f"Thank you for shopping with *AR VISION Eye Care*.\n\n"
