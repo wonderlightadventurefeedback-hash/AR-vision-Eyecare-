@@ -898,34 +898,46 @@
   }
 
   async function submitBill(status) {
-    const payload = buildOrderPayload(status, !!document.getElementById("obd-send-notif")?.checked);
-    const r = await fetch("/api/admin/billing/invoices", { method: "POST", headers: getHeaders(), body: JSON.stringify(payload) });
-    const d = await r.json();
-    document.getElementById("obd-preview-modal").style.display = "none";
-    if (!d.ok) {
-      showToast(d.error || "Failed to generate bill", false);
-      return;
+    const subBtn = document.getElementById("obd-preview-submit");
+    const origTxt = subBtn ? subBtn.textContent : "";
+    if (subBtn) { subBtn.disabled = true; subBtn.textContent = "⏳ Generating Bill & Sending WhatsApp/Email..."; }
+    try {
+      const payload = buildOrderPayload(status, !!document.getElementById("obd-send-notif")?.checked);
+      const r = await fetch("/api/admin/billing/invoices", { method: "POST", headers: getHeaders(), body: JSON.stringify(payload) });
+      const d = await r.json();
+      document.getElementById("obd-preview-modal").style.display = "none";
+      if (!d.ok) {
+        showToast(d.error || "Failed to generate bill", false);
+        return;
+      }
+      const inv = d.invoice;
+      const del = d.delivery || {};
+      showToast(`Bill ${inv.invoice_number} (${inv.invoice_status}) saved! WA: ${del.whatsapp_status || inv.whatsapp_status} | Email: ${del.email_status || inv.email_status}`, true);
+      const box = document.getElementById("obd-delivery-result");
+      if (box) {
+        box.style.display = "block";
+        box.innerHTML = `
+          <strong>Invoice Generated:</strong> ${esc(inv.invoice_number)}<br/>
+          <strong>Payment:</strong> ${esc(inv.payment_status)} (Paid ₹${Math.round(inv.amount_paid)} / Bal ₹${Math.round(inv.balance_due)})<br/>
+          <strong>WhatsApp Invoice:</strong> ${esc(del.whatsapp_status || inv.whatsapp_status)} ${del.whatsapp_error ? "(" + esc(del.whatsapp_error) + ")" : ""}<br/>
+          <strong>Email Invoice:</strong> ${esc(del.email_status || inv.email_status)} ${del.email_error ? "(" + esc(del.email_error) + ")" : ""}<br/>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+            <a href="/api/admin/billing/invoices/${encodeURIComponent(inv.invoice_number)}/view" target="_blank" style="padding:5px 10px;background:#0f172a;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">View / Print</a>
+            <a href="/api/admin/billing/invoices/${encodeURIComponent(inv.invoice_number)}/pdf" target="_blank" style="padding:5px 10px;background:#2563eb;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">Download PDF</a>
+          </div>
+        `;
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      bdCartItems = [];
+      bdPayManuallyEdited = false;
+      renderCartList();
+      loadDashboard();
+    } catch (e) {
+      document.getElementById("obd-preview-modal").style.display = "none";
+      showToast("Network error submitting bill. Please retry.", false);
+    } finally {
+      if (subBtn) { subBtn.disabled = false; subBtn.textContent = origTxt; }
     }
-    const inv = d.invoice;
-    const del = d.delivery || {};
-    showToast(`Bill ${inv.invoice_number} (${inv.invoice_status}) saved successfully!`, true);
-    const box = document.getElementById("obd-delivery-result");
-    if (box) {
-      box.style.display = "block";
-      box.innerHTML = `
-        <strong>Invoice Generated:</strong> ${esc(inv.invoice_number)}<br/>
-        <strong>Payment:</strong> ${esc(inv.payment_status)} (Paid ₹${Math.round(inv.amount_paid)} / Bal ₹${Math.round(inv.balance_due)})<br/>
-        <strong>WhatsApp Invoice:</strong> ${esc(del.whatsapp_status || inv.whatsapp_status)} ${del.whatsapp_error ? "(" + esc(del.whatsapp_error) + ")" : ""}<br/>
-        <strong>Email Invoice:</strong> ${esc(del.email_status || inv.email_status)} ${del.email_error ? "(" + esc(del.email_error) + ")" : ""}<br/>
-        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-          <a href="/api/admin/billing/invoices/${encodeURIComponent(inv.invoice_number)}/view" target="_blank" style="padding:5px 10px;background:#0f172a;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">View / Print</a>
-          <a href="/api/admin/billing/invoices/${encodeURIComponent(inv.invoice_number)}/pdf" target="_blank" style="padding:5px 10px;background:#2563eb;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">Download PDF</a>
-        </div>
-      `;
-    }
-    bdCartItems = [];
-    renderCartList();
-    loadDashboard();
   }
 
   async function loadTemplateForm() {
