@@ -137,6 +137,8 @@ def _post_openwa(base_url, session_id, api_key, endpoint_suffix, payload_dict):
 
 
 def _send_with_log(conn, norm_phone, event_type, summary_text, endpoint_suffix, payload_dict, async_send=True, fallback_text=""):
+    if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        async_send = False
     cfg = get_config(conn)
     if not cfg.get("enabled") or not cfg.get("api_key"):
         return {"ok": False, "error": "WhatsApp automation disabled"}

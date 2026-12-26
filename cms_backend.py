@@ -1404,6 +1404,7 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                     },
                 )
                 try:
+                    paid_now_amt = float(body.get("paid_now_amount") if body.get("paid_now_amount") is not None else total_amount)
                     inv_body = ar_vision_upgrade.generate_sales_invoice_html(
                         {
                             "order_number": order_number,
@@ -1495,12 +1496,15 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                             event_type="order_product_image",
                         )
 
+                    paid_now_amt = float(body.get("paid_now_amount") if body.get("paid_now_amount") is not None else total_amount)
                     bal_amt = max(0, int(round(total_amount - paid_now_amt)))
+                    full_addr_wa = ", ".join(x for x in (address, city, pincode) if x)
                     wa_bill_msg = (
                         f"*AR VISION Eye Care [Bater Vision Parfect Look]*\n"
                         f"BILL OF SUPPLY / ORDER STATEMENT\n"
                         f"Invoice No.: *{order_number}* | Date: {inv_date_wa}\n"
                         f"Bill To: {cname} ({wa_phone})\n"
+                        + (f"Address: {full_addr_wa}\n" if full_addr_wa else "") +
                         f"--------------------------------\n"
                         + "\n".join(item_blocks) + "\n"
                         f"--------------------------------\n"
@@ -2393,12 +2397,15 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                             event_type="order_product_image",
                         )
 
+                    paid_now_amt = float(body.get("paid_now_amount") if body.get("paid_now_amount") is not None else total_amount)
                     bal_amt = max(0, int(round(total_amount - paid_now_amt)))
+                    full_addr_wa = ", ".join(x for x in (address, city, pincode) if x)
                     wa_bill_msg = (
                         f"*AR VISION Eye Care [Bater Vision Parfect Look]*\n"
                         f"BILL OF SUPPLY / ORDER STATEMENT\n"
                         f"Invoice No.: *{order_number}* | Date: {inv_date_wa}\n"
                         f"Bill To: {cname} ({wa_phone})\n"
+                        + (f"Address: {full_addr_wa}\n" if full_addr_wa else "") +
                         f"--------------------------------\n"
                         + "\n".join(item_blocks) + "\n"
                         f"--------------------------------\n"
