@@ -629,19 +629,31 @@ def generate_billing_pdf_bytes(inv_row):
         rate = float(it.get("price") or 0)
         amt = float(it.get("line_total") or (rate * q))
         lines.append((f"{nm:<42} {q:>2} PCS    {int(round(rate)):>7,}    {int(round(amt)):>8,}", 9, True))
-        parts = []
+        parts_frame = []
         if it.get("frame_shape") or it.get("frame_colour") or it.get("frame_size"):
-            parts.append(f"Frame: {it.get('frame_shape','')}/{it.get('frame_colour','')}/{it.get('frame_size','')}")
+            sz = str(it.get("frame_size") or "").replace("\u2022", "-")
+            parts_frame.append(f"Frame: {it.get('frame_shape','')}/{it.get('frame_colour','')}/{sz}")
+        if it.get("frame_material"):
+            parts_frame.append(f"Material: {it.get('frame_material')}")
+        if parts_frame:
+            lines.append(("   " + " | ".join(parts_frame)[:86], 8, False))
+        parts_lens = []
         if it.get("lens_type_name"):
-            parts.append(f"Lens: {it.get('lens_type_name')}")
+            parts_lens.append(f"Lens: {it.get('lens_type_name')}")
         if it.get("lens_index_name"):
-            parts.append(f"Index: {it.get('lens_index_name')}")
-        if parts:
-            lines.append(("   " + " | ".join(parts)[:84], 8, False))
+            parts_lens.append(f"Index: {it.get('lens_index_name')}")
+        if it.get("lens_colour_name") and it.get("lens_colour_name") != "Clear":
+            parts_lens.append(f"Colour: {it.get('lens_colour_name')}")
+        if parts_lens:
+            lines.append(("   " + " | ".join(parts_lens)[:86], 8, False))
         coats = it.get("coatings") or []
         if coats:
             c_txt = ", ".join(str(c.get("name") if isinstance(c, dict) else c) for c in coats[:5])
-            lines.append((f"   Features: {c_txt[:74]}", 8, False))
+            lines.append((f"   Features: {c_txt[:78]}", 8, False))
+        opt_srvs = it.get("optical_services") or []
+        if opt_srvs:
+            s_txt = ", ".join(str(s.get("name") if isinstance(s, dict) else s) for s in opt_srvs[:5])
+            lines.append((f"   Services: {s_txt[:78]}", 8, False))
 
     if rx and (rx.get("od") or rx.get("os")):
         od = rx.get("od") or {}
@@ -655,6 +667,7 @@ def generate_billing_pdf_bytes(inv_row):
     lines.append(("----------------------------------------------------------------------------------------", 9, False))
     lines.append((f"SUBTOTAL: INR {int(round(subtotal)):,}   |   Discount: - INR {int(round(discount)):,}   |   Tax: INR {int(round(tax_amt)):,}   |   Ship: INR {int(round(ship_amt)):,}", 9, False))
     lines.append((f"TOTAL AMOUNT: INR {int(round(total_amt)):,}   |   Received: INR {int(round(paid_amt)):,}   |   Balance: INR {int(round(bal_amt)):,}", 10, True))
+    lines.append((f"Payment Method: {inv_row.get('payment_method') or 'Cash'}   |   Status: {inv_row.get('payment_status') or 'Paid'}", 8.5, False))
     lines.append((f"Total Amount (in words): {words}", 9, False))
     lines.append(("----------------------------------------------------------------------------------------", 9, False))
     lines.append(("TERMS AND CONDITIONS:", 8, True))
