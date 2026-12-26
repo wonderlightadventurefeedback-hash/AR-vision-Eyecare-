@@ -19,6 +19,7 @@ import ar_vision_upgrade
 import privacy_consent
 import optical_customization
 import whatsapp_automation
+import admin_rbac
 
 import shutil
 
@@ -476,6 +477,7 @@ def init_db():
     """)
 
     # 1. Seed default Admin account if empty
+    admin_rbac.ensure_rbac_schema(conn)
     cur.execute("SELECT COUNT(*) FROM admins")
     if cur.fetchone()[0] == 0:
         pw_hash, salt = hash_password("Arvisioneyecare@123")
@@ -662,15 +664,7 @@ def verify_admin_request(headers):
 
 
 def has_permission(admin_user, perm):
-    if not admin_user:
-        return False
-    if admin_user.get("role") == "Super Admin":
-        return True
-    try:
-        perms = json.loads(admin_user.get("permissions_json") or "[]")
-        return perm in perms
-    except Exception:
-        return False
+    return admin_rbac.check_permission(admin_user, perm)
 
 
 def get_setting_json(conn, key, fallback):
@@ -2224,6 +2218,67 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
         # ======================================================================
         # ADMIN AUTHENTICATION & 2FA ENDPOINTS
         # ======================================================================
+        if clean_path == "api/admin/accept-invite" and method == "POST":
+            tok = str(body.get("token") or "").strip()
+            new_pw = str(body.get("password") or "")
+            if not tok or len(new_pw) < 6:
+                return send_json(400, {"ok": False, "error": "Valid invitation token and password (min 6 chars) are required"})
+            row = conn.execute("SELECT * FROM admins WHERE invite_token=? AND invite_token != ''", (tok,)).fetchone()
+            if not row:
+                return send_json(404, {"ok": False, "error": "Invalid or already used invitation link"})
+            if float(row["invite_expires_at"] or 0) < time.time():
+                return send_json(400, {"ok": False, "error": "Invitation link has expired. Ask Super Admin to resend invite."})
+            pw_hash, salt = hash_password(new_pw)
+            conn.execute(
+                "UPDATE admins SET password_hash=?, salt=?, status='active', invite_token='', invite_expires_at=0 WHERE id=?",
+                (pw_hash, salt, row["id"]),
+            )
+            log_audit(conn, row["username"], "STAFF_INVITE_ACCEPTED", "admin", row["id"], "Staff set password and activated account", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True, "message": "Account activated! You can now log in with your email and password."})
+
+        if clean_path == "api/admin/forgot-password" and method == "POST":
+            ident = str(body.get("email") or body.get("username") or "").strip()
+            if ident:
+                row = conn.execute("SELECT * FROM admins WHERE LOWER(email)=LOWER(?) OR LOWER(username)=LOWER(?)", (ident, ident)).fetchone()
+                if row and row["email"] and "@" in row["email"]:
+                    rtok, _ = admin_rbac.create_reset_token(conn, row["id"], ttl_seconds=3600)
+                    base_url = (os.environ.get("APP_BASE_URL") or "https://arvisioneyecare.vercel.app").rstrip("/")
+                    reset_url = f"{base_url}/admin?reset={urllib.parse.quote(rtok)}"
+                    try:
+                        email_marketing.dispatch_single_email(
+                            conn,
+                            row["full_name"] or row["username"],
+                            row["email"],
+                            {
+                                "subject": "Admin Password Reset | AR VISION Eye Care",
+                                "headline": "Reset Your Admin Password",
+                                "body_html": f"<p>Hello {row['full_name'] or row['username']},</p><p>Click the single-use link below (valid for 1 hour) to reset your AR VISION Admin password:</p><p><a href='{reset_url}' style='background:#131A26;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold;'>Reset Password</a></p><p>Or copy this token: <code>{rtok}</code></p>",
+                                "email_class": "transactional",
+                            },
+                        )
+                    except Exception:
+                        pass
+                    log_audit(conn, row["username"], "PASSWORD_RESET_REQUESTED", "auth", row["id"], "Sent password reset link", client_ip)
+            return send_json(200, {"ok": True, "message": "If an admin account matches, a password reset link has been sent to the registered email."})
+
+        if clean_path == "api/admin/reset-password" and method == "POST":
+            tok = str(body.get("token") or "").strip()
+            new_pw = str(body.get("password") or "")
+            if not tok or len(new_pw) < 6:
+                return send_json(400, {"ok": False, "error": "Valid reset token and password (min 6 chars) are required"})
+            row = conn.execute("SELECT * FROM admins WHERE reset_token=? AND reset_token != ''", (tok,)).fetchone()
+            if not row:
+                return send_json(404, {"ok": False, "error": "Invalid or already used reset link"})
+            if float(row["reset_expires_at"] or 0) < time.time():
+                return send_json(400, {"ok": False, "error": "Reset link has expired. Please request a new one."})
+            pw_hash, salt = hash_password(new_pw)
+            conn.execute("UPDATE admins SET password_hash=?, salt=?, reset_token='', reset_expires_at=0 WHERE id=?", (pw_hash, salt, row["id"]))
+            admin_rbac.revoke_admin_sessions(conn, row["id"])
+            log_audit(conn, row["username"], "PASSWORD_RESET_COMPLETED", "auth", row["id"], "Password reset completed and old sessions revoked", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True, "message": "Password reset successfully. Please log in."})
+
         if clean_path == "api/admin/login" and method == "POST":
             now_ts = time.time()
             attempts = [t for t in _LOGIN_ATTEMPTS.get(client_ip, []) if now_ts - t < RATE_LIMIT_WINDOW]
@@ -2234,12 +2289,19 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             password = str(body.get("password") or "")
             otp_code = str(body.get("otp_code") or "").strip()
 
-            row = conn.execute("SELECT * FROM admins WHERE (LOWER(username)=LOWER(?) OR LOWER(email)=LOWER(?)) AND status='active'", (username, username)).fetchone()
+            row = conn.execute("SELECT * FROM admins WHERE (LOWER(username)=LOWER(?) OR LOWER(email)=LOWER(?))", (username, username)).fetchone()
             if not row:
                 attempts.append(now_ts)
                 _LOGIN_ATTEMPTS[client_ip] = attempts
                 log_audit(conn, username or "unknown", "LOGIN_FAILED", "auth", "0", "Invalid username", client_ip)
                 return send_json(401, {"ok": False, "error": "Invalid username or password"})
+
+            st = str(row["status"] or "active").lower()
+            if st == "pending_invitation":
+                return send_json(403, {"ok": False, "error": "Account pending activation. Please open your invitation link to set your password."})
+            if st != "active":
+                log_audit(conn, row["username"], "LOGIN_BLOCKED_STATUS", "auth", row["id"], f"Blocked login (status={st})", client_ip)
+                return send_json(403, {"ok": False, "error": f"Account is {st}. Contact the Super Admin."})
 
             calc_hash, _ = hash_password(password, row["salt"])
             if calc_hash != row["password_hash"]:
@@ -2277,6 +2339,9 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                     "email": row["email"],
                     "full_name": row["full_name"],
                     "role": row["role"],
+                    "department": row["department"] if "department" in row.keys() else "General",
+                    "designation": row["designation"] if "designation" in row.keys() else row["role"],
+                    "is_primary_owner": bool(row["is_primary_owner"]) if "is_primary_owner" in row.keys() else (row["role"] == "Super Admin"),
                     "permissions": json.loads(row["permissions_json"] or "[]"),
                     "two_fa_enabled": bool(row["two_fa_enabled"]),
                 }
@@ -3171,53 +3236,187 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             return send_json(200, {"ok": True, "products": prods, "summary": catalog_summary(prods)})
 
         if clean_path == "api/admin/users" and method == "GET":
-            users = [dict(r) for r in conn.execute("SELECT id, username, email, full_name, role, permissions_json, totp_code, two_fa_enabled, status, last_login, created_at FROM admins ORDER BY id ASC").fetchall()]
-            return send_json(200, {"ok": True, "users": users, "role_templates": ROLE_PERMISSIONS})
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "users.manage")):
+                return send_json(403, {"ok": False, "error": "Forbidden: Super Admin access required"})
+            users = [dict(r) for r in conn.execute("SELECT id, username, email, full_name, department, designation, phone, avatar_url, role, permissions_json, two_fa_enabled, status, is_primary_owner, last_login, created_at FROM admins ORDER BY id ASC").fetchall()]
+            roles_rows = [dict(r) for r in conn.execute("SELECT id, name, description, permissions_json, is_system FROM admin_roles ORDER BY id ASC").fetchall()]
+            role_templates = {r["name"]: json.loads(r["permissions_json"] or "[]") for r in roles_rows}
+            role_templates["Super Admin"] = ROLE_PERMISSIONS["Super Admin"]
+            return send_json(200, {"ok": True, "users": users, "role_templates": role_templates, "roles": roles_rows, "modules": admin_rbac.ADMIN_MODULES})
 
         if clean_path == "api/admin/users" and method == "POST":
-            if not has_permission(admin_user, "users.manage"):
-                return send_json(403, {"ok": False, "error": "Permission denied: users.manage required"})
+            if not admin_rbac.is_super_admin(admin_user):
+                return send_json(403, {"ok": False, "error": "Forbidden: Only Super Admin can manage staff accounts"})
             uid = body.get("id")
             username = str(body.get("username") or "").strip()
             email = str(body.get("email") or "").strip()
             full_name = str(body.get("full_name") or username).strip()
-            role = str(body.get("role") or "CMS Editor")
-            perms = body.get("permissions") or ROLE_PERMISSIONS.get(role, ROLE_PERMISSIONS["CMS Editor"])
+            department = str(body.get("department") or "General").strip()
+            designation = str(body.get("designation") or "Staff Admin").strip()
+            phone = str(body.get("phone") or "").strip()
+            role = str(body.get("role") or "CMS Editor").strip()
+            if role == "Super Admin" and not (uid and conn.execute("SELECT is_primary_owner FROM admins WHERE id=?", (uid,)).fetchone()["is_primary_owner"]):
+                return send_json(403, {"ok": False, "error": "Cannot create or promote another Super Admin"})
+            raw_perms = body.get("permissions")
+            if raw_perms is None:
+                rrow = conn.execute("SELECT permissions_json FROM admin_roles WHERE name=?", (role,)).fetchone()
+                raw_perms = json.loads(rrow["permissions_json"]) if rrow else ROLE_PERMISSIONS.get(role, ROLE_PERMISSIONS["CMS Editor"])
+            perms = admin_rbac.expand_legacy_permissions(raw_perms)
             two_fa = 1 if body.get("two_fa_enabled") else 0
             status = str(body.get("status") or "active")
             password = str(body.get("password") or "").strip()
 
             if uid:
+                existing_target = conn.execute("SELECT * FROM admins WHERE id=?", (uid,)).fetchone()
+                if not existing_target:
+                    return send_json(404, {"ok": False, "error": "Staff account not found"})
+                if existing_target["is_primary_owner"] and int(uid) != int(admin_user["admin_id"]):
+                    return send_json(403, {"ok": False, "error": "Cannot modify primary Super Admin account"})
+                if existing_target["is_primary_owner"]:
+                    role = "Super Admin"
+                    status = "active"
                 if password:
                     pw_hash, salt = hash_password(password)
                     conn.execute("""
-                        UPDATE admins SET username=?, email=?, full_name=?, role=?, permissions_json=?, two_fa_enabled=?, status=?, password_hash=?, salt=? WHERE id=?
-                    """, (username, email, full_name, role, json.dumps(perms), two_fa, status, pw_hash, salt, uid))
+                        UPDATE admins SET username=?, email=?, full_name=?, department=?, designation=?, phone=?, role=?, permissions_json=?, two_fa_enabled=?, status=?, password_hash=?, salt=? WHERE id=?
+                    """, (username, email, full_name, department, designation, phone, role, json.dumps(perms), two_fa, status, pw_hash, salt, uid))
                 else:
                     conn.execute("""
-                        UPDATE admins SET username=?, email=?, full_name=?, role=?, permissions_json=?, two_fa_enabled=?, status=? WHERE id=?
-                    """, (username, email, full_name, role, json.dumps(perms), two_fa, status, uid))
+                        UPDATE admins SET username=?, email=?, full_name=?, department=?, designation=?, phone=?, role=?, permissions_json=?, two_fa_enabled=?, status=? WHERE id=?
+                    """, (username, email, full_name, department, designation, phone, role, json.dumps(perms), two_fa, status, uid))
                 log_audit(conn, admin_user["username"], "UPDATE_STAFF", "admin", uid, f"Updated staff '{username}' ({role})", client_ip)
             else:
-                if not username or not password:
-                    return send_json(400, {"ok": False, "error": "Username and password are required"})
-                pw_hash, salt = hash_password(password)
+                if not username or not email:
+                    return send_json(400, {"ok": False, "error": "Username and unique email address are required"})
+                dup = conn.execute("SELECT id FROM admins WHERE LOWER(username)=LOWER(?) OR LOWER(email)=LOWER(?)", (username, email)).fetchone()
+                if dup:
+                    return send_json(409, {"ok": False, "error": "An admin with that username or email already exists"})
+                pw_hash, salt = hash_password(password or os.urandom(16).hex())
                 cur = conn.execute("""
-                    INSERT INTO admins (username, email, full_name, password_hash, salt, role, permissions_json, totp_code, two_fa_enabled, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, '246810', ?, ?, ?)
-                """, (username, email, full_name, pw_hash, salt, role, json.dumps(perms), two_fa, status, now_iso()))
-                log_audit(conn, admin_user["username"], "CREATE_STAFF", "admin", cur.lastrowid, f"Created staff '{username}' ({role})", client_ip)
+                    INSERT INTO admins (username, email, full_name, department, designation, phone, password_hash, salt, role, permissions_json, totp_code, two_fa_enabled, status, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '246810', ?, ?, ?)
+                """, (username, email, full_name, department, designation, phone, pw_hash, salt, role, json.dumps(perms), two_fa, status, now_iso()))
+                new_id = cur.lastrowid
+                if not password:
+                    itok, _ = admin_rbac.create_invite_token(conn, new_id)
+                    base_url = (os.environ.get("APP_BASE_URL") or "https://arvisioneyecare.vercel.app").rstrip("/")
+                    inv_url = f"{base_url}/admin?invite={urllib.parse.quote(itok)}"
+                    try:
+                        email_marketing.dispatch_single_email(
+                            conn,
+                            full_name,
+                            email,
+                            {
+                                "subject": "You're Invited to AR VISION Admin Portal",
+                                "headline": "Set Up Your Staff Admin Account",
+                                "body_html": f"<p>Hello {full_name},</p><p>You have been invited as <strong>{role}</strong> ({department}). Click below to set your own password (valid 72 hours):</p><p><a href='{inv_url}' style='background:#131A26;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold;'>Activate &amp; Set Password</a></p>",
+                                "email_class": "transactional",
+                            },
+                        )
+                    except Exception:
+                        pass
+                log_audit(conn, admin_user["username"], "CREATE_STAFF", "admin", new_id, f"Created staff '{username}' ({role})", client_ip)
+            conn.commit()
             return send_json(200, {"ok": True})
 
         if clean_path == "api/admin/users" and method == "DELETE":
-            if not has_permission(admin_user, "users.manage"):
-                return send_json(403, {"ok": False, "error": "Permission denied"})
+            if not admin_rbac.is_super_admin(admin_user):
+                return send_json(403, {"ok": False, "error": "Forbidden: Only Super Admin can remove staff accounts"})
             uid = body.get("id")
             if int(uid or 0) == int(admin_user["admin_id"]):
                 return send_json(400, {"ok": False, "error": "You cannot delete your own active Super Admin account"})
+            trow = conn.execute("SELECT is_primary_owner, role FROM admins WHERE id=?", (uid,)).fetchone()
+            if trow and (trow["is_primary_owner"] or trow["role"] == "Super Admin"):
+                return send_json(403, {"ok": False, "error": "Primary Super Admin account cannot be removed"})
+            admin_rbac.revoke_admin_sessions(conn, uid)
             conn.execute("DELETE FROM admins WHERE id=?", (uid,))
             log_audit(conn, admin_user["username"], "DELETE_STAFF", "admin", uid, f"Removed staff account #{uid}", client_ip)
+            conn.commit()
             return send_json(200, {"ok": True})
+
+        if clean_path == "api/admin/rbac/staff-status" and method == "POST":
+            if not admin_rbac.is_super_admin(admin_user):
+                return send_json(403, {"ok": False, "error": "Forbidden: Super Admin access required"})
+            uid = int(body.get("id") or 0)
+            action = str(body.get("action") or "").strip().lower()
+            trow = conn.execute("SELECT * FROM admins WHERE id=?", (uid,)).fetchone()
+            if not trow:
+                return send_json(404, {"ok": False, "error": "Staff account not found"})
+            if trow["is_primary_owner"]:
+                return send_json(403, {"ok": False, "error": "Primary Super Admin account cannot be suspended or deactivated"})
+            if action in ("suspend", "suspended"):
+                conn.execute("UPDATE admins SET status='suspended' WHERE id=?", (uid,))
+                admin_rbac.revoke_admin_sessions(conn, uid)
+                log_audit(conn, admin_user["username"], "SUSPEND_STAFF", "admin", uid, f"Suspended {trow['username']}", client_ip)
+            elif action in ("activate", "active"):
+                conn.execute("UPDATE admins SET status='active' WHERE id=?", (uid,))
+                log_audit(conn, admin_user["username"], "ACTIVATE_STAFF", "admin", uid, f"Activated {trow['username']}", client_ip)
+            elif action in ("deactivate", "inactive"):
+                conn.execute("UPDATE admins SET status='inactive' WHERE id=?", (uid,))
+                admin_rbac.revoke_admin_sessions(conn, uid)
+                log_audit(conn, admin_user["username"], "DEACTIVATE_STAFF", "admin", uid, f"Deactivated {trow['username']}", client_ip)
+            elif action == "revoke_sessions":
+                admin_rbac.revoke_admin_sessions(conn, uid)
+                log_audit(conn, admin_user["username"], "REVOKE_SESSIONS", "admin", uid, f"Revoked all sessions for {trow['username']}", client_ip)
+            elif action == "resend_invite":
+                itok, _ = admin_rbac.create_invite_token(conn, uid)
+                log_audit(conn, admin_user["username"], "RESEND_INVITE", "admin", uid, f"Generated new invite link for {trow['username']}", client_ip)
+                return send_json(200, {"ok": True, "invite_token": itok})
+            else:
+                return send_json(400, {"ok": False, "error": "Invalid staff status action"})
+            conn.commit()
+            return send_json(200, {"ok": True})
+
+        if clean_path == "api/admin/rbac/roles" and method == "GET":
+            if not admin_rbac.is_super_admin(admin_user):
+                return send_json(403, {"ok": False, "error": "Forbidden: Super Admin access required"})
+            roles_rows = [dict(r) for r in conn.execute("SELECT * FROM admin_roles ORDER BY id ASC").fetchall()]
+            return send_json(200, {"ok": True, "roles": roles_rows, "modules": admin_rbac.ADMIN_MODULES})
+
+        if clean_path == "api/admin/rbac/roles" and method == "POST":
+            if not admin_rbac.is_super_admin(admin_user):
+                return send_json(403, {"ok": False, "error": "Forbidden: Super Admin access required"})
+            rname = str(body.get("name") or "").strip()
+            desc = str(body.get("description") or "").strip()
+            perms = admin_rbac.expand_legacy_permissions(body.get("permissions") or [])
+            apply_to_staff = bool(body.get("apply_to_staff"))
+            if not rname or rname == "Super Admin":
+                return send_json(400, {"ok": False, "error": "Valid custom role name is required"})
+            ts = now_iso()
+            existing = conn.execute("SELECT id FROM admin_roles WHERE name=?", (rname,)).fetchone()
+            if existing:
+                conn.execute("UPDATE admin_roles SET description=?, permissions_json=?, updated_at=? WHERE id=?", (desc, json.dumps(perms), ts, existing["id"]))
+            else:
+                conn.execute(
+                    "INSERT INTO admin_roles (name, description, permissions_json, is_system, created_by, created_at, updated_at) VALUES (?, ?, ?, 0, ?, ?, ?)",
+                    (rname, desc, json.dumps(perms), admin_user["username"], ts, ts),
+                )
+            affected = conn.execute("SELECT COUNT(*) FROM admins WHERE role=?", (rname,)).fetchone()[0]
+            if apply_to_staff and affected > 0:
+                conn.execute("UPDATE admins SET permissions_json=? WHERE role=?", (json.dumps(perms), rname))
+            log_audit(conn, admin_user["username"], "SAVE_ROLE", "rbac_role", rname, f"Saved role '{rname}' ({len(perms)} perms, affected={affected})", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True, "affected_staff": affected})
+
+        if clean_path == "api/admin/rbac/roles" and method == "DELETE":
+            if not admin_rbac.is_super_admin(admin_user):
+                return send_json(403, {"ok": False, "error": "Forbidden: Super Admin access required"})
+            rname = str(body.get("name") or "").strip()
+            rrow = conn.execute("SELECT id, is_system FROM admin_roles WHERE name=?", (rname,)).fetchone()
+            if not rrow:
+                return send_json(404, {"ok": False, "error": "Role not found"})
+            if rrow["is_system"]:
+                return send_json(400, {"ok": False, "error": "Built-in system roles cannot be deleted"})
+            conn.execute("DELETE FROM admin_roles WHERE id=?", (rrow["id"],))
+            log_audit(conn, admin_user["username"], "DELETE_ROLE", "rbac_role", rname, f"Deleted custom role '{rname}'", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True})
+
+        if clean_path == "api/admin/rbac/audit" and method == "GET":
+            if not admin_rbac.is_super_admin(admin_user):
+                return send_json(403, {"ok": False, "error": "Forbidden: Super Admin access required"})
+            logs = [dict(r) for r in conn.execute("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 120").fetchall()]
+            return send_json(200, {"ok": True, "logs": logs})
 
         if clean_path == "api/admin/reviews" and method == "GET":
             items = [dict(r) for r in conn.execute("SELECT * FROM reviews_notifications ORDER BY id DESC").fetchall()]
@@ -3256,10 +3455,14 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
         # 9. ORDERS, APPOINTMENTS, CUSTOMERS, STORES & PROMO COUPONS ADMIN APIS
         # ======================================================================
         if clean_path == "api/admin/orders" and method == "GET":
+            if not (has_permission(admin_user, "orders.view") or has_permission(admin_user, "shipping.manage") or has_permission(admin_user, "finance.view")):
+                return send_json(403, {"ok": False, "error": "Permission denied: orders.view required"})
             orders = [dict(r) for r in conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()]
             return send_json(200, {"ok": True, "orders": orders})
 
         if clean_path == "api/admin/orders" and method == "POST":
+            if not (has_permission(admin_user, "orders.edit") or has_permission(admin_user, "shipping.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied: orders.edit required"})
             oid = body.get("id")
             status = str(body.get("status") or "Confirmed")
             if oid:
@@ -3323,6 +3526,8 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             return send_json(200, {"ok": True})
 
         if clean_path == "api/admin/customers" and method == "GET":
+            if not (has_permission(admin_user, "customers.view") or has_permission(admin_user, "customers.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied: customers.view required"})
             custs = [dict(r) for r in conn.execute("SELECT * FROM customers ORDER BY id DESC").fetchall()]
             today_dt = datetime.date.today()
             today_str = today_dt.strftime("%Y-%m-%d")
@@ -3339,6 +3544,8 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             return send_json(200, {"ok": True, "customers": custs, "summary": summary})
 
         if clean_path == "api/admin/customers" and method == "POST":
+            if not has_permission(admin_user, "customers.manage"):
+                return send_json(403, {"ok": False, "error": "Permission denied: customers.manage required"})
             cid = body.get("id")
             if not cid:
                 return send_json(400, {"ok": False, "error": "Customer ID is required"})
@@ -4191,6 +4398,8 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
 
         # Shipping & Logistics
         if clean_path == "api/admin/shipping" and method == "GET":
+            if not (has_permission(admin_user, "shipping.view") or has_permission(admin_user, "shipping.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied: shipping.view required"})
             partners = [dict(r) for r in conn.execute("SELECT * FROM shipping_partners ORDER BY id ASC").fetchall()]
             shipments = [dict(r) for r in conn.execute("SELECT * FROM shipments ORDER BY id DESC LIMIT 200").fetchall()]
             return send_json(200, {"ok": True, "partners": partners, "shipments": shipments})
@@ -5052,6 +5261,72 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             if method != "HEAD":
                 handler.wfile.write(data)
             return
+
+        if clean_path == "api/admin/whatsapp/status" and method == "GET":
+            if not (has_permission(admin_user, "notifications.view") or has_permission(admin_user, "settings.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied: notifications.view required"})
+            cfg = whatsapp_automation.get_config(conn)
+            k = cfg.get("api_key") or ""
+            preview = (k[:10] + "..." + k[-4:]) if len(k) > 14 else ("***" if k else "")
+            gw = {"status": "unknown", "phone": "", "name": "", "error": ""}
+            try:
+                req = urllib.request.Request(f"{cfg['api_url']}/api/sessions", headers={"X-API-Key": k}, method="GET")
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    sessions = json.loads(resp.read().decode("utf-8", "replace"))
+                    if isinstance(sessions, list) and sessions:
+                        match = next((s for s in sessions if s.get("id") == cfg["session_id"]), sessions[0])
+                        gw = {
+                            "status": match.get("status") or "unknown",
+                            "phone": match.get("phone") or "",
+                            "name": match.get("name") or "",
+                            "error": match.get("lastError") or "",
+                        }
+            except Exception as ex:
+                gw = {"status": "unreachable", "phone": "", "name": "", "error": str(ex)[:180]}
+            logs = [dict(r) for r in conn.execute("SELECT id, phone, event_type, message, status, created_at FROM whatsapp_logs ORDER BY id DESC LIMIT 40").fetchall()]
+            return send_json(200, {
+                "ok": True,
+                "config": {
+                    "enabled": cfg["enabled"],
+                    "api_url": cfg["api_url"],
+                    "session_id": cfg["session_id"],
+                    "api_key_preview": preview,
+                },
+                "gateway": gw,
+                "logs": logs,
+            })
+
+        if clean_path == "api/admin/whatsapp/config" and method == "POST":
+            if not (has_permission(admin_user, "notifications.settings") or has_permission(admin_user, "settings.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied: settings.manage required"})
+            whatsapp_automation.ensure_tables(conn)
+            ts = now_iso()
+            updates = {
+                "whatsapp_enabled": "1" if body.get("enabled", True) else "0",
+                "whatsapp_api_url": str(body.get("api_url") or "").strip().rstrip("/"),
+                "whatsapp_session_id": str(body.get("session_id") or "").strip(),
+            }
+            new_key = str(body.get("api_key") or "").strip()
+            if new_key:
+                updates["whatsapp_api_key"] = new_key
+            for k, v in updates.items():
+                if not v and k != "whatsapp_enabled":
+                    continue
+                conn.execute(
+                    "INSERT INTO cms_settings (key, value_json, updated_by, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json, updated_by=excluded.updated_by, updated_at=excluded.updated_at",
+                    (k, json.dumps(v), admin_user["username"], ts),
+                )
+            log_audit(conn, admin_user["username"], "UPDATE_WHATSAPP_CONFIG", "whatsapp", "config", f"Updated WhatsApp settings (enabled={updates['whatsapp_enabled']})", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True})
+
+        if clean_path == "api/admin/whatsapp/test" and method == "POST":
+            if not (has_permission(admin_user, "notifications.create") or has_permission(admin_user, "settings.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied: notifications.create required"})
+            t_phone = str(body.get("phone") or "").strip()
+            t_msg = str(body.get("message") or "AR VISION Eye Care: Admin test message.").strip()
+            res = whatsapp_automation.send_whatsapp_message(conn, t_phone, t_msg, event_type="admin_test", async_send=False)
+            return send_json(200 if res.get("ok") else 400, res)
 
         return send_json(404, {"ok": False, "error": f"Unknown API endpoint: {clean_path}"})
     finally:

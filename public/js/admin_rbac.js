@@ -1,0 +1,507 @@
+(function () {
+  "use strict";
+
+  const TAB_PERMS = {
+    "tab-dashboard": ["dashboard.view"],
+    "tab-catalog": ["products.view", "catalog.manage"],
+    "tab-orders": ["orders.view", "shipping.manage", "finance.view"],
+    "tab-appointments": ["customers.view", "support.manage", "catalog.manage"],
+    "tab-customer-intel": ["customers.view", "crm.view"],
+    "tab-users": ["__super_admin__"],
+    "tab-finance": ["finance.view", "payments.view"],
+    "tab-shipping": ["shipping.view", "shipping.manage"],
+    "tab-support": ["crm.view", "support.manage"],
+    "tab-stores-coupons": ["offers.view", "ads.manage", "cms.edit"],
+    "tab-email-marketing": ["email.view", "email.manage"],
+    "tab-loyalty": ["customers.manage", "offers.view"],
+    "tab-ai-kb": ["ai.manage"],
+    "tab-ai-chats": ["crm.view", "support.manage", "ai.manage"],
+    "tab-ai-analytics": ["analytics.view", "ai.manage"],
+    "tab-ai-bi": ["analytics.view", "ai.manage"],
+    "tab-automations": ["email.manage", "notifications.view"],
+    "tab-whatsapp": ["notifications.view", "settings.manage"],
+    "tab-cms-pages": ["homepage.view", "cms.edit"],
+    "tab-homepage": ["homepage.view", "cms.edit"],
+    "tab-media": ["media.manage", "products.view", "banners.view"],
+    "tab-ads": ["banners.view", "ads.manage"],
+    "tab-versions": ["homepage.publish", "cms.publish"],
+    "tab-analytics": ["analytics.view", "reviews.view"],
+    "tab-backups": ["__super_admin__"],
+    "tab-settings": ["settings.manage", "settings.view"],
+    "tab-privacy": ["settings.manage", "__super_admin__"],
+    "tab-optical": ["frames.view", "lenses.view", "prescriptions.view", "catalog.manage"],
+  };
+
+  function authHeaders() {
+    const t = localStorage.getItem("ar_admin_token") || "";
+    return {
+      "Content-Type": "application/json",
+      Authorization: t ? "Bearer " + t : "",
+      "X-Admin-Token": t,
+    };
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getCurrentAdmin() {
+    try {
+      return JSON.parse(localStorage.getItem("ar_admin_user") || "null");
+    } catch {
+      return null;
+    }
+  }
+
+  function hasAnyPerm(admin, reqList) {
+    if (!admin) return false;
+    if (admin.role === "Super Admin") return true;
+    if (!reqList || !reqList.length) return true;
+    if (reqList.includes("__super_admin__")) return false;
+    const perms = new Set(admin.permissions || []);
+    return reqList.some((p) => perms.has(p));
+  }
+
+  function enforceSidebarVisibility() {
+    const admin = getCurrentAdmin();
+    if (!admin) return;
+    let firstAllowed = null;
+    let activeAllowed = true;
+    document.querySelectorAll(".sidebar-nav .nav-btn[data-tab]").forEach((btn) => {
+      const tabId = btn.getAttribute("data-tab");
+      const allowed = hasAnyPerm(admin, TAB_PERMS[tabId]);
+      btn.style.display = allowed ? "" : "none";
+      if (allowed && !firstAllowed) firstAllowed = tabId;
+      if (btn.classList.contains("active") && !allowed) activeAllowed = false;
+    });
+    if (!activeAllowed && firstAllowed) {
+      const targetBtn = document.querySelector(`.sidebar-nav .nav-btn[data-tab="${firstAllowed}"]`);
+      if (targetBtn) targetBtn.click();
+    }
+  }
+
+  function enhanceLoginScreen() {
+    const pwInput = document.getElementById("login-password");
+    if (pwInput && !document.getElementById("rbac-pw-toggle")) {
+      const wrap = pwInput.parentElement;
+      if (wrap) {
+        wrap.style.position = "relative";
+        const tog = document.createElement("button");
+        tog.type = "button";
+        tog.id = "rbac-pw-toggle";
+        tog.textContent = "Show";
+        tog.style.cssText = "position:absolute;right:10px;bottom:10px;background:none;border:0;color:#475569;font-size:12px;font-weight:700;cursor:pointer;";
+        tog.onclick = () => {
+          pwInput.type = pwInput.type === "password" ? "text" : "password";
+          tog.textContent = pwInput.type === "password" ? "Show" : "Hide";
+        };
+        wrap.appendChild(tog);
+      }
+    }
+
+    const loginBtn = document.getElementById("btn-login-submit") || document.querySelector("#login-screen button[type='submit'], #login-screen .btn-gold");
+    if (loginBtn && !document.getElementById("rbac-forgot-link")) {
+      const fLink = document.createElement("button");
+      fLink.type = "button";
+      fLink.id = "rbac-forgot-link";
+      fLink.textContent = "Forgot Password?";
+      fLink.style.cssText = "display:block;margin:10px auto 0;background:none;border:0;color:#64748b;font-size:12.5px;font-weight:600;text-decoration:underline;cursor:pointer;";
+      fLink.onclick = async () => {
+        const email = prompt("Enter your Admin Email or Username to receive a password reset link:");
+        if (!email) return;
+        const r = await fetch("/api/admin/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim() }),
+        });
+        const d = await r.json();
+        alert(d.message || "Reset instructions sent if account exists.");
+      };
+      loginBtn.parentElement.appendChild(fLink);
+    }
+
+    const qs = new URLSearchParams(window.location.search);
+    const invTok = qs.get("invite");
+    const rstTok = qs.get("reset");
+    if ((invTok || rstTok) && !document.getElementById("rbac-token-modal")) {
+      const isInv = !!invTok;
+      const modal = document.createElement("div");
+      modal.id = "rbac-token-modal";
+      modal.style.cssText = "position:fixed;inset:0;z-index:25000;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:16px;";
+      modal.innerHTML = `
+        <div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,0.28);">
+          <h2 style="margin:0 0 6px;font-size:20px;color:#131A26;">${isInv ? "Activate Staff Account" : "Reset Admin Password"}</h2>
+          <p style="margin:0 0 16px;font-size:13px;color:#64748b;">Create a strong password (minimum 6 characters).</p>
+          <input type="password" id="rbac-tok-pw1" class="form-control" placeholder="New Password" style="margin-bottom:10px;width:100%;" />
+          <input type="password" id="rbac-tok-pw2" class="form-control" placeholder="Confirm Password" style="margin-bottom:14px;width:100%;" />
+          <div id="rbac-tok-msg" style="font-size:12.5px;margin-bottom:10px;"></div>
+          <button type="button" id="rbac-tok-submit" class="btn btn-gold" style="width:100%;">${isInv ? "Activate & Save Password" : "Update Password"}</button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      document.getElementById("rbac-tok-submit").onclick = async () => {
+        const p1 = document.getElementById("rbac-tok-pw1").value;
+        const p2 = document.getElementById("rbac-tok-pw2").value;
+        const msg = document.getElementById("rbac-tok-msg");
+        if (p1.length < 6 || p1 !== p2) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "Passwords must match and be at least 6 characters.";
+          return;
+        }
+        const endpoint = isInv ? "/api/admin/accept-invite" : "/api/admin/reset-password";
+        const r = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: invTok || rstTok, password: p1 }),
+        });
+        const d = await r.json();
+        if (d.ok) {
+          alert(d.message || "Success! You can now log in.");
+          window.location.href = "/admin";
+        } else {
+          msg.style.color = "#dc2626";
+          msg.textContent = d.error || "Invalid or expired link.";
+        }
+      };
+    }
+  }
+
+  let _rbacData = { users: [], roles: [], modules: [], logs: [] };
+
+  async function loadRbacCenter() {
+    const panel = document.getElementById("tab-users");
+    if (!panel) return;
+    const admin = getCurrentAdmin();
+    if (!admin || admin.role !== "Super Admin") {
+      panel.innerHTML = `<div class="card" style="padding:32px;text-align:center;"><h3>403 — Access Restricted</h3><p>Only the primary Super Admin can manage staff accounts and permissions.</p></div>`;
+      return;
+    }
+
+    const [uRes, aRes] = await Promise.all([
+      fetch("/api/admin/users", { headers: authHeaders() }).then((r) => r.json()).catch(() => ({})),
+      fetch("/api/admin/rbac/audit", { headers: authHeaders() }).then((r) => r.json()).catch(() => ({})),
+    ]);
+    if (!uRes.ok) return;
+    _rbacData.users = uRes.users || [];
+    _rbacData.roles = uRes.roles || [];
+    _rbacData.modules = uRes.modules || [];
+    _rbacData.logs = aRes.logs || [];
+
+    renderRbacCenter(panel);
+  }
+
+  function renderRbacCenter(panel) {
+    panel.innerHTML = `
+      <div class="card" style="padding:22px;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:20px;">Staff Management &amp; Access Control (RBAC)</h2>
+            <p style="margin:0;color:#64748b;font-size:13px;">Create individual staff accounts, assign custom roles &amp; module permissions, suspend accounts, or audit activity.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="rbac-open-roles-btn">🛡️ Manage Custom Roles</button>
+            <button type="button" class="btn btn-gold" id="rbac-add-staff-btn">+ Add New Staff</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Staff Member</th>
+                <th>Department / Designation</th>
+                <th>Role</th>
+                <th>Permissions</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${_rbacData.users
+                .map((u) => {
+                  let pCount = 0;
+                  try {
+                    pCount = JSON.parse(u.permissions_json || "[]").length;
+                  } catch {}
+                  const st = u.status || "active";
+                  const stBg = st === "active" ? "#DCFCE7" : st === "pending_invitation" ? "#FEF3C7" : "#FEE2E2";
+                  const stCol = st === "active" ? "#166534" : st === "pending_invitation" ? "#92400E" : "#991B1B";
+                  return `
+                  <tr>
+                    <td>#${u.id}</td>
+                    <td>
+                      <strong>${esc(u.full_name || u.username)}</strong>
+                      ${u.is_primary_owner ? '<span style="background:#131A26;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;margin-left:4px;">OWNER</span>' : ""}
+                      <div style="font-size:12px;color:#64748b;">${esc(u.email || u.username)}</div>
+                    </td>
+                    <td>${esc(u.department || "General")}<div style="font-size:11.5px;color:#64748b;">${esc(u.designation || "")}</div></td>
+                    <td><strong>${esc(u.role)}</strong></td>
+                    <td>${u.role === "Super Admin" ? "Full Access" : `${pCount} perms`}</td>
+                    <td><span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:${stBg};color:${stCol};">${esc(st)}</span></td>
+                    <td style="font-size:12px;">${esc(u.last_login || "Never")}</td>
+                    <td>
+                      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11.5px;" data-edit-staff="${u.id}">Edit / Perms</button>
+                        ${!u.is_primary_owner ? `
+                          <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11.5px;" data-toggle-staff="${u.id}" data-cur-st="${esc(st)}">${st === "active" ? "Suspend" : "Activate"}</button>
+                          <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11.5px;" data-revoke-staff="${u.id}">Revoke</button>
+                          <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11.5px;color:#dc2626;" data-del-staff="${u.id}">Delete</button>
+                        ` : ""}
+                      </div>
+                    </td>
+                  </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="padding:22px;">
+        <h3 style="margin:0 0 12px;font-size:17px;">Admin Security &amp; Activity Audit Logs</h3>
+        <div style="overflow-x:auto;max-height:320px;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr><th>Time</th><th>Admin</th><th>Action</th><th>Module</th><th>Target</th><th>Summary</th></tr>
+            </thead>
+            <tbody>
+              ${_rbacData.logs
+                .map(
+                  (l) => `
+                <tr>
+                  <td style="font-size:11.5px;white-space:nowrap;">${esc(l.created_at)}</td>
+                  <td><strong>${esc(l.admin_username)}</strong></td>
+                  <td><span style="font-size:11.5px;font-weight:700;">${esc(l.action)}</span></td>
+                  <td>${esc(l.entity_type)}</td>
+                  <td>${esc(l.entity_id)}</td>
+                  <td style="font-size:12px;">${esc(l.details)}</td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    panel.querySelector("#rbac-add-staff-btn").onclick = () => openStaffModal(null);
+    panel.querySelector("#rbac-open-roles-btn").onclick = openRolesModal;
+    panel.querySelectorAll("[data-edit-staff]").forEach((b) => {
+      b.onclick = () => openStaffModal(_rbacData.users.find((x) => x.id === Number(b.getAttribute("data-edit-staff"))));
+    });
+    panel.querySelectorAll("[data-toggle-staff]").forEach((b) => {
+      b.onclick = async () => {
+        const uid = Number(b.getAttribute("data-toggle-staff"));
+        const cur = b.getAttribute("data-cur-st");
+        const act = cur === "active" ? "suspend" : "activate";
+        if (!confirm(`Are you sure you want to ${act} this staff account?`)) return;
+        await fetch("/api/admin/rbac/staff-status", { method: "POST", headers: authHeaders(), body: JSON.stringify({ id: uid, action: act }) });
+        loadRbacCenter();
+      };
+    });
+    panel.querySelectorAll("[data-revoke-staff]").forEach((b) => {
+      b.onclick = async () => {
+        const uid = Number(b.getAttribute("data-revoke-staff"));
+        await fetch("/api/admin/rbac/staff-status", { method: "POST", headers: authHeaders(), body: JSON.stringify({ id: uid, action: "revoke_sessions" }) });
+        alert("All active sessions for this staff member have been revoked.");
+      };
+    });
+    panel.querySelectorAll("[data-del-staff]").forEach((b) => {
+      b.onclick = async () => {
+        const uid = Number(b.getAttribute("data-del-staff"));
+        if (!confirm("Permanently delete this staff account?")) return;
+        await fetch("/api/admin/users", { method: "DELETE", headers: authHeaders(), body: JSON.stringify({ id: uid }) });
+        loadRbacCenter();
+      };
+    });
+  }
+
+  function buildMatrixHtml(selectedPerms) {
+    const pset = new Set(selectedPerms || []);
+    const allActs = ["view", "create", "edit", "delete", "publish", "approve", "export", "settings"];
+    return `
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <button type="button" class="btn btn-outline" id="rbac-mat-all" style="padding:4px 10px;font-size:12px;">Select All</button>
+        <button type="button" class="btn btn-outline" id="rbac-mat-clear" style="padding:4px 10px;font-size:12px;">Clear All</button>
+      </div>
+      <div style="overflow-x:auto;max-height:280px;border:1px solid #e2e8f0;border-radius:8px;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead style="background:#f8fafc;position:sticky;top:0;">
+            <tr>
+              <th style="text-align:left;padding:8px;">Module</th>
+              ${allActs.map((a) => `<th style="padding:6px;text-transform:capitalize;">${a}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${_rbacData.modules
+              .map(
+                (m) => `
+              <tr style="border-top:1px solid #f1f5f9;">
+                <td style="padding:7px 8px;font-weight:700;">${esc(m.label)}</td>
+                ${allActs
+                  .map((a) =>
+                    m.actions.includes(a)
+                      ? `<td style="text-align:center;padding:6px;"><input type="checkbox" class="rbac-perm-chk" value="${m.key}.${a}" ${pset.has(`${m.key}.${a}`) ? "checked" : ""} /></td>`
+                      : `<td style="text-align:center;color:#cbd5e1;">&mdash;</td>`
+                  )
+                  .join("")}
+              </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function openStaffModal(staff) {
+    const isEdit = !!staff;
+    let initPerms = [];
+    try {
+      initPerms = staff ? JSON.parse(staff.permissions_json || "[]") : JSON.parse((_rbacData.roles[0] || {}).permissions_json || "[]");
+    } catch {}
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "position:fixed;inset:0;z-index:26000;background:rgba(15,23,42,0.65);display:flex;align-items:center;justify-content:center;padding:16px;";
+    wrap.innerHTML = `
+      <div style="background:#fff;border-radius:16px;max-width:860px;width:100%;max-height:92vh;overflow-y:auto;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.28);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3 style="margin:0;">${isEdit ? "Edit Staff &amp; Permissions" : "Add New Staff Administrator"}</h3>
+          <button type="button" id="rbac-st-close" style="background:none;border:0;font-size:22px;cursor:pointer;">&times;</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px;">
+          <input id="rbac-st-name" class="form-control" placeholder="Full Name *" value="${esc(staff?.full_name || "")}" />
+          <input id="rbac-st-email" class="form-control" placeholder="Unique Email Address *" value="${esc(staff?.email || "")}" />
+          <input id="rbac-st-user" class="form-control" placeholder="Username *" value="${esc(staff?.username || "")}" />
+          <input id="rbac-st-dept" class="form-control" placeholder="Department (e.g. Sales, Optical)" value="${esc(staff?.department || "Operations")}" />
+          <input id="rbac-st-desig" class="form-control" placeholder="Job Designation" value="${esc(staff?.designation || "Staff Admin")}" />
+          <input id="rbac-st-phone" class="form-control" placeholder="Phone (Optional)" value="${esc(staff?.phone || "")}" />
+          <select id="rbac-st-role" class="form-control" ${staff?.is_primary_owner ? "disabled" : ""}>
+            ${staff?.role === "Super Admin" ? '<option value="Super Admin" selected>Super Admin</option>' : ""}
+            ${_rbacData.roles.map((r) => `<option value="${esc(r.name)}" ${staff?.role === r.name ? "selected" : ""}>${esc(r.name)}</option>`).join("")}
+          </select>
+          <input id="rbac-st-pass" type="password" class="form-control" placeholder="${isEdit ? "New Password (leave blank to keep)" : "Password (blank = send invite email)"}" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Module &amp; Action Permission Matrix</div>
+          ${buildMatrixHtml(initPerms)}
+        </div>
+        <div id="rbac-st-msg" style="font-size:12.5px;margin-bottom:10px;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn btn-outline" id="rbac-st-cancel">Cancel</button>
+          <button type="button" class="btn btn-gold" id="rbac-st-save">${isEdit ? "Save Staff &amp; Permissions" : "Create Staff / Send Invite"}</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    const close = () => wrap.remove();
+    wrap.querySelector("#rbac-st-close").onclick = close;
+    wrap.querySelector("#rbac-st-cancel").onclick = close;
+    wrap.querySelector("#rbac-mat-all").onclick = () => wrap.querySelectorAll(".rbac-perm-chk").forEach((c) => (c.checked = true));
+    wrap.querySelector("#rbac-mat-clear").onclick = () => wrap.querySelectorAll(".rbac-perm-chk").forEach((c) => (c.checked = false));
+    wrap.querySelector("#rbac-st-role").onchange = (e) => {
+      const r = _rbacData.roles.find((x) => x.name === e.target.value);
+      if (!r) return;
+      let rp = [];
+      try { rp = JSON.parse(r.permissions_json || "[]"); } catch {}
+      const rset = new Set(rp);
+      wrap.querySelectorAll(".rbac-perm-chk").forEach((c) => { c.checked = rset.has(c.value); });
+    };
+    wrap.querySelector("#rbac-st-save").onclick = async () => {
+      const perms = Array.from(wrap.querySelectorAll(".rbac-perm-chk:checked")).map((c) => c.value);
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          id: staff?.id || null,
+          full_name: wrap.querySelector("#rbac-st-name").value.trim(),
+          email: wrap.querySelector("#rbac-st-email").value.trim(),
+          username: wrap.querySelector("#rbac-st-user").value.trim() || wrap.querySelector("#rbac-st-email").value.trim(),
+          department: wrap.querySelector("#rbac-st-dept").value.trim(),
+          designation: wrap.querySelector("#rbac-st-desig").value.trim(),
+          phone: wrap.querySelector("#rbac-st-phone").value.trim(),
+          role: wrap.querySelector("#rbac-st-role").value,
+          password: wrap.querySelector("#rbac-st-pass").value,
+          permissions: perms,
+        }),
+      });
+      const d = await res.json();
+      if (!d.ok) {
+        wrap.querySelector("#rbac-st-msg").style.color = "#dc2626";
+        wrap.querySelector("#rbac-st-msg").textContent = d.error || "Save failed";
+        return;
+      }
+      close();
+      loadRbacCenter();
+    };
+  }
+
+  function openRolesModal() {
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "position:fixed;inset:0;z-index:26000;background:rgba(15,23,42,0.65);display:flex;align-items:center;justify-content:center;padding:16px;";
+    wrap.innerHTML = `
+      <div style="background:#fff;border-radius:16px;max-width:820px;width:100%;max-height:92vh;overflow-y:auto;padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3 style="margin:0;">Create / Edit Custom Role</h3>
+          <button type="button" id="rbac-rl-close" style="background:none;border:0;font-size:22px;cursor:pointer;">&times;</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+          <input id="rbac-rl-name" class="form-control" placeholder="Role Name (e.g. Store Supervisor)" />
+          <input id="rbac-rl-desc" class="form-control" placeholder="Role Description" />
+        </div>
+        ${buildMatrixHtml([])}
+        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;">
+          <input type="checkbox" id="rbac-rl-apply" checked />
+          <span>Update permissions for all existing staff assigned to this role</span>
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+          <button type="button" class="btn btn-outline" id="rbac-rl-cancel">Close</button>
+          <button type="button" class="btn btn-gold" id="rbac-rl-save">Save Custom Role</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    const close = () => wrap.remove();
+    wrap.querySelector("#rbac-rl-close").onclick = close;
+    wrap.querySelector("#rbac-rl-cancel").onclick = close;
+    wrap.querySelector("#rbac-mat-all").onclick = () => wrap.querySelectorAll(".rbac-perm-chk").forEach((c) => (c.checked = true));
+    wrap.querySelector("#rbac-mat-clear").onclick = () => wrap.querySelectorAll(".rbac-perm-chk").forEach((c) => (c.checked = false));
+    wrap.querySelector("#rbac-rl-save").onclick = async () => {
+      const perms = Array.from(wrap.querySelectorAll(".rbac-perm-chk:checked")).map((c) => c.value);
+      const res = await fetch("/api/admin/rbac/roles", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          name: wrap.querySelector("#rbac-rl-name").value.trim(),
+          description: wrap.querySelector("#rbac-rl-desc").value.trim(),
+          permissions: perms,
+          apply_to_staff: wrap.querySelector("#rbac-rl-apply").checked,
+        }),
+      });
+      const d = await res.json();
+      if (!d.ok) return alert(d.error || "Failed to save role");
+      close();
+      loadRbacCenter();
+    };
+  }
+
+  function initRbacAdmin() {
+    enhanceLoginScreen();
+    enforceSidebarVisibility();
+    setInterval(enforceSidebarVisibility, 1200);
+    const usersNav = document.querySelector('.sidebar-nav .nav-btn[data-tab="tab-users"]');
+    if (usersNav) {
+      usersNav.addEventListener("click", () => setTimeout(loadRbacCenter, 80));
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initRbacAdmin);
+  } else {
+    initRbacAdmin();
+  }
+})();
