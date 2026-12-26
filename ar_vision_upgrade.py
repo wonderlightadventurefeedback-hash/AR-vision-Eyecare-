@@ -786,7 +786,6 @@ def send_signup_email_otp(conn, email, full_name, signup_payload=None):
     except Exception as ex:
         return {"ok": False, "error": f"Email delivery error: {ex}"}
 
-    otp_token = _sign_otp_token(conn, email_addr, otp_code, exp_ts, wa_otp_code)
     wa_sent = False
     if wa_mobile and wa_otp_code:
         try:
@@ -807,12 +806,21 @@ def send_signup_email_otp(conn, email, full_name, signup_payload=None):
         except Exception:
             wa_sent = False
 
+    if not wa_sent and "wa_otp_code" in payload_obj:
+        payload_obj.pop("wa_otp_code", None)
+        cur.execute(
+            "UPDATE email_otp_verifications SET payload_json=? WHERE email=? AND otp_code=?",
+            (json.dumps(payload_obj), email_addr, otp_code),
+        )
+        conn.commit()
+
+    otp_token = _sign_otp_token(conn, email_addr, otp_code, exp_ts, wa_otp_code if wa_sent else "")
     return {
         "ok": True,
         "otp_token": otp_token,
         "whatsapp_sent": wa_sent,
-        "require_wa_otp": bool(wa_otp_code),
-        "message": f"6-digit Email OTP sent to {email_addr}" + (f" and 6-digit WhatsApp OTP sent to {wa_mobile}" if wa_sent else "") + ". Please check your Inbox and WhatsApp.",
+        "require_wa_otp": bool(wa_sent and wa_otp_code),
+        "message": f"6-digit Email OTP sent to {email_addr}" + (f" and 6-digit WhatsApp OTP sent to {wa_mobile}" if wa_sent else "") + ". Please check your Inbox" + (" and WhatsApp." if wa_sent else " and Spam folder."),
     }
 
 

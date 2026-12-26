@@ -1071,9 +1071,14 @@
             return window.LK.toast(data.error || "Could not send verification OTP.");
           }
           const mobileLbl = document.getElementById("lk-reg-otp-mobile-label");
+          const waWrap = document.getElementById("lk-reg-wa-otp-capsules");
+          const waSub = waWrap ? waWrap.previousElementSibling : null;
           window._arvOtpToken = data.otp_token || "";
+          window._arvRequireWaOtp = !!data.require_wa_otp;
           if (emailLbl) emailLbl.textContent = email;
           if (mobileLbl) mobileLbl.textContent = mobile;
+          if (waWrap) waWrap.style.display = window._arvRequireWaOtp ? "flex" : "none";
+          if (waSub) waSub.style.display = window._arvRequireWaOtp ? "block" : "none";
           if (otpBox) otpBox.style.display = "flex";
           if (otpStatus) {
             otpStatus.innerHTML = "";
@@ -1121,11 +1126,11 @@
           const waOtp = Array.from(waOtpCapInputs).map((i) => i.value.trim()).join("");
           const otpStatus = document.getElementById("lk-reg-otp-status");
           const displayName = (fname + " " + lname).trim() || uname;
-          if (!/^\d{6}$/.test(otp) || !/^\d{6}$/.test(waOtp)) {
+          if (!/^\d{6}$/.test(otp) || (window._arvRequireWaOtp && !/^\d{6}$/.test(waOtp))) {
             if (otpStatus) {
-              otpStatus.innerHTML = `<span class="arv-otp-err">✕ Enter both 6-digit Email OTP &amp; WhatsApp OTP</span>`;
+              otpStatus.innerHTML = `<span class="arv-otp-err">✕ Enter ${window._arvRequireWaOtp ? "both 6-digit Email OTP &amp; WhatsApp OTP" : "the 6-digit Email OTP"}</span>`;
             }
-            return window.LK.toast("Please enter both 6-digit Email OTP and WhatsApp OTP.");
+            return window.LK.toast(window._arvRequireWaOtp ? "Please enter both 6-digit Email OTP and WhatsApp OTP." : "Please enter the 6-digit Email OTP.");
           }
           try {
             const res = await fetch("/api/public/signup-verify-otp", {
