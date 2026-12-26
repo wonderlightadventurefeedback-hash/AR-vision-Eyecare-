@@ -6,8 +6,8 @@ import urllib.request
 import urllib.error
 
 DEFAULT_WHATSAPP_API_KEY = "owa_k1_99c76f2544fc8b27e90f27ff618d379f30045c5defbe2c2280c5f20e2d09c398"
-DEFAULT_WHATSAPP_BASE_URL = "http://localhost:2785"
-DEFAULT_WHATSAPP_SESSION_ID = "fa8147af-86a9-4383-81cc-0f5edb0c2d9c"
+DEFAULT_WHATSAPP_BASE_URL = "https://whatsapp-automation-kcjm.onrender.com"
+DEFAULT_WHATSAPP_SESSION_ID = "f4c6526f-e8d6-4a80-aae5-ba757b7fa1d7"
 
 
 def _now_iso():
@@ -42,10 +42,15 @@ def ensure_tables(conn):
                 "INSERT INTO cms_settings (key, value_json, updated_by, updated_at) VALUES (?, ?, 'system', ?)",
                 (k, json.dumps(v), ts),
             )
-        elif k == "whatsapp_api_url" and "openwhatsapp.io" in str(row["value_json"]):
+        elif k == "whatsapp_api_url" and ("openwhatsapp.io" in str(row["value_json"]) or "localhost:2785" in str(row["value_json"])):
             conn.execute(
                 "UPDATE cms_settings SET value_json=?, updated_at=? WHERE key=?",
                 (json.dumps(DEFAULT_WHATSAPP_BASE_URL), ts, k),
+            )
+        elif k == "whatsapp_session_id" and "fa8147af-86a9-4383-81cc-0f5edb0c2d9c" in str(row["value_json"]):
+            conn.execute(
+                "UPDATE cms_settings SET value_json=?, updated_at=? WHERE key=?",
+                (json.dumps(DEFAULT_WHATSAPP_SESSION_ID), ts, k),
             )
     conn.commit()
 
@@ -62,12 +67,15 @@ def get_config(conn):
         except Exception:
             cfg[r["key"]] = r["value_json"]
     base_url = str(os.environ.get("OWA_WHATSAPP_API_URL") or cfg.get("whatsapp_api_url") or DEFAULT_WHATSAPP_BASE_URL).rstrip("/")
-    if "openwhatsapp.io" in base_url:
+    if "openwhatsapp.io" in base_url or "localhost:2785" in base_url:
         base_url = DEFAULT_WHATSAPP_BASE_URL
+    sess_id = str(os.environ.get("OWA_WHATSAPP_SESSION_ID") or cfg.get("whatsapp_session_id") or DEFAULT_WHATSAPP_SESSION_ID)
+    if sess_id == "fa8147af-86a9-4383-81cc-0f5edb0c2d9c":
+        sess_id = DEFAULT_WHATSAPP_SESSION_ID
     return {
         "api_key": os.environ.get("OWA_WHATSAPP_API_KEY") or cfg.get("whatsapp_api_key") or DEFAULT_WHATSAPP_API_KEY,
         "api_url": base_url,
-        "session_id": os.environ.get("OWA_WHATSAPP_SESSION_ID") or cfg.get("whatsapp_session_id") or DEFAULT_WHATSAPP_SESSION_ID,
+        "session_id": sess_id,
         "enabled": str(cfg.get("whatsapp_enabled") or "1") == "1",
     }
 
