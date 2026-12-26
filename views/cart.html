@@ -213,9 +213,10 @@
         <p style="margin:0 0 20px 0;font-size:13px;color:#64748b;">Enter delivery destination to finalize order</p>
 
         <div class="lk-form-row-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
-          <input type="text" id="chk-name" placeholder="Full Name" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
-          <input type="text" id="chk-phone" placeholder="Mobile Number" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+          <input type="text" id="chk-name" placeholder="Full Name *" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+          <input type="tel" id="chk-phone" placeholder="Mobile / WhatsApp Number *" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
         </div>
+        <input type="email" id="chk-email" placeholder="Email ID (for Invoice &amp; Order Updates) *" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;margin-bottom:12px;" />
         <input type="text" id="chk-address" placeholder="Flat / House No. / Street Address" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;margin-bottom:12px;" />
         <div class="lk-form-row-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
           <input type="text" id="chk-city" placeholder="City" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
@@ -587,6 +588,17 @@
         return;
       }
       updateAdvanceBreakdown();
+      try {
+        const u = window.LK && window.LK.getUser ? window.LK.getUser() : {};
+        if (u && u.loggedIn) {
+          const nm = document.getElementById("chk-name");
+          const ph = document.getElementById("chk-phone");
+          const em = document.getElementById("chk-email");
+          if (nm && !nm.value && u.name) nm.value = u.name;
+          if (ph && !ph.value && (u.phone || u.mobile) && !String(u.phone || "").startsWith("@")) ph.value = u.phone || u.mobile;
+          if (em && !em.value && u.email) em.value = u.email;
+        }
+      } catch {}
       checkoutModal.classList.add("open");
     };
     document.getElementById("lk-checkout-close").onclick = () => {
@@ -600,6 +612,21 @@
       const cartItems = window.LK.getCart();
       if (!cartItems || cartItems.length === 0) return;
 
+      const chkName = (document.getElementById("chk-name")?.value || "").trim();
+      const chkPhone = (document.getElementById("chk-phone")?.value || "").trim();
+      const chkEmail = (document.getElementById("chk-email")?.value || "").trim();
+      const chkAddr = (document.getElementById("chk-address")?.value || "").trim();
+      const chkCity = (document.getElementById("chk-city")?.value || "").trim();
+      const chkPin = (document.getElementById("chk-pin")?.value || "").trim();
+      const loggedUser = window.LK.getUser ? window.LK.getUser() : {};
+      const finalName = chkName || (loggedUser && loggedUser.name) || "";
+      const finalPhone = chkPhone || (loggedUser && (loggedUser.mobile || (loggedUser.phone && !String(loggedUser.phone).startsWith("@") ? loggedUser.phone : ""))) || "";
+      const finalEmail = chkEmail || (loggedUser && loggedUser.email) || "";
+      if (!finalName || !finalPhone || !finalEmail || !chkAddr || !chkPin) {
+        window.LK.toast("Please fill in Full Name, Mobile Number, Email ID, Address, and PIN Code.");
+        return;
+      }
+
       const payEl = document.querySelector("input[name='payment_method']:checked");
       const advInfo = updateAdvanceBreakdown();
       const payMethodRaw = payEl ? payEl.value : "online";
@@ -607,7 +634,6 @@
       placeBtn.disabled = true;
       placeBtn.style.opacity = "0.7";
       try {
-        const loggedUser = window.LK.getUser ? window.LK.getUser() : {};
         const res = await fetch("/api/public/orders", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -617,12 +643,12 @@
             session_id: sessionStorage.getItem("ar_vision_session_id") || localStorage.getItem("ar_vision_visitor_id") || "",
             customer_id: loggedUser && loggedUser.loggedIn ? (loggedUser.id || null) : null,
             customer_username: loggedUser && loggedUser.loggedIn ? (loggedUser.username || loggedUser.name || "") : "",
-            email: loggedUser && loggedUser.loggedIn ? (loggedUser.email || "") : "",
-            customer_name: document.getElementById("chk-name").value.trim() || (loggedUser && loggedUser.name) || "Customer",
-            phone: document.getElementById("chk-phone").value.trim(),
-            address: document.getElementById("chk-address").value.trim(),
-            city: document.getElementById("chk-city").value.trim(),
-            pincode: document.getElementById("chk-pin").value.trim(),
+            email: finalEmail,
+            customer_name: finalName,
+            phone: finalPhone,
+            address: chkAddr,
+            city: chkCity,
+            pincode: chkPin,
             payment_method: payLabel,
             advance_percent: advInfo.pct,
             paid_now_amount: advInfo.payNow,
