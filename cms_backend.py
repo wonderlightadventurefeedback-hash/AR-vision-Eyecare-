@@ -20,6 +20,7 @@ import privacy_consent
 import optical_customization
 import whatsapp_automation
 import admin_rbac
+import optical_billing_desk
 
 import shutil
 
@@ -5327,6 +5328,463 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             t_msg = str(body.get("message") or "AR VISION Eye Care: Admin test message.").strip()
             res = whatsapp_automation.send_whatsapp_message(conn, t_phone, t_msg, event_type="admin_test", async_send=False)
             return send_json(200 if res.get("ok") else 400, res)
+
+        if clean_path == "api/admin/whatsapp/toggle" and method == "POST":
+            if not admin_rbac.is_super_admin(admin_user):
+                return send_json(403, {"ok": False, "error": "Forbidden: Only the Main Administrator (Super Admin) can toggle WhatsApp CRM."})
+            whatsapp_automation.ensure_tables(conn)
+            cfg = whatsapp_automation.get_config(conn)
+            if "enabled" in body:
+                new_enabled = bool(body.get("enabled"))
+            else:
+                new_enabled = not bool(cfg.get("enabled"))
+            val_str = "1" if new_enabled else "0"
+            ts = now_iso()
+            conn.execute(
+                "INSERT INTO cms_settings (key, value_json, updated_by, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json, updated_by=excluded.updated_by, updated_at=excluded.updated_at",
+                ("whatsapp_enabled", json.dumps(val_str), admin_user["username"], ts),
+            )
+            log_audit(conn, admin_user["username"], "TOGGLE_WHATSAPP_CRM", "whatsapp", "whatsapp_enabled", f"Main Admin turned WhatsApp CRM {'ON' if new_enabled else 'OFF'} in real time", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True, "enabled": new_enabled})
+
+        if clean_path == "api/admin/crm/contacts" and method == "GET":
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "crm.view") or has_permission(admin_user, "notifications.view") or has_permission(admin_user, "email.view")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            contacts = {}
+            def _add_contact(name, phone, email, source, dt):
+                p = re.sub(r"\D", "", str(phone or ""))
+                if len(p) > 10:
+                    p = p[-10:]
+                em = str(email or "").strip().lower()
+                key = p or em or str(name or "").strip().lower()
+                if not key:
+                    return
+                if key not in contacts:
+                    contacts[key] = {"name": str(name or "Customer").strip(), "whatsapp_number": str(phone or "").strip(), "email": em, "source": source, "last_activity": str(dt or "")[:10]}
+                else:
+                    if not contacts[key]["whatsapp_number"] and phone:
+                        contacts[key]["whatsapp_number"] = str(phone).strip()
+                    if not contacts[key]["email"] and em:
+                        contacts[key]["email"] = em
+
+            for r in conn.execute("SELECT full_name, mobile, email, created_at FROM customers ORDER BY id DESC LIMIT 300").fetchall():
+                _add_contact(r["full_name"], r["mobile"], r["email"], "Customer Account", r["created_at"])
+            for r in conn.execute("SELECT customer_name, phone, created_at FROM orders ORDER BY id DESC LIMIT 300").fetchall():
+                _add_contact(r["customer_name"], r["phone"], "", "Store Order", r["created_at"])
+            try:
+                for r in conn.execute("SELECT customer_name, whatsapp_number, email, created_at FROM billing_invoices ORDER BY id DESC LIMIT 300").fetchall():
+                    _add_contact(r["customer_name"], r["whatsapp_number"], r["email"], "Billing Desk", r["created_at"])
+            except Exception:
+                pass
+            return send_json(200, {"ok": True, "contacts": list(contacts.values())})
+
+        if clean_path == "api/admin/crm/broadcast" and method == "POST":
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "notifications.create") or has_permission(admin_user, "email.manage") or has_permission(admin_user, "crm.create")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            recipients = body.get("recipients") or []
+            subject = str(body.get("subject") or "Special Offer from AR VISION Eye Care").strip()
+            message = str(body.get("message") or "").strip()
+            coupon = str(body.get("coupon_code") or "").strip()
+            channels = body.get("channels") or ["whatsapp", "email"]
+            if not recipients or not message:
+                return send_json(400, {"ok": False, "error": "At least one recipient and a message are required."})
+            wa_queued = 0
+            wa_failed = 0
+            email_sent = 0
+            email_failed = 0
+            import html as _html_mod
+            for rec in recipients:
+                cname = str(rec.get("name") or "Customer").strip()
+                cphone = str(rec.get("whatsapp_number") or "").strip()
+                cemail = str(rec.get("email") or "").strip()
+                full_msg = f"Hello {cname},\n\n{message}"
+                if coupon:
+                    full_msg += f"\n\nUse Offer Code: *{coupon}*"
+                full_msg += "\n\nVisit: https://arvisioneyecare.vercel.app\n— AR VISION Eye Care"
+                if "whatsapp" in channels and cphone:
+                    wr = whatsapp_automation.send_whatsapp_message(conn, cphone, full_msg, event_type="crm_offer_broadcast", async_send=True)
+                    if wr.get("ok"):
+                        wa_queued += 1
+                    else:
+                        wa_failed += 1
+                if "email" in channels and cemail and "@" in cemail:
+                    try:
+                        er = email_marketing.dispatch_single_email(
+                            conn,
+                            cname,
+                            cemail,
+                            {
+                                "subject": subject,
+                                "headline": subject,
+                                "body_html": (
+                                    f"<p>Hello {_html_mod.escape(cname)},</p>"
+                                    f"<p>{_html_mod.escape(message).replace(chr(10), '<br/>')}</p>"
+                                    + (f"<p style='padding:10px 14px;background:#fef3c7;border-radius:8px;display:inline-block;'><strong>Offer Code: {_html_mod.escape(coupon)}</strong></p>" if coupon else "")
+                                    + "<p><a href='https://arvisioneyecare.vercel.app'>Shop AR VISION Eye Care</a></p>"
+                                ),
+                                "email_class": "promotional",
+                            },
+                        )
+                        if er and er.get("ok"):
+                            email_sent += 1
+                        else:
+                            email_failed += 1
+                    except Exception:
+                        email_failed += 1
+            log_audit(conn, admin_user["username"], "CRM_BROADCAST", "crm", "broadcast", f"Sent CRM offer/update '{subject}' (WA queued={wa_queued}, Email sent={email_sent})", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True, "whatsapp_queued": wa_queued, "whatsapp_failed": wa_failed, "email_sent": email_sent, "email_failed": email_failed})
+
+        if clean_path == "api/admin/buildesk/resend-invoice" and method == "POST":
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "orders.view") or has_permission(admin_user, "finance.view") or has_permission(admin_user, "payments.view")):
+                return send_json(403, {"ok": False, "error": "Permission denied: orders.view or finance.view required"})
+            ord_num = str(body.get("order_number") or "").strip()
+            channel = str(body.get("channel") or "both").strip().lower()
+            if not ord_num:
+                return send_json(400, {"ok": False, "error": "order_number is required"})
+            row = conn.execute("SELECT * FROM orders WHERE order_number=?", (ord_num,)).fetchone()
+            if not row:
+                return send_json(404, {"ok": False, "error": f"Order {ord_num} not found"})
+            ord_dict = dict(row)
+            cname = ord_dict.get("customer_name") or "Customer"
+            cemail = str(ord_dict.get("customer_email") or "").strip()
+            cphone = str(ord_dict.get("phone") or "").strip()
+            total_amt = float(ord_dict.get("total_amount") or 0)
+            email_sent = False
+            wa_sent = False
+            wa_err = ""
+            if channel in ("both", "email") and cemail:
+                try:
+                    inv_body = ar_vision_upgrade.generate_sales_invoice_html(ord_dict, standalone=False)
+                    email_marketing.dispatch_single_email(
+                        conn,
+                        cname,
+                        cemail,
+                        {
+                            "subject": f"Sales Invoice {ord_num} | AR VISION Eye Care",
+                            "headline": f"Bill of Supply — Invoice {ord_num}",
+                            "body_html": inv_body,
+                            "email_class": "transactional",
+                        },
+                    )
+                    email_sent = True
+                except Exception:
+                    email_sent = False
+            if channel in ("both", "whatsapp") and cphone:
+                try:
+                    inv_pdf = ar_vision_upgrade.generate_sales_invoice_pdf_bytes(ord_dict)
+                    inv_b64 = "data:application/pdf;base64," + base64.b64encode(inv_pdf).decode("ascii")
+                    wa_res = whatsapp_automation.send_whatsapp_document(
+                        conn,
+                        cphone,
+                        inv_b64,
+                        f"Invoice_{ord_num}.pdf",
+                        caption=f"AR VISION Eye Care — Official Bill Invoice {ord_num} (₹{int(round(total_amt))})",
+                        event_type="buildesk_invoice_pdf",
+                        async_send=False,
+                    )
+                    wa_sent = bool(wa_res.get("ok"))
+                    if not wa_sent:
+                        wa_err = str(wa_res.get("error") or "")
+                except Exception as ex:
+                    wa_err = str(ex)
+            log_audit(conn, admin_user["username"], "BUILDESK_RESEND_INVOICE", "buildesk", ord_num, f"Resent invoice {ord_num} via {channel} (email={email_sent}, whatsapp={wa_sent})", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True, "order_number": ord_num, "email_sent": email_sent, "whatsapp_sent": wa_sent, "whatsapp_error": wa_err})
+
+        # Optical Billing Desk, POS & Invoice Template Management
+        if clean_path == "api/admin/billing/config" and method == "GET":
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "billing_desk.view") or has_permission(admin_user, "orders.view") or has_permission(admin_user, "finance.view")):
+                return send_json(403, {"ok": False, "error": "Permission denied: billing_desk.view required"})
+            optical_billing_desk.ensure_tables(conn)
+            cfg = optical_billing_desk.get_billing_config(conn)
+            prods = load_catalog()
+            today_str = datetime.datetime.now().strftime("%Y-%m-%d")
+            rows = [dict(r) for r in conn.execute("SELECT grand_total, amount_paid, balance_due, payment_status, invoice_status, created_at FROM billing_invoices").fetchall()]
+            today_rows = [r for r in rows if str(r.get("created_at") or "").startswith(today_str) and r.get("invoice_status") != "Cancelled"]
+            stats = {
+                "today_bills": len(today_rows),
+                "today_sales": round(sum(float(r.get("grand_total") or 0) for r in today_rows), 2),
+                "total_paid": round(sum(float(r.get("amount_paid") or 0) for r in rows if r.get("invoice_status") != "Cancelled"), 2),
+                "pending_amount": round(sum(float(r.get("balance_due") or 0) for r in rows if r.get("invoice_status") not in ("Cancelled", "Refunded")), 2),
+                "total_invoices": len(rows),
+                "cancelled_bills": sum(1 for r in rows if r.get("invoice_status") == "Cancelled"),
+            }
+            return send_json(200, {"ok": True, "config": cfg, "products": prods, "stats": stats})
+
+        if clean_path == "api/admin/billing/customers" and method == "GET":
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "billing_desk.view") or has_permission(admin_user, "customers.view")):
+                return send_json(403, {"ok": False, "error": "Permission denied: billing_desk.view required"})
+            qs = urllib.parse.parse_qs(query_string or "")
+            q = (qs.get("q") or [""])[0].strip().lower()
+            out = []
+            seen = set()
+            for r in conn.execute("SELECT id, full_name, email, mobile FROM customers ORDER BY id DESC LIMIT 200").fetchall():
+                d = dict(r)
+                hay = f"{d.get('full_name','')} {d.get('mobile','')} {d.get('email','')}".lower()
+                if not q or q in hay:
+                    key = (d.get("mobile") or d.get("email") or d.get("full_name") or "").lower()
+                    if key and key not in seen:
+                        seen.add(key)
+                        out.append({"customer_id": d["id"], "full_name": d.get("full_name",""), "whatsapp_number": d.get("mobile",""), "mobile_number": d.get("mobile",""), "email": d.get("email",""), "address": "", "city": "", "state": "", "pincode": ""})
+            for r in conn.execute("SELECT customer_name, phone, address, city, pincode FROM orders ORDER BY id DESC LIMIT 200").fetchall():
+                d = dict(r)
+                hay = f"{d.get('customer_name','')} {d.get('phone','')}".lower()
+                if not q or q in hay:
+                    key = (d.get("phone") or d.get("customer_name") or "").lower()
+                    if key and key not in seen:
+                        seen.add(key)
+                        out.append({"customer_id": 0, "full_name": d.get("customer_name",""), "whatsapp_number": d.get("phone",""), "mobile_number": d.get("phone",""), "email": "", "address": d.get("address",""), "city": d.get("city",""), "state": "", "pincode": d.get("pincode","")})
+            return send_json(200, {"ok": True, "customers": out[:40]})
+
+        if clean_path == "api/admin/billing/invoices" and method == "GET":
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "billing_desk.view") or has_permission(admin_user, "billing_desk.history") or has_permission(admin_user, "orders.view")):
+                return send_json(403, {"ok": False, "error": "Permission denied: billing_desk.view required"})
+            optical_billing_desk.ensure_tables(conn)
+            qs = urllib.parse.parse_qs(query_string or "")
+            q = (qs.get("q") or [""])[0].strip().lower()
+            st_f = (qs.get("status") or [""])[0].strip()
+            pay_f = (qs.get("payment_status") or [""])[0].strip()
+            d_from = (qs.get("date_from") or [""])[0].strip()
+            d_to = (qs.get("date_to") or [""])[0].strip()
+            rows = [dict(r) for r in conn.execute("SELECT * FROM billing_invoices ORDER BY id DESC LIMIT 300").fetchall()]
+            filtered = []
+            for r in rows:
+                if st_f and r.get("invoice_status") != st_f:
+                    continue
+                if pay_f and r.get("payment_status") != pay_f:
+                    continue
+                cdate = str(r.get("created_at") or "")[:10]
+                if d_from and cdate < d_from:
+                    continue
+                if d_to and cdate > d_to:
+                    continue
+                if q:
+                    hay = f"{r.get('invoice_number','')} {r.get('customer_name','')} {r.get('whatsapp_number','')} {r.get('email','')} {r.get('items_json','')}".lower()
+                    if q not in hay:
+                        continue
+                filtered.append(r)
+            return send_json(200, {"ok": True, "invoices": filtered})
+
+        if clean_path == "api/admin/billing/calculate" and method == "POST":
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "billing_desk.create")):
+                return send_json(403, {"ok": False, "error": "Permission denied: billing_desk.create required"})
+            optical_billing_desk.ensure_tables(conn)
+            allow_override = admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "billing_desk.edit_pricing")
+            calc = optical_billing_desk.compute_invoice_totals(conn, body, load_catalog(), allow_price_override=allow_override)
+            return send_json(200, {"ok": True, "calculation": calc})
+
+        if clean_path == "api/admin/billing/invoices" and method == "POST":
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "billing_desk.create")):
+                return send_json(403, {"ok": False, "error": "Permission denied: billing_desk.create required"})
+            optical_billing_desk.ensure_tables(conn)
+            cname = str(body.get("customer_name") or "").strip()
+            wa_num = str(body.get("whatsapp_number") or body.get("mobile_number") or "").strip()
+            mob_num = str(body.get("mobile_number") or wa_num).strip()
+            cemail = str(body.get("email") or "").strip()
+            if not cname or not wa_num:
+                return send_json(400, {"ok": False, "error": "Customer Full Name and WhatsApp Number are required."})
+            if not body.get("items"):
+                return send_json(400, {"ok": False, "error": "At least one product must be added to the bill."})
+
+            inv_status = str(body.get("invoice_status") or "Completed").strip()
+            if inv_status not in ("Draft", "Completed"):
+                inv_status = "Completed"
+            if inv_status == "Completed" and not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "billing_desk.complete")):
+                return send_json(403, {"ok": False, "error": "Permission denied: billing_desk.complete required"})
+
+            prods = load_catalog()
+            allow_override = admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "billing_desk.edit_pricing")
+            calc = optical_billing_desk.compute_invoice_totals(conn, body, prods, allow_price_override=allow_override)
+
+            # Stock validation for catalog products when completing bill
+            if inv_status == "Completed":
+                prod_map = {str(p.get("id") or ""): p for p in prods}
+                for it in calc["items"]:
+                    pid = it["product_id"]
+                    if pid and pid in prod_map:
+                        avail = int(prod_map[pid].get("stock") or 0)
+                        if avail < it["qty"] and not (admin_rbac.is_super_admin(admin_user) and body.get("allow_stock_override")):
+                            return send_json(400, {"ok": False, "error": f"Insufficient stock for {it['name']} (available: {avail}, requested: {it['qty']})"})
+
+            inv_no = optical_billing_desk.next_invoice_number(conn)
+            ts = now_iso()
+            grand_total = calc["grand_total"]
+            amt_paid = round(max(0.0, float(body.get("amount_paid") if body.get("amount_paid") is not None else grand_total)), 2)
+            if amt_paid > grand_total:
+                amt_paid = grand_total
+            bal_due = round(max(0.0, grand_total - amt_paid), 2)
+            pay_status = "Paid" if bal_due <= 0.01 and amt_paid > 0 else ("Partial" if amt_paid > 0 else "Unpaid")
+            if grand_total == 0:
+                pay_status = "Paid"
+
+            stock_deducted = 0
+            if inv_status == "Completed":
+                prod_map = {str(p.get("id") or ""): p for p in prods}
+                changed = False
+                for it in calc["items"]:
+                    pid = it["product_id"]
+                    if pid and pid in prod_map:
+                        prod_map[pid]["stock"] = max(0, int(prod_map[pid].get("stock") or 0) - it["qty"])
+                        changed = True
+                        conn.execute(
+                            "INSERT INTO billing_stock_movements (invoice_number, product_id, sku, product_name, qty_change, reason, actor, created_at) VALUES (?, ?, ?, ?, ?, 'Billing Desk Sale', ?, ?)",
+                            (inv_no, pid, it["sku"], it["name"], -int(it["qty"]), admin_user["username"], ts),
+                        )
+                if changed:
+                    save_catalog(prods)
+                stock_deducted = 1
+
+            # Create customer if new (dedup by mobile or email)
+            cust_id = int(body.get("customer_id") or 0)
+            if not cust_id:
+                existing_c = conn.execute("SELECT id FROM customers WHERE mobile=? OR (email!='' AND email=?)", (mob_num, cemail)).fetchone()
+                if existing_c:
+                    cust_id = existing_c["id"]
+                else:
+                    uname = re.sub(r"[^a-z0-9]", "", cname.lower())[:12] + "_" + uuid.uuid4().hex[:4]
+                    cur_c = conn.execute(
+                        "INSERT INTO customers (username, full_name, email, mobile, gender, whatsapp_optin, total_orders, status, created_at) VALUES (?, ?, ?, ?, '', 1, 1, 'active', ?)",
+                        (uname, cname, cemail, mob_num, ts),
+                    )
+                    cust_id = cur_c.lastrowid
+
+            rx_data = body.get("prescriptions") or {}
+            conn.execute(
+                """INSERT INTO billing_invoices (
+                    invoice_number, order_number, customer_id, customer_name, whatsapp_number, mobile_number,
+                    email, address, city, state, pincode, customer_notes, items_json, prescriptions_json,
+                    subtotal, discount_amount, coupon_code, tax_rate, tax_amount, shipping_amount, grand_total,
+                    amount_paid, balance_due, payment_method, payment_status, payment_ref, payment_date, payment_notes,
+                    invoice_status, billing_notes, whatsapp_status, email_status, stock_deducted,
+                    template_snapshot_json, created_by, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 'Pending', ?, ?, ?, ?, ?)""",
+                (
+                    inv_no, inv_no, cust_id, cname, wa_num, mob_num,
+                    cemail, str(body.get("address") or "").strip(), str(body.get("city") or "").strip(),
+                    str(body.get("state") or "").strip(), str(body.get("pincode") or "").strip(),
+                    str(body.get("customer_notes") or "").strip(),
+                    json.dumps(calc["items"]), json.dumps(rx_data),
+                    calc["subtotal"], calc["discount_amount"], str(body.get("coupon_code") or "").strip(),
+                    calc["tax_rate"], calc["tax_amount"], calc["shipping_amount"], grand_total,
+                    amt_paid, bal_due, str(body.get("payment_method") or "Cash").strip(), pay_status,
+                    str(body.get("payment_ref") or "").strip(), str(body.get("payment_date") or ts[:10]).strip(),
+                    str(body.get("payment_notes") or "").strip(), inv_status,
+                    str(body.get("billing_notes") or "").strip(), stock_deducted,
+                    json.dumps(calc["template_snapshot"]), admin_user["username"], ts, ts,
+                ),
+            )
+            # Mirror into orders table so Orders, Buildesk & Customer History stay synchronized
+            conn.execute(
+                """INSERT OR IGNORE INTO orders (order_number, customer_name, phone, address, city, pincode, payment_method, coupon_code, subtotal, discount, total_amount, items_json, status, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    inv_no, cname, wa_num, str(body.get("address") or "").strip(), str(body.get("city") or "").strip(),
+                    str(body.get("pincode") or "").strip(), str(body.get("payment_method") or "Cash").strip(),
+                    str(body.get("coupon_code") or "").strip(), calc["subtotal"], calc["discount_amount"], grand_total,
+                    json.dumps(calc["items"]), "Confirmed" if inv_status == "Completed" else "Draft", ts,
+                ),
+            )
+            log_audit(conn, admin_user["username"], "CREATE_BILLING_INVOICE", "billing_desk", inv_no, f"Created {inv_status} bill {inv_no} for {cname} (₹{grand_total}, {pay_status})", client_ip)
+            conn.commit()
+
+            inv_row = dict(conn.execute("SELECT * FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone())
+            delivery = {"whatsapp_status": "Pending", "email_status": "Pending"}
+            if inv_status == "Completed" and body.get("send_notifications", True):
+                delivery = optical_billing_desk.dispatch_invoice_notifications(conn, inv_row, channels=("whatsapp", "email"))
+                inv_row = dict(conn.execute("SELECT * FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone())
+            return send_json(200, {"ok": True, "invoice": inv_row, "delivery": delivery})
+
+        if clean_path.startswith("api/admin/billing/invoices/") and clean_path.endswith("/view") and method == "GET":
+            inv_no = clean_path.split("/")[4]
+            row = conn.execute("SELECT * FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone()
+            if not row:
+                return send_json(404, {"ok": False, "error": "Invoice not found"})
+            html_bytes = optical_billing_desk.render_invoice_html(dict(row), standalone=True).encode("utf-8")
+            handler.send_response(200)
+            handler.send_header("Content-Type", "text/html; charset=utf-8")
+            handler.send_header("Content-Length", str(len(html_bytes)))
+            handler.end_headers()
+            handler.wfile.write(html_bytes)
+            return True
+
+        if clean_path.startswith("api/admin/billing/invoices/") and clean_path.endswith("/pdf") and method == "GET":
+            inv_no = clean_path.split("/")[4]
+            row = conn.execute("SELECT * FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone()
+            if not row:
+                return send_json(404, {"ok": False, "error": "Invoice not found"})
+            pdf_bytes = optical_billing_desk.generate_billing_pdf_bytes(dict(row))
+            handler.send_response(200)
+            handler.send_header("Content-Type", "application/pdf")
+            handler.send_header("Content-Disposition", f'attachment; filename="{inv_no}.pdf"')
+            handler.send_header("Content-Length", str(len(pdf_bytes)))
+            handler.end_headers()
+            handler.wfile.write(pdf_bytes)
+            return True
+
+        if clean_path.startswith("api/admin/billing/invoices/") and clean_path.endswith("/resend") and method == "POST":
+            inv_no = clean_path.split("/")[4]
+            ch = str(body.get("channel") or "both").strip().lower()
+            channels = ("whatsapp", "email") if ch == "both" else ((ch,) if ch in ("whatsapp", "email") else ("whatsapp", "email"))
+            row = conn.execute("SELECT * FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone()
+            if not row:
+                return send_json(404, {"ok": False, "error": "Invoice not found"})
+            delivery = optical_billing_desk.dispatch_invoice_notifications(conn, dict(row), channels=channels)
+            log_audit(conn, admin_user["username"], "RESEND_BILLING_INVOICE", "billing_desk", inv_no, f"Resent {inv_no} via {ch}: {delivery}", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True, "delivery": delivery})
+
+        if clean_path.startswith("api/admin/billing/invoices/") and clean_path.endswith("/status") and method == "POST":
+            inv_no = clean_path.split("/")[4]
+            new_st = str(body.get("invoice_status") or "").strip()
+            if new_st not in ("Cancelled", "Refunded"):
+                return send_json(400, {"ok": False, "error": "invoice_status must be Cancelled or Refunded"})
+            req_perm = "billing_desk.cancel" if new_st == "Cancelled" else "billing_desk.refund"
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, req_perm)):
+                return send_json(403, {"ok": False, "error": f"Permission denied: {req_perm} required"})
+            row = conn.execute("SELECT * FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone()
+            if not row:
+                return send_json(404, {"ok": False, "error": "Invoice not found"})
+            inv = dict(row)
+            if inv.get("stock_deducted") == 1:
+                prods = load_catalog()
+                prod_map = {str(p.get("id") or ""): p for p in prods}
+                changed = False
+                for it in json.loads(inv.get("items_json") or "[]"):
+                    pid = str(it.get("product_id") or "")
+                    q = int(it.get("qty") or 1)
+                    if pid and pid in prod_map:
+                        prod_map[pid]["stock"] = int(prod_map[pid].get("stock") or 0) + q
+                        changed = True
+                        conn.execute(
+                            "INSERT INTO billing_stock_movements (invoice_number, product_id, sku, product_name, qty_change, reason, actor, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                            (inv_no, pid, it.get("sku", ""), it.get("name", ""), q, f"Bill {new_st} Stock Restore", admin_user["username"], now_iso()),
+                        )
+                if changed:
+                    save_catalog(prods)
+            pay_st = "Refunded" if new_st == "Refunded" else inv.get("payment_status")
+            conn.execute(
+                "UPDATE billing_invoices SET invoice_status=?, payment_status=?, stock_deducted=0, updated_at=? WHERE invoice_number=?",
+                (new_st, pay_st, now_iso(), inv_no),
+            )
+            conn.execute("UPDATE orders SET status=? WHERE order_number=?", (new_st, inv_no))
+            log_audit(conn, admin_user["username"], "UPDATE_BILLING_STATUS", "billing_desk", inv_no, f"Marked bill {inv_no} as {new_st}", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True, "invoice_status": new_st})
+
+        if clean_path == "api/admin/billing/template" and method == "GET":
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "billing_desk.view") or has_permission(admin_user, "billing_desk.manage_template")):
+                return send_json(403, {"ok": False, "error": "Permission denied"})
+            return send_json(200, {"ok": True, "template": optical_billing_desk.get_active_template(conn)})
+
+        if clean_path == "api/admin/billing/template" and method == "POST":
+            if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "billing_desk.manage_template") or has_permission(admin_user, "settings.manage")):
+                return send_json(403, {"ok": False, "error": "Permission denied: manage_template required"})
+            tpl = optical_billing_desk.save_template(conn, body, admin_user["username"])
+            log_audit(conn, admin_user["username"], "UPDATE_INVOICE_TEMPLATE", "billing_desk", "template", f"Updated invoice template ({tpl.get('business_name')})", client_ip)
+            conn.commit()
+            return send_json(200, {"ok": True, "template": tpl})
 
         return send_json(404, {"ok": False, "error": f"Unknown API endpoint: {clean_path}"})
     finally:

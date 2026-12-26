@@ -23,6 +23,7 @@ ADMIN_MODULES = [
     {"key": "notifications", "label": "Notification & WhatsApp", "actions": ["view", "create", "settings"], "legacy": ["support.manage", "settings.manage"]},
     {"key": "email", "label": "Email Automation", "actions": ["view", "create", "edit", "publish"], "legacy": ["email.manage", "email.send"]},
     {"key": "analytics", "label": "Reports & Analytics", "actions": ["view", "export"], "legacy": ["analytics.view"]},
+    {"key": "billing_desk", "label": "Optical Billing Desk & POS", "actions": ["view", "create", "search_products", "edit_customer", "enter_rx", "view_rx", "edit_pricing", "apply_discount", "collect_payment", "complete", "download", "print", "resend_whatsapp", "resend_email", "history", "cancel", "refund", "manage_template"], "legacy": ["orders.view", "finance.view"]},
     {"key": "settings", "label": "Website Settings (Restricted)", "actions": ["view", "edit", "settings"], "legacy": ["settings.manage"]},
 ]
 
@@ -84,6 +85,16 @@ PREDEFINED_ROLES = {
     "Content Manager": {
         "description": "Manage homepage sections, CMS pages, reviews, and media library.",
         "perms": ["homepage.view", "homepage.edit", "homepage.publish", "reviews.view", "reviews.approve", "reviews.edit", "banners.view", "dashboard.view", "cms.edit", "cms.publish", "media.manage", "cms.approve"],
+    },
+    "Optical Billing Executive": {
+        "description": "Dedicated Optical Billing Desk & POS counter access without access to website settings or staff management.",
+        "perms": [
+            "billing_desk.view", "billing_desk.create", "billing_desk.search_products",
+            "billing_desk.edit_customer", "billing_desk.enter_rx", "billing_desk.view_rx",
+            "billing_desk.apply_discount", "billing_desk.collect_payment", "billing_desk.complete",
+            "billing_desk.download", "billing_desk.print", "billing_desk.resend_whatsapp",
+            "billing_desk.resend_email", "billing_desk.history",
+        ],
     },
 }
 
