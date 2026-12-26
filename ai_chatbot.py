@@ -926,6 +926,47 @@ def _create_escalation_ticket(conn, session_id, customer_id, cname, email, phone
         "UPDATE ai_chat_sessions SET status='human_escalated', escalated_ticket_no=?, escalation_reason=?, last_active_at=? WHERE session_id=?",
         (tno, reason, ts, session_id),
     )
+
+    target_email = (email or "").strip()
+    if not target_email and (customer_id or cname):
+        try:
+            crow = conn.execute(
+                "SELECT email FROM customers WHERE id=? OR LOWER(username)=LOWER(?) LIMIT 1",
+                (customer_id or -1, cname or ""),
+            ).fetchone()
+            if crow and crow["email"]:
+                target_email = str(crow["email"]).strip()
+        except Exception:
+            pass
+
+    if target_email and "@" in target_email:
+        try:
+            import email_marketing
+            html_body = (
+                f"<p>Hello <strong>{cname or 'Customer'}</strong>,</p>"
+                f"<p>Your conversation with the AR VISION AI Assistant has been connected to our human support team.</p>"
+                f"<p>Your Support Ticket ID is:</p>"
+                f"<div style='font-size:26px;font-weight:800;letter-spacing:2px;color:#131A26;"
+                f"background:#FAF8F5;border:1.5px solid #8C5835;padding:12px 20px;border-radius:10px;"
+                f"display:inline-block;margin:10px 0;'>{tno}</div>"
+                f"<p><strong>Reason:</strong> {reason or 'Human support requested'}</p>"
+                f"<p>Please keep this Ticket ID for your reference. Our support specialist will respond to you shortly.</p>"
+                f"<p><strong>AR VISION Eye Care Support</strong></p>"
+            )
+            email_marketing.dispatch_single_email(
+                conn,
+                cname or "Customer",
+                target_email,
+                {
+                    "subject": f"Support Ticket {tno} Created | AR VISION Eye Care",
+                    "headline": "Human Support Ticket Created",
+                    "body_html": html_body,
+                    "email_class": "transactional",
+                },
+            )
+        except Exception:
+            pass
+
     return tno
 
 

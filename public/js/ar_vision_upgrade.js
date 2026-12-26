@@ -88,8 +88,8 @@
     const p = window.location.pathname.toLowerCase();
     const isShop = p.includes("eyeglass") || p.includes("catalog") || p.includes("contact-lens") || p.includes("search");
     const isCol = p.includes("sunglass") || p.includes("offer");
-    const isStory = p.includes("guide");
-    const isEyeCare = p.includes("hto") || p.includes("store");
+    const isStores = p.includes("store");
+    const isEyeCare = p.includes("hto") || p.includes("guide");
     const isContact = p.includes("contact-us") || p.includes("partner") || p.includes("refer");
 
     const oldHeader = document.querySelector("header.lk-header, header.arv-policy-topbar, header#header, header");
@@ -117,7 +117,7 @@
           <a href="/">Home</a>
           <a href="/eyeglasses" class="${isShop ? "active" : ""}">Shop</a>
           <a href="/sunglasses" class="${isCol ? "active" : ""}">Collections</a>
-          <a href="/buying-guide" class="${isStory ? "active" : ""}">Our Story</a>
+          <a href="/stores" class="${isStores ? "active" : ""}">Our Stores</a>
           <a href="/HTO" class="${isEyeCare ? "active" : ""}">Eye Care</a>
           <a href="/contact-us" class="${isContact ? "active" : ""}">Contact</a>
         </nav>
@@ -546,6 +546,10 @@
               <div><strong>Total Paid:</strong> ₹${Number(r.total_amount || 0).toLocaleString("en-IN")}</div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <a href="/api/public/invoice?order_number=${encodeURIComponent(r.order_number)}&download=1" target="_blank"
+                 class="arv-btn-orange" style="text-decoration:none;background:#131A26;">
+                Download / Print Bill Invoice
+              </a>
               <a href="/api/public/receipt?order_number=${encodeURIComponent(r.order_number)}&format=pdf"
                  class="arv-btn-orange" style="text-decoration:none;">
                 ⬇ Download Payment Receipt (PDF)
@@ -1283,10 +1287,71 @@
     revealVisibleFallback();
   }
 
+  window.ARVShowNotAllowed = function (reason, goHome) {
+    if (document.getElementById("arv-not-allowed-overlay")) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const ov = document.createElement("div");
+    ov.id = "arv-not-allowed-overlay";
+    ov.style.cssText =
+      "position:fixed;inset:0;z-index:30000;background:#FAFAFA;color:#1E293B;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;";
+    ov.innerHTML = `
+      <h1 style="margin:0 0 18px;font-size:clamp(36px,6vw,54px);font-weight:900;letter-spacing:-0.02em;color:#1F2937;">Not allowed</h1>
+      <svg width="260" height="220" viewBox="0 0 260 220" fill="none" aria-hidden="true" style="max-width:75vw;height:auto;margin-bottom:14px;">
+        <ellipse cx="130" cy="196" rx="112" ry="12" fill="#F1F5F9"/>
+        <ellipse cx="130" cy="196" rx="76" ry="7" fill="#E2E8F0"/>
+        <path d="M98 112L86 194M162 112L174 194M116 112L130 194" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="64" y="106" width="110" height="7" rx="3.5" fill="#1E293B"/>
+        <path d="M68 62H118L125 104H75L68 62Z" fill="#FECDD3" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M75 104H125" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+        <path d="M162 46C162 38 168 33 175 33C182 33 187 38 187 45C187 52 182 58 175 58C168 58 162 53 162 46Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+        <path d="M162 42C162 33 170 28 179 29C186 30 190 36 189 44C185 41 178 39 162 42Z" fill="#1E293B"/>
+        <path d="M156 76C156 64 166 57 178 57C190 57 198 66 198 80L193 106H160L156 76Z" fill="#F43F5E" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M157 74L138 66L134 55" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M160 106L144 134L154 176" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M188 106L180 144L170 184" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="172" y="128" width="28" height="8" rx="4" fill="#1E293B"/>
+        <line x1="186" y1="136" x2="186" y2="192" stroke="#1E293B" stroke-width="3"/>
+        <line x1="174" y1="192" x2="198" y2="192" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M136 22C136 15 142 11 148 11C154 11 159 15 159 21C159 26 153 28 150 32V36" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M136 22C136 15 142 11 148 11C154 11 159 15 159 21C159 26 153 28 150 32V36" stroke="#F43F5E" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="150" cy="43" r="2.8" fill="#F43F5E" stroke="#1E293B" stroke-width="1.5"/>
+      </svg>
+      <div style="font-size:26px;font-weight:500;color:#111827;margin-bottom:6px;">Oops,</div>
+      <div style="font-size:15px;color:#6B7280;margin-bottom:22px;max-width:380px;">${reason || "Session timed out due to no response."}</div>
+      <button type="button" id="arv-not-allowed-back" style="background:#10B981;color:#FFFFFF;border:0;border-radius:6px;padding:11px 24px;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,0.28);">Go Back</button>
+    `;
+    document.body.appendChild(ov);
+    document.getElementById("arv-not-allowed-back").onclick = function () {
+      ov.remove();
+      document.body.style.overflow = prevOverflow;
+      if (goHome) {
+        window.location.href = "/";
+      }
+    };
+  };
+
+  function initInactivityGuard() {
+    if (window.location.pathname.startsWith("/admin")) return;
+    const IDLE_LIMIT_MS = 10 * 60 * 1000; // 10 minutes without user response
+    let idleTimer = null;
+    const resetIdle = () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        window.ARVShowNotAllowed("Session timed out due to inactivity.", false);
+      }, IDLE_LIMIT_MS);
+    };
+    ["mousemove", "keydown", "click", "scroll", "touchstart"].forEach((ev) => {
+      window.addEventListener(ev, resetIdle, { passive: true });
+    });
+    resetIdle();
+  }
+
   function startUpgrades() {
     initScheduledHeroAndTrust();
     mountFirstVisitLoginArrow();
     initScrollRevealAnimations();
+    initInactivityGuard();
     setTimeout(initScrollRevealAnimations, 600);
   }
 

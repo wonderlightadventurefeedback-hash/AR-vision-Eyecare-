@@ -1763,11 +1763,98 @@
 
     // Floating AI-Powered Live Chatbot & Smart Customer Support Widget
     if (!document.getElementById("lk-live-chat-fab")) {
+      if (!document.getElementById("arv-bot-anim-style")) {
+        const bst = document.createElement("style");
+        bst.id = "arv-bot-anim-style";
+        bst.textContent = `
+          @keyframes arvBotFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-3px) rotate(-1.5deg); }
+          }
+          @keyframes arvBotBlink {
+            0%, 44%, 50%, 92%, 100% { transform: scaleY(1); }
+            47%, 95% { transform: scaleY(0.1); }
+          }
+          @keyframes arvBotLook {
+            0%, 20%, 100% { transform: translateX(0px); }
+            35%, 50% { transform: translateX(-2px); }
+            65%, 80% { transform: translateX(2px); }
+          }
+          #lk-live-chat-fab,
+          #lk-live-chat-fab:hover {
+            background: transparent !important;
+            background-image: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            width: 108px !important;
+            height: 108px !important;
+            min-width: 0 !important;
+            border-radius: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+          }
+          @media (max-width: 900px) {
+            #lk-live-chat-fab {
+              bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+              right: 12px !important;
+              width: 76px !important;
+              height: 76px !important;
+            }
+            #lk-live-chat-fab svg {
+              width: 76px !important;
+              height: 76px !important;
+            }
+          }
+          .arv-bot-svg {
+            animation: arvBotFloat 2.8s ease-in-out infinite;
+            flex-shrink: 0;
+            filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.28));
+          }
+          .arv-bot-eyes-move {
+            animation: arvBotLook 5.5s ease-in-out infinite;
+          }
+          .arv-bot-eye {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: arvBotBlink 4s ease-in-out infinite;
+          }
+        `;
+        document.head.appendChild(bst);
+      }
+
+      const botSvg = `
+        <svg class="arv-bot-svg" width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="arvBotShell" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E2E8F0"/>
+              <stop offset="55%" stop-color="#94A3B8"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+            <radialGradient id="arvBotScreen" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#334155"/>
+              <stop offset="70%" stop-color="#1E293B"/>
+              <stop offset="100%" stop-color="#0F172A"/>
+            </radialGradient>
+          </defs>
+          <path d="M32 6C16 6 6 16 6 33C6 48 15 56 32 56C49 56 58 48 58 33C58 16 48 6 32 6Z" fill="url(#arvBotShell)" stroke="#CBD5E1" stroke-width="1.5"/>
+          <path d="M32 10C18.5 10 10.5 18.5 10.5 33C10.5 45.5 18 51.5 32 51.5C46 51.5 53.5 45.5 53.5 33C53.5 18.5 45.5 10 32 10Z" fill="url(#arvBotScreen)" stroke="#475569" stroke-width="1.2"/>
+          <path d="M38 14C44 15.5 48 19.5 49.5 25" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+          <g class="arv-bot-eyes-move">
+            <rect class="arv-bot-eye" x="21" y="25" width="7.5" height="10.5" rx="2" fill="#F8FAFC"/>
+            <rect class="arv-bot-eye" x="35.5" y="25" width="7.5" height="10.5" rx="2" fill="#F8FAFC"/>
+          </g>
+        </svg>
+      `;
+
+      const botSvgFab = botSvg.replace('width="32" height="32"', 'width="108" height="108"');
       const fab = document.createElement("button");
       fab.id = "lk-live-chat-fab";
       fab.title = "AR Vision AI Assistant & Live Support";
-      fab.style.cssText = "position:fixed;bottom:22px;right:22px;z-index:9980;background:#131A26;color:#ffffff;border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:10px 18px 10px 14px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 8px 22px rgba(19,26,38,0.28);display:flex;align-items:center;gap:8px;";
-      fab.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a9 9 0 0 0-9 9v4a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-4a9 9 0 0 0-9-9Z"/></svg><span>AI Assistant</span>';
+      fab.setAttribute("aria-label", "AR Vision AI Assistant");
+      fab.style.cssText = "position:fixed;bottom:22px;right:22px;z-index:9980;background:transparent;border:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;";
+      fab.innerHTML = botSvgFab;
       document.body.appendChild(fab);
 
       const chatBox = document.createElement("div");
@@ -1776,7 +1863,7 @@
       chatBox.innerHTML = `
         <div style="background:#131A26;color:#ffffff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a9 9 0 0 0-9 9v4a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-4a9 9 0 0 0-9-9Z"/></svg>
+            ${botSvg}
             <div style="min-width:0;">
               <strong id="lk-ai-bot-title" style="color:#ffffff;font-size:14px;display:block;">AR Vision AI Assistant</strong>
               <div id="lk-ai-status-sub" style="font-size:11px;opacity:0.9;">AI Online 24/7 • Live Inventory</div>
@@ -2023,18 +2110,24 @@
 
       document.getElementById("lk-ai-human-btn").onclick = async () => {
         const u = window.LK.getUser();
-        await fetch("/api/public/ai-chat/escalate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            session_id: sessionId,
-            customer_id: u && u.loggedIn ? (u.id || null) : null,
-            customer_name: u && u.loggedIn ? (u.name || "Customer") : "Website Visitor",
-            email: u && u.loggedIn ? (u.email || "") : "",
-            phone: u && u.loggedIn ? (u.mobile || "") : "",
-            reason: "Customer requested human support representative",
-          }),
-        }).catch(() => { });
+        try {
+          const eresp = await fetch("/api/public/ai-chat/escalate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              session_id: sessionId,
+              customer_id: u && u.loggedIn ? (u.id || null) : null,
+              customer_name: u && u.loggedIn ? (u.name || "Customer") : "Website Visitor",
+              email: u && u.loggedIn ? (u.email || "") : "",
+              phone: u && u.loggedIn ? (u.mobile || "") : "",
+              reason: "Customer requested human support representative",
+            }),
+          });
+          const edata = await eresp.json().catch(() => ({}));
+          if (edata && edata.ticket_no && u && u.loggedIn && u.email && window.ARVNotifyAnim) {
+            window.ARVNotifyAnim.show("otp", "Ticket ID Sent to Your Mail", `Ticket ${edata.ticket_no} has been sent to ${u.email}. Check your inbox.`, 4500);
+          }
+        } catch { }
         await pollSiteChat(true);
       };
 

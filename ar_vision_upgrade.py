@@ -412,6 +412,211 @@ def _pdf_escape(text):
     return str(text).replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
 
+def _num_to_words_en(n):
+    ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+            "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
+            "Seventeen", "Eighteen", "Nineteen"]
+    tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"]
+    def _two(x):
+        return ones[x] if x < 20 else (tens[x // 10] + (" " + ones[x % 10] if x % 10 else ""))
+    def _three(x):
+        return (ones[x // 100] + " Hundred" + (" " + _two(x % 100) if x % 100 else "")) if x >= 100 else _two(x)
+    n = int(round(float(n or 0)))
+    if n <= 0:
+        return "Zero Rupees"
+    parts = []
+    if n >= 10000000:
+        parts.append(_three(n // 10000000) + " Crore")
+        n %= 10000000
+    if n >= 100000:
+        parts.append(_two(n // 100000) + " Lakh")
+        n %= 100000
+    if n >= 1000:
+        parts.append(_two(n // 1000) + " Thousand")
+        n %= 1000
+    if n > 0:
+        parts.append(_three(n))
+    return " ".join(p for p in parts if p).strip() + " Rupees"
+
+
+def generate_sales_invoice_html(order_dict, standalone=True):
+    """Render the AR VISION Eye Care Bill of Supply / Sales Invoice HTML."""
+    import html as _html
+    items = []
+    raw_items = order_dict.get("items") or order_dict.get("items_json") or []
+    if isinstance(raw_items, str):
+        try:
+            items = json.loads(raw_items)
+        except Exception:
+            items = []
+    elif isinstance(raw_items, list):
+        items = raw_items
+
+    inv_no = _html.escape(str(order_dict.get("order_number") or order_dict.get("invoice_no") or "INV-1001"))
+    created_raw = str(order_dict.get("created_at") or now_iso())[:10]
+    try:
+        dt = datetime.datetime.strptime(created_raw, "%Y-%m-%d")
+        inv_date = dt.strftime("%d/%m/%Y")
+    except Exception:
+        inv_date = datetime.datetime.now().strftime("%d/%m/%Y")
+
+    cname = _html.escape(str(order_dict.get("customer_name") or "Customer"))
+    cphone = _html.escape(str(order_dict.get("phone") or order_dict.get("customer_phone") or ""))
+    caddr = _html.escape(str(order_dict.get("address") or order_dict.get("shipping_address") or ""))
+
+    subtotal = float(order_dict.get("subtotal") or 0)
+    discount = float(order_dict.get("discount") or order_dict.get("discount_amount") or 0)
+    total_amt = float(order_dict.get("total_amount") or max(0.0, subtotal - discount))
+    if subtotal <= 0 and total_amt > 0:
+        subtotal = total_amt + discount
+    paid_now = order_dict.get("paid_now_amount")
+    received_amt = float(paid_now) if paid_now is not None else total_amt
+    balance_amt = max(0.0, total_amt - received_amt)
+
+    total_qty = 0
+    rows_html = []
+    for it in items:
+        q = max(1, int(it.get("qty") or 1))
+        total_qty += q
+        rate = float(it.get("price") or 0)
+        amt = rate * q
+        nm = _html.escape(str(it.get("name") or it.get("title") or "Eyewear Frame"))
+        rows_html.append(
+            f"<tr>"
+            f"<td style='padding:10px 8px;border-bottom:1px solid #E5E7EB;color:#111827;'>{nm}</td>"
+            f"<td style='padding:10px 8px;border-bottom:1px solid #E5E7EB;text-align:center;color:#111827;'>{q} PCS</td>"
+            f"<td style='padding:10px 8px;border-bottom:1px solid #E5E7EB;text-align:right;color:#111827;'>{int(round(rate)):,}</td>"
+            f"<td style='padding:10px 8px;border-bottom:1px solid #E5E7EB;text-align:right;color:#111827;'>{int(round(amt)):,}</td>"
+            f"</tr>"
+        )
+    if not rows_html:
+        total_qty = 1
+        rows_html.append(
+            f"<tr><td style='padding:10px 8px;border-bottom:1px solid #E5E7EB;'>AR VISION Eyewear Order</td>"
+            f"<td style='padding:10px 8px;border-bottom:1px solid #E5E7EB;text-align:center;'>1 PCS</td>"
+            f"<td style='padding:10px 8px;border-bottom:1px solid #E5E7EB;text-align:right;'>{int(round(subtotal)):,}</td>"
+            f"<td style='padding:10px 8px;border-bottom:1px solid #E5E7EB;text-align:right;'>{int(round(subtotal)):,}</td></tr>"
+        )
+
+    words = _html.escape(_num_to_words_en(total_amt))
+    body_html = f"""
+    <div style="max-width:780px;margin:0 auto;background:#FFFFFF;color:#111827;font-family:Arial,Helvetica,sans-serif;padding:26px 28px;border:1px solid #E5E7EB;">
+      <div style="font-size:12px;font-weight:700;color:#4B5563;margin-bottom:12px;letter-spacing:0.04em;">
+        BILL OF SUPPLY &nbsp;
+        <span style="border:1px solid #9CA3AF;padding:2px 6px;font-size:10px;color:#374151;font-weight:600;">ORIGINAL FOR RECIPIENT</span>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:16px;padding-bottom:14px;border-bottom:4px solid #1E4E79;">
+        <img src="/public/images/ar-vision-storefront.jpg" alt="AR VISION Eye Care" style="width:92px;height:86px;object-fit:cover;border-radius:4px;border:1px solid #CBD5E1;flex-shrink:0;" />
+        <div>
+          <div style="font-size:21px;font-weight:800;color:#1E4E79;line-height:1.25;">AR VISION Eye Care [Bater Vision Parfect Look]</div>
+          <div style="font-size:12.5px;color:#1F2937;margin-top:4px;line-height:1.55;">
+            block chaka , Udala, Odisha, 757041<br/>
+            <strong>Mobile:</strong> 9742769431<br/>
+            <strong>Email:</strong> skahammed007@gmail.com
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#EEF2F6;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:10px 0 14px;border-bottom:1px solid #CBD5E1;">
+        <div><strong>Invoice No.:</strong> {inv_no}</div>
+        <div><strong>Invoice Date:</strong> {inv_date}</div>
+      </div>
+
+      <div style="margin-bottom:14px;font-size:13px;line-height:1.5;">
+        <div style="font-size:11.5px;font-weight:700;color:#4B5563;text-transform:uppercase;">BILL TO</div>
+        <div style="font-size:14px;font-weight:800;color:#111827;">{cname}</div>
+        {f"<div>Mobile: {cphone}</div>" if cphone else ""}
+        {f"<div style='color:#4B5563;'>{caddr}</div>" if caddr else ""}
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:18px;">
+        <thead>
+          <tr style="border-top:2px solid #1E4E79;border-bottom:2px solid #1E4E79;">
+            <th style="text-align:left;padding:8px;font-size:12px;color:#111827;">ITEMS</th>
+            <th style="text-align:center;padding:8px;font-size:12px;color:#111827;">QTY.</th>
+            <th style="text-align:right;padding:8px;font-size:12px;color:#111827;">RATE</th>
+            <th style="text-align:right;padding:8px;font-size:12px;color:#111827;">AMOUNT</th>
+          </tr>
+        </thead>
+        <tbody>
+          {''.join(rows_html)}
+          <tr style="border-top:2px solid #1E4E79;border-bottom:2px solid #1E4E79;font-weight:800;">
+            <td style="padding:9px 8px;">SUBTOTAL</td>
+            <td style="padding:9px 8px;text-align:center;">{total_qty}</td>
+            <td style="padding:9px 8px;"></td>
+            <td style="padding:9px 8px;text-align:right;">&#8377; {int(round(subtotal)):,}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:12px;line-height:1.55;">
+        <div style="flex:1.1;min-width:240px;">
+          <div style="font-weight:800;color:#111827;margin-bottom:4px;">TERMS AND CONDITIONS</div>
+          <ol style="margin:0;padding-left:16px;color:#1F2937;">
+            <li>Goods once sold will not be taken back or exchanged</li>
+            <li>1 year warranty for FRAME damage</li>
+            <li>No returns allowed, once the invoice is generated.</li>
+            <li>Change to order not allowed.</li>
+            <li>Lens coating guaranty 6 month</li>
+            <li>Sunglass damage no guarantee no warranty</li>
+            <li>Lifetime services FREE</li>
+          </ol>
+        </div>
+        <div style="flex:0.9;min-width:240px;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <tr><td style="padding:4px 0;color:#374151;text-align:right;">Discount</td><td style="padding:4px 0;text-align:right;font-weight:700;">- &#8377; {int(round(discount)):,}</td></tr>
+            <tr><td style="padding:5px 0;font-weight:800;text-align:right;border-top:1px solid #D1D5DB;">Total Amount</td><td style="padding:5px 0;text-align:right;font-weight:800;border-top:1px solid #D1D5DB;">&#8377; {int(round(total_amt)):,}</td></tr>
+            <tr><td style="padding:4px 0;color:#374151;text-align:right;">Received Amount</td><td style="padding:4px 0;text-align:right;">&#8377; {int(round(received_amt)):,}</td></tr>
+            <tr><td style="padding:4px 0;color:#374151;text-align:right;">Balance</td><td style="padding:4px 0;text-align:right;">&#8377; {int(round(balance_amt)):,}</td></tr>
+          </table>
+          <div style="text-align:right;margin-top:10px;">
+            <div style="font-weight:800;color:#111827;">Total Amount (in words)</div>
+            <div style="color:#1F2937;">{words}</div>
+          </div>
+          <div style="text-align:right;margin-top:26px;">
+            <div style="font-family:Georgia,serif;font-style:italic;font-size:20px;color:#1E4E79;margin-bottom:4px;">Ahammed</div>
+            <div style="font-size:11px;font-weight:700;color:#111827;border-top:1px solid #9CA3AF;display:inline-block;padding-top:4px;">
+              AUTHORISED SIGNATORY FOR<br/>AR VISION Eye Care [Bater Vision Parfect Look]
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+
+    if not standalone:
+        return body_html
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sales Invoice {inv_no} | AR VISION Eye Care</title>
+  <style>
+    body {{ margin: 0; padding: 24px 14px; background: #F1F5F9; font-family: Arial, Helvetica, sans-serif; }}
+    .inv-toolbar {{ max-width: 780px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }}
+    .inv-btn {{ background: #131A26; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }}
+    .inv-btn-sec {{ background: #fff; color: #131A26; border: 1px solid #CBD5E1; }}
+    @media print {{ body {{ background: #fff; padding: 0; }} .inv-toolbar {{ display: none; }} }}
+  </style>
+</head>
+<body>
+  <div class="inv-toolbar">
+    <a href="/cart" class="inv-btn inv-btn-sec">&larr; Back to Store</a>
+    <button type="button" class="inv-btn" onclick="window.print()">Download / Print Bill Invoice (PDF)</button>
+  </div>
+  {body_html}
+  <script>
+    if (window.location.search.indexOf("download=1") !== -1) {{
+      setTimeout(function(){{ window.print(); }}, 350);
+    }}
+  </script>
+</body>
+</html>"""
+
+
 def generate_pdf_receipt_bytes(receipt):
     """Pure-Python valid PDF-1.4 receipt generator (zero external dependencies)."""
     items = []
@@ -577,10 +782,31 @@ def send_signup_email_otp(conn, email, full_name, signup_payload=None):
         return {"ok": False, "error": f"Email delivery error: {ex}"}
 
     otp_token = _sign_otp_token(conn, email_addr, otp_code, exp_ts)
+    wa_sent = False
+    wa_mobile = str((signup_payload or {}).get("mobile") or "").strip()
+    if wa_mobile:
+        try:
+            import whatsapp_automation
+            wa_res = whatsapp_automation.send_whatsapp_message(
+                conn,
+                wa_mobile,
+                (
+                    f"*AR VISION Eye Care — Verification OTP*\n"
+                    f"Hello {full_name or 'Customer'},\n"
+                    f"Your 6-digit verification OTP is: *{otp_code}*\n"
+                    f"Valid for 5 minutes. Do not share this code with anyone."
+                ),
+                event_type="signup_otp",
+            )
+            wa_sent = bool(wa_res.get("ok"))
+        except Exception:
+            wa_sent = False
+
     return {
         "ok": True,
         "otp_token": otp_token,
-        "message": f"6-digit verification OTP sent to {email_addr}. Please check your Inbox and Spam folder.",
+        "whatsapp_sent": wa_sent,
+        "message": f"6-digit verification OTP sent to {email_addr}" + (" and your WhatsApp number" if wa_sent else "") + ". Please check your Inbox and Spam folder.",
     }
 
 

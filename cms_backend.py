@@ -18,6 +18,7 @@ import enterprise_suite
 import ar_vision_upgrade
 import privacy_consent
 import optical_customization
+import whatsapp_automation
 
 import shutil
 
@@ -932,6 +933,16 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                 email_marketing.register_subscriber_from_signup(conn, cust_id, full_name, email, marketing_consent=bool(p.get("marketing_consent", True)))
             except Exception:
                 pass
+            if wa == 1 and mobile:
+                try:
+                    whatsapp_automation.send_whatsapp_message(
+                        conn,
+                        mobile,
+                        f"Welcome to AR VISION Eye Care, {full_name}! Your account is verified and ready. Shop eyeglasses & sunglasses anytime at AR VISION.",
+                        event_type="signup_welcome",
+                    )
+                except Exception:
+                    pass
             return send_json(200, {"ok": True, "verified": True, "customer": cust_dict})
 
         if clean_path == "api/public/payment/create-order" and method == "POST":
@@ -951,6 +962,20 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             conn.execute("UPDATE orders SET status='Confirmed' WHERE order_number=?", (ord_num,))
             conn.commit()
             return send_json(200, res)
+
+        if clean_path == "api/public/invoice" and method == "GET":
+            qs = urllib.parse.parse_qs(query_string or "")
+            ord_num = (qs.get("order_number") or [""])[0].strip()
+            row = conn.execute("SELECT * FROM orders WHERE order_number=?", (ord_num,)).fetchone()
+            if not row:
+                return send_json(404, {"ok": False, "error": "Invoice not found"})
+            inv_html = ar_vision_upgrade.generate_sales_invoice_html(dict(row), standalone=True).encode("utf-8")
+            handler.send_response(200)
+            handler.send_header("Content-Type", "text/html; charset=utf-8")
+            handler.send_header("Content-Length", str(len(inv_html)))
+            handler.end_headers()
+            handler.wfile.write(inv_html)
+            return True
 
         if clean_path == "api/public/receipt" and method == "GET":
             qs = urllib.parse.parse_qs(query_string or "")
@@ -1286,6 +1311,74 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                         "price_label": f"₹{int(total_amount)}",
                     },
                 )
+                try:
+                    inv_body = ar_vision_upgrade.generate_sales_invoice_html(
+                        {
+                            "order_number": order_number,
+                            "customer_name": cname,
+                            "phone": phone,
+                            "address": f"{address}, {city} - {pincode}".strip(", "),
+                            "subtotal": subtotal,
+                            "discount": discount,
+                            "total_amount": total_amount,
+                            "paid_now_amount": paid_now_amt,
+                            "items": items,
+                            "created_at": now_iso(),
+                        },
+                        standalone=False,
+                    )
+                    email_marketing.dispatch_single_email(
+                        conn,
+                        cname,
+                        order_email,
+                        {
+                            "subject": f"Sales Invoice {order_number} | AR VISION Eye Care",
+                            "headline": f"Bill of Supply — Invoice {order_number}",
+                            "body_html": inv_body,
+                            "email_class": "transactional",
+                        },
+                    )
+                except Exception:
+                    pass
+            wa_phone = str(phone or "").strip()
+            if not wa_phone and linked_cid:
+                try:
+                    prow = conn.execute("SELECT mobile FROM customers WHERE id=?", (linked_cid,)).fetchone()
+                    if prow and prow["mobile"]:
+                        wa_phone = str(prow["mobile"]).strip()
+                except Exception:
+                    pass
+            if wa_phone:
+                try:
+                    inv_date_wa = datetime.datetime.now().strftime("%d/%m/%Y")
+                    item_lines = "\n".join(
+                        f"• {it.get('name', 'Eyewear')} ({max(1, int(it.get('qty') or 1))} PCS) — ₹{int(round(float(it.get('price') or 0) * max(1, int(it.get('qty') or 1))))}"
+                        for it in items
+                    )
+                    bal_amt = max(0, int(round(total_amount - paid_now_amt)))
+                    wa_bill_msg = (
+                        f"*AR VISION Eye Care [Bater Vision Parfect Look]*\n"
+                        f"BILL OF SUPPLY / ORDER STATEMENT\n"
+                        f"Invoice No.: *{order_number}* | Date: {inv_date_wa}\n"
+                        f"Bill To: {cname} ({wa_phone})\n"
+                        f"--------------------------------\n"
+                        f"{item_lines}\n"
+                        f"--------------------------------\n"
+                        f"Subtotal: ₹{int(round(subtotal))}\n"
+                        f"Discount: -₹{int(round(discount))}\n"
+                        f"*Total Amount: ₹{int(round(total_amount))}*\n"
+                        f"Received: ₹{int(round(paid_now_amt))} | Balance: ₹{bal_amt}\n"
+                        f"Payment: {payment_method.upper()}\n"
+                        f"Thank you for shopping with AR VISION Eye Care!"
+                    )
+                    whatsapp_automation.send_whatsapp_message(
+                        conn,
+                        wa_phone,
+                        wa_bill_msg,
+                        event_type="order_bill_statement",
+                    )
+                except Exception:
+                    pass
 
             return send_json(200, {"ok": True, "id": cur.lastrowid, "order_number": order_number, "updated_stocks": updated_stocks})
 
@@ -2061,6 +2154,45 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                         sess_key = str(meta["session_id"])
                     if meta.get("is_returning") or int(meta.get("visit_count") or 1) > 1:
                         visitor_marked_returning.add(vid)
+                except Exception:
+                    pass
+            wa_phone = str(phone or "").strip()
+            if not wa_phone and linked_cid:
+                try:
+                    prow = conn.execute("SELECT mobile FROM customers WHERE id=?", (linked_cid,)).fetchone()
+                    if prow and prow["mobile"]:
+                        wa_phone = str(prow["mobile"]).strip()
+                except Exception:
+                    pass
+            if wa_phone:
+                try:
+                    inv_date_wa = datetime.datetime.now().strftime("%d/%m/%Y")
+                    item_lines = "\n".join(
+                        f"• {it.get('name', 'Eyewear')} ({max(1, int(it.get('qty') or 1))} PCS) — ₹{int(round(float(it.get('price') or 0) * max(1, int(it.get('qty') or 1))))}"
+                        for it in items
+                    )
+                    bal_amt = max(0, int(round(total_amount - paid_now_amt)))
+                    wa_bill_msg = (
+                        f"*AR VISION Eye Care [Bater Vision Parfect Look]*\n"
+                        f"BILL OF SUPPLY / ORDER STATEMENT\n"
+                        f"Invoice No.: *{order_number}* | Date: {inv_date_wa}\n"
+                        f"Bill To: {cname} ({wa_phone})\n"
+                        f"--------------------------------\n"
+                        f"{item_lines}\n"
+                        f"--------------------------------\n"
+                        f"Subtotal: ₹{int(round(subtotal))}\n"
+                        f"Discount: -₹{int(round(discount))}\n"
+                        f"*Total Amount: ₹{int(round(total_amount))}*\n"
+                        f"Received: ₹{int(round(paid_now_amt))} | Balance: ₹{bal_amt}\n"
+                        f"Payment: {payment_method.upper()}\n"
+                        f"Thank you for shopping with AR VISION Eye Care!"
+                    )
+                    whatsapp_automation.send_whatsapp_message(
+                        conn,
+                        wa_phone,
+                        wa_bill_msg,
+                        event_type="order_bill_statement",
+                    )
                 except Exception:
                     pass
                 visitor_sessions.add(sess_key)
