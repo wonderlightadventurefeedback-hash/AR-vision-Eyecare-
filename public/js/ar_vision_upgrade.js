@@ -1178,8 +1178,10 @@
       } catch { }
       const isLogged = !!(u && u.loggedIn);
       const dismissed = sessionStorage.getItem("arv_login_guide_dismissed") === "1";
+      const chatBox = document.getElementById("lk-live-chat-box");
+      const chatOpen = !!(chatBox && chatBox.style.display !== "none" && chatBox.style.display !== "");
       const existing = document.getElementById("arv-login-pointer");
-      if (isLogged || dismissed) {
+      if (isLogged || dismissed || chatOpen) {
         if (existing) existing.remove();
         return;
       }

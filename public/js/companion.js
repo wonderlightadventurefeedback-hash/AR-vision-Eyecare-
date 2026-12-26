@@ -1819,6 +1819,12 @@
             align-items: center !important;
             justify-content: center !important;
           }
+          #lk-live-chat-box {
+            bottom: 136px !important;
+            right: 22px !important;
+            max-height: calc(100vh - 235px) !important;
+            z-index: 10030 !important;
+          }
           @media (max-width: 900px) {
             #lk-live-chat-fab {
               bottom: calc(74px + env(safe-area-inset-bottom)) !important;
@@ -1829,6 +1835,11 @@
             #lk-live-chat-fab svg {
               width: 76px !important;
               height: 76px !important;
+            }
+            #lk-live-chat-box {
+              bottom: calc(154px + env(safe-area-inset-bottom)) !important;
+              right: 12px !important;
+              max-height: calc(100vh - 230px) !important;
             }
           }
           .arv-bot-svg {
@@ -1883,7 +1894,7 @@
 
       const chatBox = document.createElement("div");
       chatBox.id = "lk-live-chat-box";
-      chatBox.style.cssText = "display:none;position:fixed;bottom:78px;right:22px;width:390px;max-width:94vw;z-index:9981;background:#fff;border:1px solid #E7E0D8;border-radius:16px;overflow:hidden;box-shadow:0 22px 52px rgba(19,26,38,0.24);font-family:inherit;flex-direction:column;";
+      chatBox.style.cssText = "display:none;position:fixed;bottom:136px;right:22px;width:390px;max-width:94vw;max-height:calc(100vh - 235px);z-index:10030;background:#fff;border:1px solid #E7E0D8;border-radius:16px;overflow:hidden;box-shadow:0 22px 52px rgba(19,26,38,0.24);font-family:inherit;flex-direction:column;";
       chatBox.innerHTML = `
         <div style="background:#131A26;color:#ffffff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
@@ -1903,7 +1914,7 @@
             <button id="lk-chat-close" style="background:none;border:none;color:#ffffff;font-size:20px;line-height:1;cursor:pointer;padding:0 2px;">&times;</button>
           </div>
         </div>
-        <div id="lk-chat-msgs" style="height:320px;overflow-y:auto;padding:12px;background:#faf5ff;display:flex;flex-direction:column;gap:9px;font-size:13px;"></div>
+        <div id="lk-chat-msgs" style="flex:1 1 auto;min-height:140px;max-height:260px;overflow-y:auto;padding:12px;background:#FAF8F5;display:flex;flex-direction:column;gap:9px;font-size:13px;"></div>
         <div id="lk-ai-quick-chips" class="ar-ai-chips"></div>
         <div id="lk-ai-rate-bar" style="display:none;padding:6px 12px;background:#fefce8;border-top:1px solid #fde68a;font-size:11.5px;align-items:center;justify-content:space-between;color:#713f12;">
           <span>Rate this AI support:</span>
