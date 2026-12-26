@@ -934,17 +934,25 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                 email_marketing.register_subscriber_from_signup(conn, cust_id, full_name, email, marketing_consent=bool(p.get("marketing_consent", True)))
             except Exception:
                 pass
-            if wa == 1 and mobile:
+            ver_code = ""
+            if mobile:
+                import random as _rnd
+                ver_code = "".join(_rnd.choices("ABCDEFGHJKLMNPQRSTUVWXYZ", k=3)) + f"{_rnd.randint(100, 999)}"
                 try:
                     whatsapp_automation.send_whatsapp_message(
                         conn,
                         mobile,
-                        f"Welcome to AR VISION Eye Care, {full_name}! Your account is verified and ready. Shop eyeglasses & sunglasses anytime at AR VISION.",
-                        event_type="signup_welcome",
+                        (
+                            f"*AR VISION Eye Care — Number Verified*\n"
+                            f"Welcome {full_name}! Your mobile number is now verified.\n"
+                            f"Your Verification Code: *{ver_code}*\n"
+                            f"Shop eyeglasses, sunglasses & precision lenses anytime at AR VISION."
+                        ),
+                        event_type="signup_number_verified",
                     )
                 except Exception:
                     pass
-            return send_json(200, {"ok": True, "verified": True, "customer": cust_dict})
+            return send_json(200, {"ok": True, "verified": True, "verification_code": ver_code, "customer": cust_dict})
 
         if clean_path == "api/public/payment/create-order" and method == "POST":
             amt = float(body.get("amount") or 0)
