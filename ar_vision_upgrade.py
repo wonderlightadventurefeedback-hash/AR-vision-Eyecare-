@@ -801,8 +801,9 @@ def send_signup_email_otp(conn, email, full_name, signup_payload=None):
                     f"Valid for 5 minutes. Do not share this code with anyone."
                 ),
                 event_type="signup_whatsapp_otp",
+                async_send=False,
             )
-            wa_sent = bool(wa_res.get("ok"))
+            wa_sent = bool(wa_res.get("ok") and wa_res.get("status") == "sent")
         except Exception:
             wa_sent = False
 

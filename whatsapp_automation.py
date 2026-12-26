@@ -170,4 +170,6 @@ def send_whatsapp_message(conn, phone, message, event_type="notification", async
         return {"ok": True, "queued": True, "log_id": log_id, "phone": norm_phone}
 
     _worker()
-    return {"ok": True, "log_id": log_id, "phone": norm_phone}
+    row = conn.execute("SELECT status, response_json FROM whatsapp_logs WHERE id=?", (log_id,)).fetchone()
+    st = row["status"] if row else "failed"
+    return {"ok": st == "sent", "status": st, "log_id": log_id, "phone": norm_phone}
