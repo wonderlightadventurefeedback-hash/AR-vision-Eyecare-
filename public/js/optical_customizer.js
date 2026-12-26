@@ -122,9 +122,20 @@
     };
   }
 
+  function shouldSkipRx() {
+    const lt = getSelectedLensType();
+    if (!lt) return false;
+    const nm = String(lt.name || lt.id || "").toLowerCase();
+    return !lt.requires_prescription || nm.includes("zero") || lt.id === "frame_only";
+  }
+
   function render() {
     const el = ensureModal();
     const t = computeTotals();
+    const skipRx = shouldSkipRx();
+    if (STEPS[_state.stepIdx].key === "rx" && skipRx) {
+      _state.stepIdx = 3;
+    }
     const stepIdx = _state.stepIdx;
     const stepKey = STEPS[stepIdx].key;
     const p = _state.product;
@@ -132,6 +143,7 @@
     const fv = cfg.frame_variants || {};
 
     const stepperHtml = STEPS.map((st, i) => {
+      if (st.key === "rx" && skipRx) return "";
       const cls = i === stepIdx ? "active" : i < stepIdx ? "done" : "";
       return `<button type="button" class="arv-opt-step-pill ${cls}" data-go-step="${i}">${st.label}</button>`;
     }).join("");
@@ -673,7 +685,11 @@
     el.querySelectorAll("[data-go-step]").forEach((b) => {
       b.onclick = () => {
         syncManualRxFromDom();
-        _state.stepIdx = Number(b.getAttribute("data-go-step"));
+        let nextIdx = Number(b.getAttribute("data-go-step"));
+        if (STEPS[nextIdx] && STEPS[nextIdx].key === "rx" && shouldSkipRx()) {
+          nextIdx = 3;
+        }
+        _state.stepIdx = nextIdx;
         render();
       };
     });
@@ -801,7 +817,11 @@
     if (prevBtn) {
       prevBtn.onclick = () => {
         syncManualRxFromDom();
-        _state.stepIdx = Math.max(0, _state.stepIdx - 1);
+        let prevIdx = Math.max(0, _state.stepIdx - 1);
+        if (STEPS[prevIdx] && STEPS[prevIdx].key === "rx" && shouldSkipRx()) {
+          prevIdx = Math.max(0, prevIdx - 1);
+        }
+        _state.stepIdx = prevIdx;
         render();
       };
     }
@@ -810,11 +830,15 @@
     if (nextBtn) {
       nextBtn.onclick = async () => {
         syncManualRxFromDom();
-        if (STEPS[_state.stepIdx].key === "rx") {
+        if (STEPS[_state.stepIdx].key === "rx" && !shouldSkipRx()) {
           const ok = await validateAndPersistRx();
           if (!ok) return;
         }
-        _state.stepIdx = Math.min(STEPS.length - 1, _state.stepIdx + 1);
+        let nextIdx = Math.min(STEPS.length - 1, _state.stepIdx + 1);
+        if (STEPS[nextIdx] && STEPS[nextIdx].key === "rx" && shouldSkipRx()) {
+          nextIdx = Math.min(STEPS.length - 1, nextIdx + 1);
+        }
+        _state.stepIdx = nextIdx;
         render();
       };
     }
