@@ -617,6 +617,114 @@ def generate_sales_invoice_html(order_dict, standalone=True):
 </html>"""
 
 
+def generate_sales_invoice_pdf_bytes(order_dict):
+    """Pure-Python valid PDF-1.4 Bill of Supply / Sales Invoice generator."""
+    items = []
+    raw_items = order_dict.get("items") or order_dict.get("items_json") or []
+    if isinstance(raw_items, str):
+        try:
+            items = json.loads(raw_items)
+        except Exception:
+            items = []
+    elif isinstance(raw_items, list):
+        items = raw_items
+
+    inv_no = str(order_dict.get("order_number") or "INV-1001")
+    created_raw = str(order_dict.get("created_at") or now_iso())[:10]
+    try:
+        inv_date = datetime.datetime.strptime(created_raw, "%Y-%m-%d").strftime("%d/%m/%Y")
+    except Exception:
+        inv_date = datetime.datetime.now().strftime("%d/%m/%Y")
+
+    cname = str(order_dict.get("customer_name") or "Customer")
+    cphone = str(order_dict.get("phone") or order_dict.get("customer_phone") or "")
+    caddr = str(order_dict.get("address") or order_dict.get("shipping_address") or "")
+    subtotal = float(order_dict.get("subtotal") or 0)
+    discount = float(order_dict.get("discount") or order_dict.get("discount_amount") or 0)
+    total_amt = float(order_dict.get("total_amount") or max(0.0, subtotal - discount))
+    if subtotal <= 0 and total_amt > 0:
+        subtotal = total_amt + discount
+    paid_now = order_dict.get("paid_now_amount")
+    received_amt = float(paid_now) if paid_now is not None else total_amt
+    balance_amt = max(0.0, total_amt - received_amt)
+    words = _num_to_words_en(total_amt)
+
+    lines = [
+        ("BILL OF SUPPLY - ORIGINAL FOR RECIPIENT", 10, True),
+        ("AR VISION Eye Care [Bater Vision Parfect Look]", 15, True),
+        ("block chaka, Udala, Odisha, 757041 | Mob: 9742769431 | Email: skahammed007@gmail.com", 9, False),
+        ("----------------------------------------------------------------------------------------", 9, False),
+        (f"Invoice No.: {inv_no}                        Invoice Date: {inv_date}", 10, True),
+        (f"BILL TO: {cname}   |   Mobile: {cphone}", 10, False),
+    ]
+    if caddr:
+        lines.append((f"Address: {caddr[:78]}", 9, False))
+    lines.append(("----------------------------------------------------------------------------------------", 9, False))
+    lines.append(("ITEMS                                          QTY         RATE        AMOUNT", 10, True))
+    for it in items[:10]:
+        nm = str(it.get("name") or it.get("title") or "Eyewear Frame")[:40]
+        q = max(1, int(it.get("qty") or 1))
+        rate = float(it.get("price") or 0)
+        amt = rate * q
+        lines.append((f"{nm:<42} {q:>2} PCS    {int(round(rate)):>7,}    {int(round(amt)):>8,}", 9, False))
+        cust = it.get("customization") if isinstance(it.get("customization"), dict) else {}
+        if cust:
+            lens_lbl = str(cust.get("lens_type_name") or cust.get("lens_type_id") or "")
+            if lens_lbl:
+                lines.append((f"   Lens: {lens_lbl[:70]}", 8, False))
+            rx = cust.get("prescription") if isinstance(cust.get("prescription"), dict) else {}
+            if rx and rx.get("mode") == "manual":
+                od = rx.get("od") or {}
+                os_e = rx.get("os") or {}
+                lines.append((f"   Power OD(SPH:{od.get('sph','')}, CYL:{od.get('cyl','')}, AX:{od.get('axis','')}) OS(SPH:{os_e.get('sph','')}, CYL:{os_e.get('cyl','')}, AX:{os_e.get('axis','')}) PD:{rx.get('pd','')}", 8, False))
+            coats = cust.get("coatings") or cust.get("accessories") or []
+            if coats:
+                c_txt = ", ".join(str(c.get("name") if isinstance(c, dict) else c) for c in coats[:5])
+                if c_txt:
+                    lines.append((f"   Coatings/Accessories: {c_txt[:66]}", 8, False))
+
+    lines.extend([
+        ("----------------------------------------------------------------------------------------", 9, False),
+        (f"SUBTOTAL: INR {int(round(subtotal)):,}   |   Discount: - INR {int(round(discount)):,}", 10, False),
+        (f"TOTAL AMOUNT: INR {int(round(total_amt)):,}   |   Received: INR {int(round(received_amt)):,}   |   Balance: INR {int(round(balance_amt)):,}", 11, True),
+        (f"Total Amount (in words): {words}", 10, False),
+        ("----------------------------------------------------------------------------------------", 9, False),
+        ("TERMS: 1. No return/exchange after invoice  2. 1-yr frame warranty  3. 6-mo coating guaranty", 8, False),
+        ("AUTHORISED SIGNATORY: AR VISION Eye Care [Bater Vision Parfect Look]", 9, True),
+    ])
+
+    stream_cmds = ["BT"]
+    y = 790
+    for text, size, bold in lines:
+        if y < 40:
+            break
+        font = "/F2" if bold else "/F1"
+        stream_cmds.append(f"{font} {size} Tf 1 0 0 1 40 {y} Tm ({_pdf_escape(text)}) Tj")
+        y -= 16 if size >= 11 else 13
+    stream_cmds.append("ET")
+    stream_data = "\n".join(stream_cmds).encode("latin-1", "replace")
+
+    objs = [
+        b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+        b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+        b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj\n",
+        b"4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+        b"5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj\n",
+        f"6 0 obj << /Length {len(stream_data)} >>\nstream\n".encode("ascii") + stream_data + b"\nendstream\nendobj\n",
+    ]
+    buf = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for o in objs:
+        offsets.append(len(buf))
+        buf.extend(o)
+    xref_start = len(buf)
+    buf.extend(f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode("ascii"))
+    for off in offsets:
+        buf.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+    buf.extend(f"trailer << /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref_start}\n%%EOF\n".encode("ascii"))
+    return bytes(buf)
+
+
 def generate_pdf_receipt_bytes(receipt):
     """Pure-Python valid PDF-1.4 receipt generator (zero external dependencies)."""
     items = []
