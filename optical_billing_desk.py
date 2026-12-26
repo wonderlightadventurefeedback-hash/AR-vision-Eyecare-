@@ -708,6 +708,41 @@ def dispatch_invoice_notifications(conn, inv_row, channels=("whatsapp", "email")
 
     pdf_bytes = generate_billing_pdf_bytes(inv_row)
 
+    try:
+        items_list = json.loads(inv_row.get("items_json") or "[]")
+    except Exception:
+        items_list = []
+    item_lines = []
+    for it in items_list:
+        nm = str(it.get("name") or "Eyewear")
+        q = max(1, int(it.get("qty") or 1))
+        ltot = int(round(float(it.get("line_total") or it.get("price") or 0)))
+        opts = []
+        if it.get("frame_colour") or it.get("frame_size"):
+            opts.append(f"{it.get('frame_colour','')}/{it.get('frame_size','')}".strip("/"))
+        if it.get("lens_type_name"):
+            opts.append(str(it["lens_type_name"]))
+        if it.get("lens_index_name"):
+            opts.append(str(it["lens_index_name"]))
+        if it.get("coatings"):
+            opts.append(", ".join(str(c.get("name") or "") for c in it["coatings"] if isinstance(c, dict)))
+        opt_txt = f" ({' | '.join(o for o in opts if o)})" if opts else ""
+        item_lines.append(f"• {nm} x{q} — ₹{ltot:,}{opt_txt}")
+    items_summary = "\n".join(item_lines) if item_lines else "• Optical Eyewear Order"
+
+    try:
+        rx_obj = json.loads(inv_row.get("prescriptions_json") or "{}")
+    except Exception:
+        rx_obj = {}
+    rx_txt = ""
+    if rx_obj and ((rx_obj.get("od") or {}).get("sph") or (rx_obj.get("os") or {}).get("sph")):
+        od = rx_obj.get("od") or {}
+        os_e = rx_obj.get("os") or {}
+        rx_txt = (
+            f"\n*Prescription:* OD(SPH:{od.get('sph','-')}, CYL:{od.get('cyl','-')}, AX:{od.get('axis','-')}) | "
+            f"OS(SPH:{os_e.get('sph','-')}, CYL:{os_e.get('cyl','-')}, AX:{os_e.get('axis','-')}) | PD:{rx_obj.get('pd','-')}"
+        )
+
     wa_status = inv_row.get("whatsapp_status") or "Pending"
     wa_err = inv_row.get("whatsapp_error") or ""
     em_status = inv_row.get("email_status") or "Pending"
@@ -719,14 +754,15 @@ def dispatch_invoice_notifications(conn, inv_row, channels=("whatsapp", "email")
         else:
             msg = (
                 f"Hello {cname},\n\n"
-                f"Thank you for shopping with AR VISION Eye Care.\n\n"
+                f"Thank you for shopping with *AR VISION Eye Care*.\n\n"
                 f"Your invoice has been generated successfully.\n\n"
-                f"Invoice Number: {inv_no}\n"
-                f"Invoice Date: {inv_date}\n"
-                f"Total Amount: ₹{total_amt:,}\n"
-                f"Amount Paid: ₹{paid_amt:,}\n"
-                f"Balance Due: ₹{bal_amt:,}\n\n"
-                f"Please find your invoice attached.\n\n"
+                f"*Invoice Number:* {inv_no}\n"
+                f"*Invoice Date:* {inv_date}\n"
+                f"*Ordered Products:*\n{items_summary}{rx_txt}\n\n"
+                f"*Total Amount:* ₹{total_amt:,}\n"
+                f"*Amount Paid:* ₹{paid_amt:,}\n"
+                f"*Balance Due:* ₹{bal_amt:,}\n\n"
+                f"Please find your official Bill of Supply PDF invoice attached.\n\n"
                 f"Thank you for choosing AR VISION Eye Care."
             )
             r1 = whatsapp_automation.send_whatsapp_message(conn, wa_phone, msg, event_type="billing_invoice_text", async_send=True)
