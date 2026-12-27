@@ -640,26 +640,80 @@ def generate_billing_pdf_bytes(inv_row):
     bal_amt = max(0.0, total_amt - paid_amt)
     words = ar_vision_upgrade._num_to_words_en(total_amt)
 
-    lines = [
-        (f"{gst_lbl}   [ORIGINAL FOR RECIPIENT]", 10, True),
-        (bname[:68], 14, True),
-        (f"{baddr} | Mob: {bphone} | Email: {bemail}"[:92], 9, False),
-        ("----------------------------------------------------------------------------------------", 9, False),
-        (f"Invoice No.: {inv_no}                        Invoice Date: {inv_date}", 10, True),
-        (f"BILL TO: {cname}   |   Mobile/WhatsApp: {cphone}", 10, True),
-    ]
-    if cemail:
-        lines.append((f"Email: {cemail}", 9, False))
+    cmds = []
+    def _txt(x, y, text, size=9, bold=False, color=(0.07, 0.09, 0.15)):
+        font = "/F2" if bold else "/F1"
+        r, g, b = color
+        safe = ar_vision_upgrade._pdf_escape(str(text).replace("\u2022", "-").replace("\u20b9", "Rs."))
+        cmds.append(f"BT {r:.3f} {g:.3f} {b:.3f} rg {font} {size} Tf 1 0 0 1 {x} {y} Tm ({safe}) Tj ET")
+
+    def _rect(x, y, w, h, fill=None, stroke=None, lw=0.8):
+        if fill:
+            cmds.append(f"{fill[0]:.3f} {fill[1]:.3f} {fill[2]:.3f} rg {x} {y} {w} {h} re f")
+        if stroke:
+            cmds.append(f"{lw} w {stroke[0]:.3f} {stroke[1]:.3f} {stroke[2]:.3f} RG {x} {y} {w} {h} re S")
+
+    def _line(x1, y1, x2, y2, color=(0.88, 0.90, 0.93), lw=0.8):
+        cmds.append(f"{lw} w {color[0]:.3f} {color[1]:.3f} {color[2]:.3f} RG {x1} {y1} m {x2} {y2} l S")
+
+    NAVY = (0.118, 0.306, 0.475)   # #1E4E79
+    SLATE = (0.294, 0.333, 0.388)
+    LIGHT_BG = (0.945, 0.961, 0.976) # #F1F5F9
+
+    # Header: BILL OF SUPPLY + [ORIGINAL FOR RECIPIENT]
+    _txt(38, 804, gst_lbl, 9.5, True, SLATE)
+    _rect(132, 800, 126, 14, stroke=(0.61, 0.64, 0.69), lw=0.6)
+    _txt(138, 804, "ORIGINAL FOR RECIPIENT", 7.5, True, SLATE)
+
+    # Store badge box + Business Name & Contact
+    _rect(38, 738, 52, 52, fill=LIGHT_BG, stroke=NAVY, lw=1.0)
+    _txt(44, 766, "AR VISION", 8, True, NAVY)
+    _txt(45, 755, "EYE CARE", 7.5, True, NAVY)
+    _txt(102, 774, bname[:56], 13.5, True, NAVY)
+    _txt(102, 759, baddr[:72], 8.5, False, SLATE)
+    _txt(102, 747, f"Mobile: {bphone}   |   Email: {bemail}", 8.5, False, SLATE)
+    _line(38, 728, 557, 728, color=NAVY, lw=2.8)
+
+    # Invoice No. & Date Bar (#F1F5F9)
+    _rect(38, 700, 519, 20, fill=LIGHT_BG)
+    _txt(46, 707, f"Invoice No.: {inv_no}", 9.5, True)
+    _txt(430, 707, f"Invoice Date: {inv_date}", 9.5, True)
+
+    # BILL TO
+    _txt(38, 680, "BILL TO", 8.5, True, SLATE)
+    _txt(38, 666, cname[:60], 10.5, True)
+    _txt(38, 653, f"Mobile / WhatsApp: {cphone}" + (f"   |   Email: {cemail}" if cemail else ""), 8.5, False, SLATE)
+    y = 640
     if caddr:
-        lines.append((f"Address: {caddr[:84]}", 9, False))
-    lines.append(("----------------------------------------------------------------------------------------", 9, False))
-    lines.append(("ITEMS                                          QTY         RATE        AMOUNT", 10, True))
-    for it in items[:10]:
-        nm = str(it.get("name") or "Eyewear Frame")[:40]
+        _txt(38, y, f"Address: {caddr[:82]}", 8.5, False, SLATE)
+        y -= 14
+
+    # Items Table Header
+    y -= 6
+    _line(38, y + 14, 557, y + 14, color=NAVY, lw=1.4)
+    _rect(38, y - 4, 519, 18, fill=(0.973, 0.98, 0.988))
+    _txt(44, y + 2, "ITEMS & OPTICAL DETAILS", 8.5, True, NAVY)
+    _txt(342, y + 2, "QTY.", 8.5, True, NAVY)
+    _txt(412, y + 2, "RATE", 8.5, True, NAVY)
+    _txt(495, y + 2, "AMOUNT", 8.5, True, NAVY)
+    _line(38, y - 4, 557, y - 4, color=NAVY, lw=1.4)
+    y -= 18
+
+    total_qty = 0
+    for it in items[:8]:
+        if y < 230:
+            break
+        nm = str(it.get("name") or "Eyewear Frame")[:44]
         q = max(1, int(it.get("qty") or 1))
+        total_qty += q
         rate = float(it.get("price") or 0)
         amt = float(it.get("line_total") or (rate * q))
-        lines.append((f"{nm:<42} {q:>2} PCS    {int(round(rate)):>7,}    {int(round(amt)):>8,}", 9, True))
+        _txt(44, y, nm, 9, True)
+        _txt(342, y, f"{q} PCS", 9, False)
+        _txt(412, y, f"Rs. {int(round(rate)):,}", 9, False)
+        _txt(495, y, f"Rs. {int(round(amt)):,}", 9, True)
+        y -= 12
+
         parts_frame = []
         if it.get("frame_shape") or it.get("frame_colour") or it.get("frame_size"):
             sz = str(it.get("frame_size") or "").replace("\u2022", "-")
@@ -667,7 +721,8 @@ def generate_billing_pdf_bytes(inv_row):
         if it.get("frame_material"):
             parts_frame.append(f"Material: {it.get('frame_material')}")
         if parts_frame:
-            lines.append(("   " + " | ".join(parts_frame)[:86], 8, False))
+            _txt(50, y, " | ".join(parts_frame)[:78], 7.8, False, SLATE)
+            y -= 10
         parts_lens = []
         if it.get("lens_type_name"):
             parts_lens.append(f"Lens: {it.get('lens_type_name')}")
@@ -676,47 +731,72 @@ def generate_billing_pdf_bytes(inv_row):
         if it.get("lens_colour_name") and it.get("lens_colour_name") != "Clear":
             parts_lens.append(f"Colour: {it.get('lens_colour_name')}")
         if parts_lens:
-            lines.append(("   " + " | ".join(parts_lens)[:86], 8, False))
+            _txt(50, y, " | ".join(parts_lens)[:78], 7.8, False, SLATE)
+            y -= 10
         coats = it.get("coatings") or []
         if coats:
             c_txt = ", ".join(str(c.get("name") if isinstance(c, dict) else c) for c in coats[:5])
-            lines.append((f"   Features: {c_txt[:78]}", 8, False))
+            _txt(50, y, f"Features: {c_txt[:70]}", 7.8, False, SLATE)
+            y -= 10
         opt_srvs = it.get("optical_services") or []
         if opt_srvs:
             s_txt = ", ".join(str(s.get("name") if isinstance(s, dict) else s) for s in opt_srvs[:5])
-            lines.append((f"   Services: {s_txt[:78]}", 8, False))
+            _txt(50, y, f"Services: {s_txt[:70]}", 7.8, False, SLATE)
+            y -= 10
+        _line(38, y + 4, 557, y + 4, color=(0.90, 0.91, 0.92), lw=0.5)
+        y -= 6
 
-    if rx and (rx.get("od") or rx.get("os")):
+    if rx and (rx.get("od") or rx.get("os")) and y > 195:
         od = rx.get("od") or {}
         os_e = rx.get("os") or {}
-        lines.append(("----------------------------------------------------------------------------------------", 9, False))
-        lines.append(("OPTICAL PRESCRIPTION", 9, True))
-        lines.append((f"   OD (Right): SPH {od.get('sph','-')} | CYL {od.get('cyl','-')} | AXIS {od.get('axis','-')} | ADD {od.get('add','-')}", 8, False))
-        lines.append((f"   OS (Left) : SPH {os_e.get('sph','-')} | CYL {os_e.get('cyl','-')} | AXIS {os_e.get('axis','-')} | ADD {os_e.get('add','-')}", 8, False))
-        lines.append((f"   PD: {rx.get('pd','-')} ({rx.get('pd_type','Single PD')}) | Optometrist: {rx.get('optometrist','-')}", 8, False))
+        _rect(38, y - 34, 519, 44, fill=(0.973, 0.98, 0.988), stroke=(0.88, 0.91, 0.94), lw=0.6)
+        _txt(44, y - 2, "OPTICAL PRESCRIPTION", 8, True, NAVY)
+        _txt(44, y - 13, f"OD (Right): SPH {od.get('sph','-')} | CYL {od.get('cyl','-')} | AXIS {od.get('axis','-')} | ADD {od.get('add','-')}", 7.8, False)
+        _txt(305, y - 13, f"OS (Left): SPH {os_e.get('sph','-')} | CYL {os_e.get('cyl','-')} | AXIS {os_e.get('axis','-')} | ADD {os_e.get('add','-')}", 7.8, False)
+        _txt(44, y - 24, f"PD: {rx.get('pd','-')} ({rx.get('pd_type','Single PD')})   |   Optometrist: {rx.get('optometrist','-')}", 7.8, False, SLATE)
+        y -= 48
 
-    lines.append(("----------------------------------------------------------------------------------------", 9, False))
-    lines.append((f"SUBTOTAL: INR {int(round(subtotal)):,}   |   Discount: - INR {int(round(discount)):,}   |   Tax: INR {int(round(tax_amt)):,}   |   Ship: INR {int(round(ship_amt)):,}", 9, False))
-    lines.append((f"TOTAL AMOUNT: INR {int(round(total_amt)):,}   |   Received: INR {int(round(paid_amt)):,}   |   Balance: INR {int(round(bal_amt)):,}", 10, True))
-    lines.append((f"Payment Method: {inv_row.get('payment_method') or 'Cash'}   |   Status: {inv_row.get('payment_status') or 'Paid'}", 8.5, False))
-    lines.append((f"Total Amount (in words): {words}", 9, False))
-    lines.append(("----------------------------------------------------------------------------------------", 9, False))
-    lines.append(("TERMS AND CONDITIONS:", 8, True))
+    # SUBTOTAL Bar
+    y = max(y, 178)
+    _line(38, y + 14, 557, y + 14, color=(0.20, 0.25, 0.33), lw=1.0)
+    _txt(44, y + 2, "SUBTOTAL", 9, True)
+    _txt(342, y + 2, f"{total_qty or 1} PCS", 9, True)
+    _txt(495, y + 2, f"Rs. {int(round(subtotal)):,}", 9, True)
+    _line(38, y - 4, 557, y - 4, color=(0.20, 0.25, 0.33), lw=1.0)
+
+    # Bottom Two-Column Section: Terms (left) + Totals (right)
+    ty = y - 20
+    _txt(38, ty, "TERMS AND CONDITIONS", 8, True)
+    t_y = ty - 12
     for tline in str(tpl.get("terms_text") or DEFAULT_TERMS).splitlines()[:7]:
         if tline.strip():
-            lines.append((tline.strip()[:88], 8, False))
-    lines.append((footer_txt[:80], 9, True))
+            _txt(38, t_y, tline.strip()[:58], 7.5, False, SLATE)
+            t_y -= 10
 
-    stream_cmds = ["BT"]
-    y = 795
-    for text, size, bold in lines:
-        if y < 35:
-            break
-        font = "/F2" if bold else "/F1"
-        stream_cmds.append(f"{font} {size} Tf 1 0 0 1 38 {y} Tm ({ar_vision_upgrade._pdf_escape(text)}) Tj")
-        y -= 15 if size >= 11 else (12 if size >= 9 else 10.5)
-    stream_cmds.append("ET")
-    stream_data = "\n".join(stream_cmds).encode("latin-1", "replace")
+    _txt(360, ty, "Discount", 8.5, False)
+    _txt(495, ty, f"- Rs. {int(round(discount)):,}", 8.5, False)
+    r_y = ty - 13
+    if tax_amt > 0:
+        _txt(360, r_y, f"Tax ({inv_row.get('tax_rate', 0)}%)", 8.5, False)
+        _txt(495, r_y, f"Rs. {int(round(tax_amt)):,}", 8.5, False)
+        r_y -= 13
+    if ship_amt > 0:
+        _txt(360, r_y, "Shipping", 8.5, False)
+        _txt(495, r_y, f"Rs. {int(round(ship_amt)):,}", 8.5, False)
+        r_y -= 13
+    _line(360, r_y + 9, 557, r_y + 9, color=NAVY, lw=1.0)
+    _txt(360, r_y - 2, "Total Amount", 9.5, True, NAVY)
+    _txt(495, r_y - 2, f"Rs. {int(round(total_amt)):,}", 9.5, True, NAVY)
+    _line(360, r_y - 7, 557, r_y - 7, color=(0.80, 0.84, 0.88), lw=0.6)
+    _txt(360, r_y - 18, "Received Amount", 8.5, False)
+    _txt(495, r_y - 18, f"Rs. {int(round(paid_amt)):,}", 8.5, False)
+    _txt(360, r_y - 30, "Balance", 8.5, True)
+    _txt(495, r_y - 30, f"Rs. {int(round(bal_amt)):,}", 8.5, True)
+    _txt(360, r_y - 43, f"Payment: {inv_row.get('payment_method') or 'Cash'} ({inv_row.get('payment_status') or 'Paid'})", 7.8, False, SLATE)
+    _txt(360, r_y - 56, f"In Words: {words[:42]}", 7.8, True)
+
+    _txt(320, 42, footer_txt[:56], 8.5, True, NAVY)
+    stream_data = "\n".join(cmds).encode("latin-1", "replace")
 
     objs = [
         b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
