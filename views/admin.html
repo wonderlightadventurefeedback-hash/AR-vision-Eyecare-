@@ -893,6 +893,10 @@
             <button class="btn btn-outline btn-sm ord-subtab-btn" data-ordsub="ord-pane-abandoned" onclick="switchOrdSubTab('ord-pane-abandoned', this)">🛒 Abandoned Carts Recovery <span class="badge badge-gold" id="ord-abn-badge" style="margin-left:4px;">0</span></button>
           </div>
 
+          <div id="ord-cloud-sync-warn" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:8px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:12.5px;line-height:1.5;">
+            <strong>⚠️ Serverless Ephemeral Storage Active:</strong> On Vercel, each serverless container has its own temporary <code>/tmp/cms.db</code>. To sync every live customer order across all containers and redeploys, add <code>KV_REST_API_URL</code> &amp; <code>KV_REST_API_TOKEN</code> (Upstash Redis / Vercel KV) in your Vercel Project Environment Variables and redeploy.
+          </div>
+
           <div id="ord-kpi-summary" class="kpi-grid" style="margin-bottom:14px;">
             <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value" id="ord-sum-total">0</div></div>
             <div class="kpi-card"><div class="kpi-label">Pending Confirmation</div><div class="kpi-value" id="ord-sum-pending" style="color:var(--adm-gold);">0</div></div>
@@ -6596,6 +6600,11 @@
           renderCatalogTable();
         }
         if (ords && ords.ok && Array.isArray(ords.orders)) {
+          const warnEl = document.getElementById("ord-cloud-sync-warn");
+          if (warnEl) {
+            const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+            warnEl.style.display = (!isLocal && ords.cloud_sync === false) ? "block" : "none";
+          }
           if (_lastOrdersCount >= 0 && ords.orders.length > _lastOrdersCount) {
             needExtraRefresh = true;
             if (notifyOnChange) {
