@@ -16,7 +16,6 @@
     try {
       applyGlobalTheme(localStorage.getItem("arv_theme") || "light");
     } catch { }
-    if (document.body.getAttribute("data-fk-home") === "1") return;
 
     const existingPill = document.getElementById("arv-glass-nav-pill");
     if (existingPill) existingPill.remove();
@@ -129,7 +128,7 @@
     const isContact = p.includes("contact-us") || p.includes("partner") || p.includes("refer");
 
     const oldHeader = document.querySelector("header.lk-header, header.arv-policy-topbar, header#header, header");
-    if (!document.getElementById("mc-shared-announce")) {
+    if (!document.getElementById("mc-shared-announce") && !document.querySelector(".mc-announce")) {
       const ann = document.createElement("div");
       ann.id = "mc-shared-announce";
       ann.className = "mc-announce";
@@ -150,7 +149,7 @@
           </div>
         </a>
         <nav class="mc-nav" aria-label="Main Navigation">
-          <a href="/">Home</a>
+          <a href="/" class="${p === "/" || p === "/home" || p === "/index.html" ? "active" : ""}">Home</a>
           <a href="/eyeglasses" class="${isShop ? "active" : ""}">Shop</a>
           <a href="/sunglasses" class="${isCol ? "active" : ""}">Collections</a>
           <a href="/stores" class="${isStores ? "active" : ""}">Our Stores</a>
