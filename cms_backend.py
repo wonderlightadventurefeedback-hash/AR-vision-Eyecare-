@@ -21,6 +21,7 @@ import optical_customization
 import whatsapp_automation
 import admin_rbac
 import optical_billing_desk
+import cloud_sync
 
 import shutil
 
@@ -427,6 +428,16 @@ def init_db():
         cur.execute("ALTER TABLE orders ADD COLUMN customer_id INTEGER")
     if "customer_email" not in order_cols:
         cur.execute("ALTER TABLE orders ADD COLUMN customer_email TEXT NOT NULL DEFAULT ''")
+    if "payment_status" not in order_cols:
+        cur.execute("ALTER TABLE orders ADD COLUMN payment_status TEXT NOT NULL DEFAULT 'Pending'")
+    if "whatsapp_number" not in order_cols:
+        cur.execute("ALTER TABLE orders ADD COLUMN whatsapp_number TEXT NOT NULL DEFAULT ''")
+    if "order_notes" not in order_cols:
+        cur.execute("ALTER TABLE orders ADD COLUMN order_notes TEXT NOT NULL DEFAULT ''")
+    if "payment_reference" not in order_cols:
+        cur.execute("ALTER TABLE orders ADD COLUMN payment_reference TEXT NOT NULL DEFAULT ''")
+    if "updated_at" not in order_cols:
+        cur.execute("ALTER TABLE orders ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''")
 
     cur.executescript("""
     CREATE TABLE IF NOT EXISTS customer_activity (
@@ -1197,6 +1208,10 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             return send_json(200, {"ok": True, "coupons": coupons})
 
         if clean_path == "api/public/orders" and method == "GET":
+            try:
+                cloud_sync.sync_orders_pull_into_db(conn)
+            except Exception:
+                pass
             from urllib.parse import parse_qs
             qs = parse_qs(query_string or "")
             cid = (qs.get("customer_id") or [""])[0].strip()
@@ -1475,11 +1490,30 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                         order_email = str(crow_em["email"]).strip()
                 except Exception:
                     pass
+            paid_now_v = float(body.get("paid_now_amount") or 0)
+            pm_low = payment_method.lower()
+            if "cash" in pm_low or "cod" in pm_low:
+                pay_status_v = "Pending (COD)"
+            elif total_amount > 0 and paid_now_v >= total_amount:
+                pay_status_v = "Paid"
+            elif paid_now_v > 0:
+                pay_status_v = "Partially Paid"
+            else:
+                pay_status_v = "Pending"
+            wa_num_v = str(body.get("whatsapp_number") or phone or "").strip()
+            ord_notes_v = str(body.get("notes") or body.get("order_notes") or "").strip()
+            pay_ref_v = str(body.get("payment_reference") or body.get("txnid") or "").strip()
             cur = conn.execute("""
-                INSERT INTO orders (order_number, customer_id, customer_email, customer_name, phone, address, city, pincode, payment_method, coupon_code, subtotal, discount, total_amount, tax_amount, idempotency_key, items_json, status, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
-            """, (order_number, linked_cid, order_email, cname, phone, address, city, pincode, payment_method, coupon_code, subtotal, discount, total_amount, calc_tax, idemp_key or None, json.dumps(items), ts_now))
+                INSERT INTO orders (order_number, customer_id, customer_email, customer_name, phone, whatsapp_number, address, city, pincode, payment_method, payment_status, payment_reference, order_notes, coupon_code, subtotal, discount, total_amount, tax_amount, idempotency_key, items_json, status, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?, ?)
+            """, (order_number, linked_cid, order_email, cname, phone, wa_num_v, address, city, pincode, payment_method, pay_status_v, pay_ref_v, ord_notes_v, coupon_code, subtotal, discount, total_amount, calc_tax, idemp_key or None, json.dumps(items), ts_now, ts_now))
             order_db_id = cur.lastrowid
+            try:
+                saved_ord = conn.execute("SELECT * FROM orders WHERE id=?", (order_db_id,)).fetchone()
+                if saved_ord:
+                    cloud_sync.sync_order_upsert(dict(saved_ord))
+            except Exception:
+                pass
 
             # Record Payment Transaction in Finance ledger & mark any Abandoned Cart as recovered
             enterprise_erp.record_order_transaction(conn, order_db_id, order_number, cname, payment_method, total_amount, calc_tax)
@@ -3426,8 +3460,39 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
         if clean_path == "api/admin/orders" and method == "GET":
             if not (has_permission(admin_user, "orders.view") or has_permission(admin_user, "shipping.manage") or has_permission(admin_user, "finance.view")):
                 return send_json(403, {"ok": False, "error": "Permission denied: orders.view required"})
+            try:
+                cloud_sync.sync_orders_pull_into_db(conn)
+            except Exception:
+                pass
             orders = [dict(r) for r in conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()]
-            return send_json(200, {"ok": True, "orders": orders})
+            return send_json(200, {"ok": True, "orders": orders, "cloud_sync": cloud_sync.is_configured()})
+
+        if clean_path == "api/admin/orders/detail" and method == "GET":
+            if not (has_permission(admin_user, "orders.view") or has_permission(admin_user, "shipping.manage") or has_permission(admin_user, "finance.view")):
+                return send_json(403, {"ok": False, "error": "Permission denied: orders.view required"})
+            from urllib.parse import parse_qs
+            qs = parse_qs(query_string or "")
+            oid = (qs.get("id") or [""])[0].strip()
+            ord_row = conn.execute("SELECT * FROM orders WHERE id=?", (oid,)).fetchone() if oid else None
+            if not ord_row:
+                return send_json(404, {"ok": False, "error": "Order not found"})
+            ord_dict = dict(ord_row)
+            try:
+                ord_dict["items"] = json.loads(ord_dict.get("items_json") or "[]")
+            except Exception:
+                ord_dict["items"] = []
+            cust_rec = None
+            if ord_dict.get("customer_id"):
+                crow = conn.execute("SELECT id, username, full_name, email, mobile, gender, total_orders FROM customers WHERE id=?", (ord_dict["customer_id"],)).fetchone()
+                if crow:
+                    cust_rec = dict(crow)
+            timeline = []
+            try:
+                t_rows = conn.execute("SELECT actor, action, details, created_at FROM audit_logs WHERE entity_type='order' AND (entity_id=? OR entity_id=?) ORDER BY id ASC", (str(oid), str(ord_dict.get("order_number") or ""))).fetchall()
+                timeline = [dict(r) for r in t_rows]
+            except Exception:
+                pass
+            return send_json(200, {"ok": True, "order": ord_dict, "customer": cust_rec, "timeline": timeline})
 
         if clean_path == "api/admin/orders" and method == "POST":
             if not (has_permission(admin_user, "orders.edit") or has_permission(admin_user, "shipping.manage")):
@@ -3439,7 +3504,8 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             if oid:
                 ord_row = conn.execute("SELECT * FROM orders WHERE id=?", (oid,)).fetchone()
                 prev_st = str(ord_row["status"] if ord_row else "").lower()
-                conn.execute("UPDATE orders SET status=? WHERE id=?", (status, oid))
+                upd_ts = now_iso()
+                conn.execute("UPDATE orders SET status=?, updated_at=? WHERE id=?", (status, upd_ts, oid))
                 st_l = status.lower()
                 # Automatically restock items if order transitions into Cancelled / Returned
                 if ord_row and st_l in ("cancelled", "canceled", "returned") and prev_st not in ("cancelled", "canceled", "returned", "refunded"):
@@ -3729,11 +3795,23 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                         VALUES (?, ?, ?, '/cart', ?, ?)
                     """, (ord_row["customer_id"], ord_row["customer_name"], ev_t, json.dumps({"order_number": ord_row["order_number"], "status": status}), now_iso()))
                 log_audit(conn, admin_user["username"], "UPDATE_ORDER", "order", oid, f"Changed order #{oid} status to {status}", client_ip)
+                try:
+                    upd_row = conn.execute("SELECT * FROM orders WHERE id=?", (oid,)).fetchone()
+                    if upd_row:
+                        cloud_sync.sync_order_upsert(dict(upd_row))
+                except Exception:
+                    pass
             return send_json(200, {"ok": True, "notifications": notify_result})
 
         if clean_path == "api/admin/orders" and method == "DELETE":
             oid = body.get("id")
+            del_row = conn.execute("SELECT order_number FROM orders WHERE id=?", (oid,)).fetchone() if oid else None
             conn.execute("DELETE FROM orders WHERE id=?", (oid,))
+            if del_row:
+                try:
+                    cloud_sync.sync_order_delete(del_row["order_number"])
+                except Exception:
+                    pass
             log_audit(conn, admin_user["username"], "DELETE_ORDER", "order", oid, f"Deleted order #{oid}", client_ip)
             return send_json(200, {"ok": True})
 
