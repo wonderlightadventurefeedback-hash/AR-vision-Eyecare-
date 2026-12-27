@@ -228,6 +228,32 @@
           <a href="/cart" class="mc-icon-btn" data-analytics-target-id="cart" title="Cart" aria-label="Cart">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2Zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2ZM7.16 14.26l.04-.12L8.1 12h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 3H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44C4.52 14.37 5.48 16 7 16h12v-2H7.42c-.14 0-.25-.11-.26-.25Z"/></svg>
           </a>
+          <div class="mc-account-wrap" id="mc-more-wrap">
+            <button type="button" class="mc-icon-btn" id="mc-more-btn" title="More" aria-label="More options">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </button>
+            <div class="mc-account-dropdown" id="mc-more-dropdown" role="menu" style="width:240px;">
+              <div class="mc-acc-head">
+                <div class="mc-acc-head-title">More</div>
+              </div>
+              <a href="/partner" class="mc-acc-item" data-more-act="seller">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v9h14v-9"/><path d="M9 21v-5h6v5"/></svg>
+                <span>Become a Seller</span>
+              </a>
+              <button type="button" class="mc-acc-item" data-more-act="notif_settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Notification Settings</span>
+              </button>
+              <a href="/contact-us" class="mc-acc-item" data-more-act="care">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                <span>24x7 Customer Care</span>
+              </a>
+              <a href="/partner" class="mc-acc-item" data-more-act="advertise">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7 12l3-3 3 2 4-4"/></svg>
+                <span>Advertise on AR Vision</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
       <div class="mc-search-drawer" id="mc-search-drawer">
@@ -266,6 +292,37 @@
     const loginBtn = document.getElementById("fk-login-btn");
     const accDropdown = document.getElementById("mc-account-dropdown");
     const accWrap = document.getElementById("mc-account-wrap");
+    const moreBtn = document.getElementById("mc-more-btn");
+    const moreDropdown = document.getElementById("mc-more-dropdown");
+    const moreWrap = document.getElementById("mc-more-wrap");
+
+    if (moreBtn && moreDropdown) {
+      moreBtn.onclick = function (e) {
+        e.stopPropagation();
+        if (accDropdown) accDropdown.classList.remove("open");
+        moreDropdown.classList.toggle("open");
+      };
+      moreDropdown.addEventListener("click", function (e) {
+        const item = e.target.closest("[data-more-act='notif_settings']");
+        if (!item) return;
+        e.preventDefault();
+        moreDropdown.classList.remove("open");
+        const waOn = localStorage.getItem("ar_notif_wa") !== "0";
+        const emOn = localStorage.getItem("ar_notif_em") !== "0";
+        openAccModal("Notification Settings", `
+          <div style="display:grid;gap:12px;font-size:13.5px;">
+            <label style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid #e2e8f0;border-radius:10px;cursor:pointer;">
+              <span><strong>WhatsApp Order &amp; Offer Alerts</strong><div style="font-size:12px;color:#64748b;">Receive OTPs, order updates &amp; PDF bills on WhatsApp</div></span>
+              <input type="checkbox" ${waOn ? "checked" : ""} onchange="localStorage.setItem('ar_notif_wa',this.checked?'1':'0')" />
+            </label>
+            <label style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid #e2e8f0;border-radius:10px;cursor:pointer;">
+              <span><strong>Email Invoices &amp; Promotions</strong><div style="font-size:12px;color:#64748b;">Receive official Bill of Supply PDFs &amp; seasonal offers via Email</div></span>
+              <input type="checkbox" ${emOn ? "checked" : ""} onchange="localStorage.setItem('ar_notif_em',this.checked?'1':'0')" />
+            </label>
+          </div>
+        `);
+      });
+    }
 
     function getLoggedUser() {
       try {
@@ -294,6 +351,7 @@
         e.stopPropagation();
         const u = getLoggedUser();
         if (u && u.loggedIn && accDropdown) {
+          if (moreDropdown) moreDropdown.classList.remove("open");
           const sub = document.getElementById("mc-acc-user-sub");
           if (sub) sub.textContent = u.name || u.email || u.username || "Customer";
           accDropdown.classList.toggle("open");
@@ -307,9 +365,15 @@
       if (accDropdown && accWrap && !accWrap.contains(e.target)) {
         accDropdown.classList.remove("open");
       }
+      if (moreDropdown && moreWrap && !moreWrap.contains(e.target)) {
+        moreDropdown.classList.remove("open");
+      }
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && accDropdown) accDropdown.classList.remove("open");
+      if (e.key === "Escape") {
+        if (accDropdown) accDropdown.classList.remove("open");
+        if (moreDropdown) moreDropdown.classList.remove("open");
+      }
     });
 
     if (accDropdown) {
