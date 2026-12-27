@@ -383,11 +383,11 @@
         accDropdown.classList.remove("open");
         const u = getLoggedUser() || {};
         if (act === "profile") {
-          if (window.LK && window.LK.openAuthModal) window.LK.openAuthModal("profile");
+          window.location.href = "/account";
         } else if (act === "orders") {
           window.location.href = "/orders";
         } else if (act === "coupons") {
-          window.location.href = "/offers";
+          window.location.href = "/account?tab=coupons";
         } else if (act === "plus") {
           window.location.href = "/gold";
         } else if (act === "wishlist") {
@@ -396,19 +396,13 @@
           const pts = Number(localStorage.getItem("ar_vision_coins") || 150);
           openAccModal("AR Vision Coins", `<div style="padding:14px;background:#fef7f0;border:1px solid #fed7aa;border-radius:12px;margin-bottom:12px;"><div style="font-size:12px;color:#9a3412;font-weight:700;">AVAILABLE COINS</div><div style="font-size:28px;font-weight:800;color:#c2410c;">⚡ ${pts} Coins</div><div style="font-size:12px;color:#7c2d12;margin-top:4px;">Earn 50 Coins on every eyewear order &amp; redeem at checkout.</div></div><a href="/eyeglasses" style="display:inline-block;padding:9px 16px;background:#0f172a;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:13px;">Shop Eyewear →</a>`);
         } else if (act === "wallet") {
-          const bal = Number(localStorage.getItem("ar_vision_wallet") || 0);
-          openAccModal("Saved Cards & Wallet", `<div style="padding:14px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:12px;"><div style="font-size:12px;color:#64748b;font-weight:700;">AR VISION WALLET BALANCE</div><div style="font-size:26px;font-weight:800;">₹${bal.toLocaleString("en-IN")}</div></div><p style="font-size:13px;color:#64748b;">UPI, Cards, NetBanking &amp; Cash on Delivery are supported securely at checkout.</p>`);
+          window.location.href = "/account?tab=cards";
         } else if (act === "addresses") {
-          let addrs = [];
-          try { addrs = JSON.parse(localStorage.getItem("ar_vision_saved_addresses") || "[]"); } catch {}
-          openAccModal("Saved Addresses", `
-            <div id="mc-addr-list" style="display:grid;gap:8px;margin-bottom:12px;">${addrs.length ? addrs.map((a, i) => `<div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;display:flex;justify-content:space-between;gap:8px;"><span>${a}</span><button type="button" onclick="let s=JSON.parse(localStorage.getItem('ar_vision_saved_addresses')||'[]');s.splice(${i},1);localStorage.setItem('ar_vision_saved_addresses',JSON.stringify(s));this.parentElement.remove();" style="border:0;background:none;color:#dc2626;cursor:pointer;font-weight:700;">✕</button></div>`).join("") : "<div style='font-size:13px;color:#64748b;'>No saved addresses yet.</div>"}</div>
-            <div style="display:flex;gap:8px;"><input id="mc-new-addr" type="text" placeholder="Enter full address & PIN code..." style="flex:1;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" /><button type="button" onclick="const v=document.getElementById('mc-new-addr').value.trim();if(!v)return;const s=JSON.parse(localStorage.getItem('ar_vision_saved_addresses')||'[]');s.push(v);localStorage.setItem('ar_vision_saved_addresses',JSON.stringify(s));document.getElementById('mc-acc-m-close').click();" style="padding:9px 14px;background:#0f172a;color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer;">Save</button></div>
-          `);
+          window.location.href = "/account?tab=addresses";
         } else if (act === "giftcards") {
-          openAccModal("Gift Cards & Vouchers", `<p style="font-size:13px;margin-top:0;">Have an AR VISION Gift Card or Promo Code? Apply it directly on the Cart / Checkout page.</p><div style="display:flex;gap:8px;"><input id="mc-gc-code" type="text" placeholder="Enter Gift Card / Coupon Code" style="flex:1;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" /><button type="button" onclick="const c=document.getElementById('mc-gc-code').value.trim();if(c){localStorage.setItem('ar_vision_coupon',c);window.location.href='/cart';}" style="padding:9px 14px;background:#0f172a;color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer;">Apply in Cart</button></div>`);
+          window.location.href = "/account?tab=giftcards";
         } else if (act === "notifications") {
-          openAccModal("Notifications", `<div style="display:grid;gap:10px;font-size:13px;"><div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;"><strong>Welcome to AR VISION Eye Care</strong><div style="color:#64748b;font-size:12px;margin-top:2px;">Order updates, optical prescriptions &amp; invoices are sent automatically to ${u.mobile || "your WhatsApp"} and ${u.email || "your Email"}.</div></div><div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;"><strong>New Year Lens Event</strong><div style="color:#64748b;font-size:12px;margin-top:2px;">20% Off All Prescription Lenses &amp; Free Shipping over ₹999.</div></div></div>`);
+          window.location.href = "/account?tab=notifications";
         } else if (act === "logout") {
           fetch("/api/public/customer-auth", {
             method: "POST",

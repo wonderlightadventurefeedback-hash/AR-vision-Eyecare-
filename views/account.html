@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile &amp; Account Settings | AR VISION Eye Care</title>
+  <link rel="stylesheet" href="/public/css/workable.css?v=24" />
+  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=16" />
+  <style>
+    body.arv-account-body {
+      background: #f1f3f6 !important;
+      color: #212121;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+    }
+    body.mc-dark.arv-account-body {
+      background: #0b111e !important;
+      color: #e2e8f0;
+    }
+    .arv-acc-shell {
+      max-width: 1180px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .arv-acc-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .arv-acc-card {
+      background: #ffffff;
+      border-radius: 2px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    body.mc-dark .arv-acc-card {
+      background: #131a26;
+      border: 1px solid #263142;
+    }
+    .arv-acc-hello {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+    }
+    .arv-acc-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #ffd84d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .arv-acc-hello-sub {
+      font-size: 12px;
+      color: #555;
+      margin-bottom: 2px;
+    }
+    body.mc-dark .arv-acc-hello-sub { color: #94a3b8; }
+    .arv-acc-hello-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #212121;
+    }
+    body.mc-dark .arv-acc-hello-name { color: #f8fafc; }
+
+    .arv-acc-group {
+      border-bottom: 1px solid #f0f0f0;
+      padding: 10px 0;
+    }
+    body.mc-dark .arv-acc-group { border-color: #263142; }
+    .arv-acc-group:last-child { border-bottom: 0; }
+    .arv-acc-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #878787;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .arv-acc-group-head-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .arv-acc-group-head svg {
+      width: 18px;
+      height: 18px;
+      color: #2874f0;
+      flex-shrink: 0;
+    }
+    .arv-acc-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 10px 18px 10px 48px;
+      font-size: 14px;
+      color: #212121;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.12s, color 0.12s;
+    }
+    body.mc-dark .arv-acc-link { color: #e2e8f0; }
+    .arv-acc-link:hover {
+      background: #f5faff;
+      color: #2874f0;
+    }
+    body.mc-dark .arv-acc-link:hover {
+      background: #1e293b;
+      color: #60a5fa;
+    }
+    .arv-acc-link.active {
+      background: #f5faff;
+      color: #2874f0;
+      font-weight: 600;
+    }
+    body.mc-dark .arv-acc-link.active {
+      background: #1e293b;
+      color: #60a5fa;
+    }
+    .arv-acc-badge-green {
+      color: #388e3c;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .arv-acc-logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      cursor: pointer;
+      text-align: left;
+    }
+    body.mc-dark .arv-acc-logout-btn { color: #cbd5e1; }
+    .arv-acc-logout-btn:hover { color: #d32f2f; background: #fff5f5; }
+    body.mc-dark .arv-acc-logout-btn:hover { background: #1f1722; }
+    .arv-acc-logout-btn svg { width: 18px; height: 18px; color: #2874f0; }
+
+    .arv-acc-freq {
+      padding: 14px 16px;
+      font-size: 12px;
+    }
+    .arv-acc-freq-title {
+      font-weight: 700;
+      color: #212121;
+      margin-bottom: 8px;
+    }
+    body.mc-dark .arv-acc-freq-title { color: #f8fafc; }
+    .arv-acc-freq-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .arv-acc-freq-links a {
+      color: #666;
+      text-decoration: none;
+    }
+    body.mc-dark .arv-acc-freq-links a { color: #94a3b8; }
+    .arv-acc-freq-links a:hover { color: #2874f0; }
+
+    .arv-acc-main {
+      background: #ffffff;
+      border-radius: 2px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      padding: 26px 32px 0;
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    body.mc-dark .arv-acc-main {
+      background: #131a26;
+      border: 1px solid #263142;
+    }
+    .arv-sec-block { margin-bottom: 30px; }
+    .arv-sec-head {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+    .arv-sec-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0;
+    }
+    .arv-edit-btn {
+      border: 0;
+      background: none;
+      color: #2874f0;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    .arv-input-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .arv-field-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #e0e0e0;
+      border-radius: 2px;
+      font-size: 14px;
+      background: #fafafa;
+      color: #333;
+      box-sizing: border-box;
+    }
+    .arv-field-input:not([disabled]) {
+      background: #ffffff;
+      border-color: #2874f0;
+      color: #111827;
+    }
+    body.mc-dark .arv-field-input {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    .arv-save-btn {
+      padding: 12px 26px;
+      background: #2874f0;
+      color: #ffffff;
+      border: 0;
+      border-radius: 2px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .arv-gender-label {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 10px;
+      display: block;
+    }
+    body.mc-dark .arv-gender-label { color: #94a3b8; }
+    .arv-gender-radios {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .arv-gender-radios label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .arv-faqs {
+      margin-top: 10px;
+      margin-bottom: 28px;
+    }
+    .arv-faqs h3 {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 16px;
+    }
+    .arv-faq-q {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 14px 0 6px;
+    }
+    .arv-faq-a {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.5;
+      margin: 0 0 10px;
+    }
+    body.mc-dark .arv-faq-a { color: #94a3b8; }
+    .arv-danger-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 22px 0 18px;
+    }
+    .arv-danger-links button {
+      border: 0;
+      background: none;
+      text-align: left;
+      padding: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .arv-deact-btn { color: #2874f0; }
+    .arv-del-btn { color: #d32f2f; }
+
+    .arv-bottom-art {
+      margin: 16px -32px 0;
+      height: 78px;
+      overflow: hidden;
+      position: relative;
+    }
+    .arv-toast-inline {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .arv-toast-inline.show { display: block; }
+    @media (max-width: 860px) {
+      .arv-acc-shell {
+        grid-template-columns: 1fr;
+        margin-top: 12px;
+      }
+      .arv-acc-main {
+        padding: 20px 18px 0;
+        min-height: 0;
+      }
+      .arv-bottom-art {
+        margin: 16px -18px 0;
+      }
+    }
+  </style>
+</head>
+<body class="arv-account-body">
+  <header class="mc-header" id="header"></header>
+
+  <main class="arv-acc-shell">
+    <!-- Left Sidebar -->
+    <aside class="arv-acc-sidebar" aria-label="Account navigation">
+      <div class="arv-acc-card">
+        <div class="arv-acc-hello">
+          <div class="arv-acc-avatar" id="arv-side-avatar">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8.5" r="4" fill="#d97706"/>
+              <path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6" fill="#2563eb"/>
+            </svg>
+          </div>
+          <div>
+            <div class="arv-acc-hello-sub">Hello,</div>
+            <div class="arv-acc-hello-name" id="arv-side-name">Guest User</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arv-acc-card">
+        <div class="arv-acc-group">
+          <a href="/orders" class="arv-acc-group-head" style="color:#555;">
+            <span class="arv-acc-group-head-left">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v4H4V4Zm1 6h14v10H5V10Zm4 3v2h6v-2H9Z"/></svg>
+              <span>MY ORDERS</span>
+            </span>
+            <span style="font-size:16px;color:#878787;">›</span>
+          </a>
+        </div>
+
+        <div class="arv-acc-group">
+          <div class="arv-acc-group-head">
+            <span class="arv-acc-group-head-left">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.42 0-8 2.24-8 5v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1c0-2.76-3.58-5-8-5Z"/></svg>
+              <span>ACCOUNT SETTINGS</span>
+            </span>
+          </div>
+          <button type="button" class="arv-acc-link active" data-tab="profile">Profile Information</button>
+          <button type="button" class="arv-acc-link" data-tab="addresses">Manage Addresses</button>
+          <button type="button" class="arv-acc-link" data-tab="pan">PAN Card Information</button>
+        </div>
+
+        <div class="arv-acc-group">
+          <div class="arv-acc-group-head">
+            <span class="arv-acc-group-head-left">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2H3V6Zm0 4h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Zm12 3v2h3v-2h-3Z"/></svg>
+              <span>PAYMENTS</span>
+            </span>
+          </div>
+          <button type="button" class="arv-acc-link" data-tab="giftcards">
+            <span>Gift Cards</span>
+            <span class="arv-acc-badge-green" id="arv-gc-bal">₹0</span>
+          </button>
+          <button type="button" class="arv-acc-link" data-tab="upi">Saved UPI</button>
+          <button type="button" class="arv-acc-link" data-tab="cards">Saved Cards</button>
+        </div>
+
+        <div class="arv-acc-group">
+          <div class="arv-acc-group-head">
+            <span class="arv-acc-group-head-left">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"/></svg>
+              <span>MY STUFF</span>
+            </span>
+          </div>
+          <button type="button" class="arv-acc-link" data-tab="coupons">My Coupons</button>
+          <button type="button" class="arv-acc-link" data-tab="reviews">My Reviews &amp; Ratings</button>
+          <button type="button" class="arv-acc-link" data-tab="notifications">All Notifications</button>
+          <a href="/wishlist" class="arv-acc-link">My Wishlist</a>
+        </div>
+
+        <div class="arv-acc-group" style="padding:2px 0;">
+          <button type="button" class="arv-acc-logout-btn" id="arv-side-logout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10"/><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="arv-acc-card arv-acc-freq">
+        <div class="arv-acc-freq-title">Frequently Visited:</div>
+        <div class="arv-acc-freq-links">
+          <a href="/orders">Track Order</a>
+          <a href="/contact-us">Help Center</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <section class="arv-acc-main" id="arv-acc-main">
+      <div>
+        <div class="arv-toast-inline" id="arv-acc-toast"></div>
+        <div id="arv-tab-content"></div>
+      </div>
+
+      <div class="arv-bottom-art" aria-hidden="true">
+        <svg viewBox="0 0 900 90" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">
+          <path d="M0,70 Q220,42 460,64 T900,56 L900,90 L0,90 Z" fill="#facc15"/>
+          <path d="M620,90 L690,62 L725,62 L660,90 Z" fill="#fef08a"/>
+          <circle cx="38" cy="48" r="9" fill="#16a34a"/>
+          <rect x="36.5" y="57" width="3" height="16" fill="#78350f"/>
+          <circle cx="860" cy="42" r="9" fill="#ef4444"/>
+          <rect x="858.5" y="51" width="3" height="14" fill="#78350f"/>
+          <polygon points="710,32 768,14 744,44 734,34" fill="#fde047" stroke="#eab308" stroke-width="1"/>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <script src="/public/js/privacy_consent.js?v=2"></script>
+  <script src="/public/js/companion.js?v=41"></script>
+  <script src="/public/js/ar_vision_upgrade.js?v=18"></script>
+  <script>
+    (function () {
+      const toastEl = document.getElementById("arv-acc-toast");
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        setTimeout(() => toastEl.classList.remove("show"), 3000);
+      }
+
+      function getUser() {
+        try {
+          if (window.LK && window.LK.getUser) return window.LK.getUser() || {};
+          return JSON.parse(localStorage.getItem("ar_vision_user") || "{}") || {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveUser(next) {
+        const merged = Object.assign({}, getUser(), next);
+        if (window.LK && window.LK.setUser) {
+          window.LK.setUser(merged);
+        } else {
+          localStorage.setItem("ar_vision_user", JSON.stringify(merged));
+        }
+        syncHeader();
+      }
+
+      function syncHeader() {
+        const u = getUser();
+        const name = (u.name || [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || "Guest User").trim();
+        const sideName = document.getElementById("arv-side-name");
+        if (sideName) sideName.textContent = name || "Guest User";
+        const gcBal = document.getElementById("arv-gc-bal");
+        if (gcBal) gcBal.textContent = "₹" + Number(localStorage.getItem("ar_vision_wallet") || 0).toLocaleString("en-IN");
+      }
+
+      const contentEl = document.getElementById("arv-tab-content");
+      let activeTab = new URLSearchParams(window.location.search).get("tab") || "profile";
+      let editState = { personal: false, email: false, mobile: false };
+
+      function renderTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll(".arv-acc-link[data-tab]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
+        });
+        const u = getUser();
+        const fullName = (u.name || "").trim();
+        const parts = fullName ? fullName.split(/\s+/) : [];
+        const firstName = u.first_name || parts[0] || "";
+        const lastName = u.last_name || parts.slice(1).join(" ") || "";
+        const gender = u.gender || "Male";
+        const email = u.email || "";
+        const mobile = u.mobile || u.phone || "";
+
+        if (tab === "profile") {
+          contentEl.innerHTML = `
+            <div class="arv-sec-block">
+              <div class="arv-sec-head">
+                <h2 class="arv-sec-title">Personal Information</h2>
+                <button type="button" class="arv-edit-btn" id="btn-edit-personal">${editState.personal ? "Cancel" : "Edit"}</button>
+              </div>
+              <div class="arv-input-row">
+                <input type="text" class="arv-field-input" id="inp-first-name" placeholder="First Name" value="${String(firstName).replace(/"/g, "&quot;")}" ${editState.personal ? "" : "disabled"} />
+                <input type="text" class="arv-field-input" id="inp-last-name" placeholder="Last Name" value="${String(lastName).replace(/"/g, "&quot;")}" ${editState.personal ? "" : "disabled"} />
+                ${editState.personal ? `<button type="button" class="arv-save-btn" id="btn-save-personal">SAVE</button>` : ""}
+              </div>
+              <span class="arv-gender-label">Your Gender</span>
+              <div class="arv-gender-radios">
+                <label><input type="radio" name="arv_gender" value="Male" ${gender === "Male" ? "checked" : ""} ${editState.personal ? "" : "disabled"} /> Male</label>
+                <label><input type="radio" name="arv_gender" value="Female" ${gender === "Female" ? "checked" : ""} ${editState.personal ? "" : "disabled"} /> Female</label>
+              </div>
+            </div>
+
+            <div class="arv-sec-block">
+              <div class="arv-sec-head">
+                <h2 class="arv-sec-title">Email Address</h2>
+                <button type="button" class="arv-edit-btn" id="btn-edit-email">${editState.email ? "Cancel" : "Edit"}</button>
+              </div>
+              <div class="arv-input-row">
+                <input type="email" class="arv-field-input" id="inp-email" placeholder="Email Address" value="${String(email).replace(/"/g, "&quot;")}" ${editState.email ? "" : "disabled"} />
+                ${editState.email ? `<button type="button" class="arv-save-btn" id="btn-save-email">SAVE</button>` : ""}
+              </div>
+            </div>
+
+            <div class="arv-sec-block">
+              <div class="arv-sec-head">
+                <h2 class="arv-sec-title">Mobile Number</h2>
+                <button type="button" class="arv-edit-btn" id="btn-edit-mobile">${editState.mobile ? "Cancel" : "Edit"}</button>
+              </div>
+              <div class="arv-input-row">
+                <input type="tel" class="arv-field-input" id="inp-mobile" placeholder="+91 Mobile Number" value="${String(mobile).replace(/"/g, "&quot;")}" ${editState.mobile ? "" : "disabled"} />
+                ${editState.mobile ? `<button type="button" class="arv-save-btn" id="btn-save-mobile">SAVE</button>` : ""}
+              </div>
+            </div>
+
+            <div class="arv-faqs">
+              <h3>FAQs</h3>
+              <div class="arv-faq-q">What happens when I update my email address (or mobile number)?</div>
+              <p class="arv-faq-a">Your login email id (or mobile number) changes, likewise. You'll receive all your account related communication, order invoices, and WhatsApp updates on your updated email address (or mobile number).</p>
+              <div class="arv-faq-q">When will my AR VISION Eye Care account be updated with the new email address (or mobile number)?</div>
+              <p class="arv-faq-a">It happens as soon as you save the changes and confirm your updated details.</p>
+              <div class="arv-faq-q">What happens to my existing AR VISION Eye Care account when I update my email address (or mobile number)?</div>
+              <p class="arv-faq-a">Updating your email address (or mobile number) doesn't invalidate your account. Your account remains fully functional. You'll continue seeing your Order history, saved prescriptions, and personal details.</p>
+              <div class="arv-faq-q">Does my account get affected when I update my email address?</div>
+              <p class="arv-faq-a">AR VISION Eye Care keeps a unified customer profile so all your eyewear orders, prescriptions, and warranties stay linked.</p>
+            </div>
+
+            <div class="arv-danger-links">
+              <button type="button" class="arv-deact-btn" id="btn-deactivate-acc">Deactivate Account</button>
+              <button type="button" class="arv-del-btn" id="btn-delete-acc">Delete Account</button>
+            </div>
+          `;
+
+          document.getElementById("btn-edit-personal").onclick = () => { editState.personal = !editState.personal; renderTab("profile"); };
+          document.getElementById("btn-edit-email").onclick = () => { editState.email = !editState.email; renderTab("profile"); };
+          document.getElementById("btn-edit-mobile").onclick = () => { editState.mobile = !editState.mobile; renderTab("profile"); };
+
+          const saveP = document.getElementById("btn-save-personal");
+          if (saveP) {
+            saveP.onclick = () => {
+              const fn = document.getElementById("inp-first-name").value.trim();
+              const ln = document.getElementById("inp-last-name").value.trim();
+              const gEl = document.querySelector("input[name='arv_gender']:checked");
+              saveUser({ first_name: fn, last_name: ln, name: [fn, ln].filter(Boolean).join(" "), gender: gEl ? gEl.value : "Male" });
+              editState.personal = false;
+              renderTab("profile");
+              showToast("Personal Information updated successfully.");
+            };
+          }
+          const saveE = document.getElementById("btn-save-email");
+          if (saveE) {
+            saveE.onclick = () => {
+              const em = document.getElementById("inp-email").value.trim();
+              saveUser({ email: em });
+              editState.email = false;
+              renderTab("profile");
+              showToast("Email Address updated successfully.");
+            };
+          }
+          const saveM = document.getElementById("btn-save-mobile");
+          if (saveM) {
+            saveM.onclick = () => {
+              const mb = document.getElementById("inp-mobile").value.trim();
+              saveUser({ mobile: mb, phone: mb });
+              editState.mobile = false;
+              renderTab("profile");
+              showToast("Mobile Number updated successfully.");
+            };
+          }
+          document.getElementById("btn-deactivate-acc").onclick = () => {
+            if (confirm("Deactivate your AR VISION Eye Care session? You can sign in again anytime.")) {
+              document.getElementById("arv-side-logout").click();
+            }
+          };
+          document.getElementById("btn-delete-acc").onclick = () => {
+            if (confirm("Clear your saved profile data from this device and sign out?")) {
+              localStorage.removeItem("ar_vision_user");
+              localStorage.removeItem("ar_vision_saved_addresses");
+              localStorage.removeItem("ar_vision_pan_info");
+              window.location.href = "/";
+            }
+          };
+        } else if (tab === "addresses") {
+          let addrs = [];
+          try { addrs = JSON.parse(localStorage.getItem("ar_vision_saved_addresses") || "[]"); } catch {}
+          contentEl.innerHTML = `
+            <h2 class="arv-sec-title" style="margin-bottom:18px;">Manage Addresses</h2>
+            <div style="display:grid;gap:10px;margin-bottom:20px;">
+              ${addrs.length ? addrs.map((a, i) => `
+                <div style="padding:14px;border:1px solid #e0e0e0;border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                  <span style="font-size:14px;">${a}</span>
+                  <button type="button" data-del-addr="${i}" style="border:0;background:none;color:#d32f2f;font-weight:600;cursor:pointer;">Delete</button>
+                </div>
+              `).join("") : `<p style="color:#666;font-size:14px;">No saved addresses yet.</p>`}
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input id="new-addr-inp" type="text" class="arv-field-input" style="flex:1;min-width:240px;" placeholder="Enter full delivery address, city & PIN code..." />
+              <button type="button" class="arv-save-btn" id="btn-add-addr">ADD ADDRESS</button>
+            </div>
+          `;
+          contentEl.querySelectorAll("[data-del-addr]").forEach((b) => {
+            b.onclick = () => {
+              addrs.splice(Number(b.getAttribute("data-del-addr")), 1);
+              localStorage.setItem("ar_vision_saved_addresses", JSON.stringify(addrs));
+              renderTab("addresses");
+              showToast("Address removed.");
+            };
+          });
+          document.getElementById("btn-add-addr").onclick = () => {
+            const val = document.getElementById("new-addr-inp").value.trim();
+            if (!val) return;
+            addrs.push(val);
+            localStorage.setItem("ar_vision_saved_addresses", JSON.stringify(addrs));
+            renderTab("addresses");
+            showToast("Address saved.");
+          };
+        } else if (tab === "pan") {
+          let pan = {};
+          try { pan = JSON.parse(localStorage.getItem("ar_vision_pan_info") || "{}"); } catch {}
+          contentEl.innerHTML = `
+            <h2 class="arv-sec-title" style="margin-bottom:18px;">PAN Card Information</h2>
+            <div style="display:grid;gap:14px;max-width:420px;">
+              <input id="pan-num" type="text" class="arv-field-input" style="width:100%;" placeholder="PAN Card Number" value="${pan.number || ""}" />
+              <input id="pan-name" type="text" class="arv-field-input" style="width:100%;" placeholder="Full Name (as on PAN)" value="${pan.name || ""}" />
+              <button type="button" class="arv-save-btn" id="btn-save-pan" style="width:fit-content;">SAVE PAN DETAILS</button>
+            </div>
+          `;
+          document.getElementById("btn-save-pan").onclick = () => {
+            const number = document.getElementById("pan-num").value.trim().toUpperCase();
+            const pname = document.getElementById("pan-name").value.trim();
+            localStorage.setItem("ar_vision_pan_info", JSON.stringify({ number, name: pname }));
+            showToast("PAN Card information saved.");
+          };
+        } else if (tab === "giftcards") {
+          const bal = Number(localStorage.getItem("ar_vision_wallet") || 0);
+          contentEl.innerHTML = `
+            <h2 class="arv-sec-title" style="margin-bottom:14px;">Gift Cards &amp; Wallet</h2>
+            <div style="padding:18px;border:1px solid #e0e0e0;border-radius:4px;margin-bottom:18px;">
+              <div style="font-size:12px;color:#666;font-weight:700;">AVAILABLE WALLET BALANCE</div>
+              <div style="font-size:28px;font-weight:700;color:#388e3c;margin-top:4px;">₹${bal.toLocaleString("en-IN")}</div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input id="gc-code-inp" type="text" class="arv-field-input" placeholder="Enter Gift Card / Promo Code" />
+              <button type="button" class="arv-save-btn" id="btn-apply-gc">APPLY IN CART</button>
+            </div>
+          `;
+          document.getElementById("btn-apply-gc").onclick = () => {
+            const c = document.getElementById("gc-code-inp").value.trim();
+            if (c) { localStorage.setItem("ar_vision_coupon", c); window.location.href = "/cart"; }
+          };
+        } else if (tab === "upi") {
+          let upis = [];
+          try { upis = JSON.parse(localStorage.getItem("ar_vision_saved_upi") || "[]"); } catch {}
+          contentEl.innerHTML = `
+            <h2 class="arv-sec-title" style="margin-bottom:16px;">Saved UPI IDs</h2>
+            <div style="display:grid;gap:10px;margin-bottom:18px;">
+              ${upis.length ? upis.map((id, i) => `<div style="padding:12px;border:1px solid #e0e0e0;border-radius:4px;display:flex;justify-content:space-between;"><span>${id}</span><button type="button" data-del-upi="${i}" style="border:0;background:none;color:#d32f2f;cursor:pointer;font-weight:600;">Remove</button></div>`).join("") : `<p style="color:#666;font-size:14px;">No saved UPI IDs yet.</p>`}
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input id="new-upi-inp" type="text" class="arv-field-input" placeholder="yourname@upi" />
+              <button type="button" class="arv-save-btn" id="btn-add-upi">SAVE UPI</button>
+            </div>
+          `;
+          contentEl.querySelectorAll("[data-del-upi]").forEach((b) => {
+            b.onclick = () => {
+              upis.splice(Number(b.getAttribute("data-del-upi")), 1);
+              localStorage.setItem("ar_vision_saved_upi", JSON.stringify(upis));
+              renderTab("upi");
+            };
+          });
+          document.getElementById("btn-add-upi").onclick = () => {
+            const v = document.getElementById("new-upi-inp").value.trim();
+            if (!v) return;
+            upis.push(v);
+            localStorage.setItem("ar_vision_saved_upi", JSON.stringify(upis));
+            renderTab("upi");
+            showToast("UPI ID saved.");
+          };
+        } else if (tab === "cards") {
+          contentEl.innerHTML = `
+            <h2 class="arv-sec-title" style="margin-bottom:14px;">Saved Cards</h2>
+            <p style="color:#666;font-size:14px;line-height:1.6;">For your security, AR VISION Eye Care processes all card payments via encrypted PayU Checkout and does not store raw card numbers on this page.</p>
+          `;
+        } else if (tab === "coupons") {
+          contentEl.innerHTML = `
+            <h2 class="arv-sec-title" style="margin-bottom:16px;">My Coupons</h2>
+            <div style="display:grid;gap:12px;">
+              <div style="padding:14px;border:1px dashed #2874f0;border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div><strong style="color:#2874f0;">ARVISION20</strong><div style="font-size:13px;color:#555;">20% Off All Prescription Lenses</div></div>
+                <button type="button" class="arv-save-btn" onclick="localStorage.setItem('ar_vision_coupon','ARVISION20');window.location.href='/cart';">USE IN CART</button>
+              </div>
+              <div style="padding:14px;border:1px dashed #388e3c;border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div><strong style="color:#388e3c;">FREESHIP999</strong><div style="font-size:13px;color:#555;">Free Shipping on Orders Above ₹999</div></div>
+                <button type="button" class="arv-save-btn" onclick="localStorage.setItem('ar_vision_coupon','FREESHIP999');window.location.href='/cart';">USE IN CART</button>
+              </div>
+            </div>
+          `;
+        } else if (tab === "reviews") {
+          contentEl.innerHTML = `
+            <h2 class="arv-sec-title" style="margin-bottom:14px;">My Reviews &amp; Ratings</h2>
+            <p style="color:#666;font-size:14px;">You haven't submitted any product reviews yet. Once your eyewear order is delivered, you can rate your frames and lenses here.</p>
+          `;
+        } else if (tab === "notifications") {
+          const waOn = localStorage.getItem("ar_notif_wa") !== "0";
+          const emOn = localStorage.getItem("ar_notif_em") !== "0";
+          contentEl.innerHTML = `
+            <h2 class="arv-sec-title" style="margin-bottom:16px;">All Notifications</h2>
+            <div style="display:grid;gap:12px;margin-bottom:18px;">
+              <label style="display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid #e0e0e0;border-radius:4px;cursor:pointer;">
+                <span><strong>WhatsApp Order &amp; Invoice Alerts</strong><div style="font-size:12.5px;color:#666;">Receive OTPs, order confirmations &amp; PDF bills on WhatsApp</div></span>
+                <input type="checkbox" ${waOn ? "checked" : ""} onchange="localStorage.setItem('ar_notif_wa',this.checked?'1':'0')" />
+              </label>
+              <label style="display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid #e0e0e0;border-radius:4px;cursor:pointer;">
+                <span><strong>Email Invoices &amp; Promotions</strong><div style="font-size:12.5px;color:#666;">Receive Bill of Supply PDFs &amp; seasonal eyewear offers via Email</div></span>
+                <input type="checkbox" ${emOn ? "checked" : ""} onchange="localStorage.setItem('ar_notif_em',this.checked?'1':'0')" />
+              </label>
+            </div>
+          `;
+        }
+      }
+
+      document.querySelectorAll(".arv-acc-link[data-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => renderTab(btn.getAttribute("data-tab")));
+      });
+
+      document.getElementById("arv-side-logout").onclick = () => {
+        const u = getUser();
+        fetch("/api/public/customer-auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "logout", customer_id: u.id || null, username: u.username || u.name || "", full_name: u.name || "" }),
+        }).catch(() => {});
+        if (window.LK && window.LK.setUser) window.LK.setUser({ loggedIn: false });
+        else localStorage.removeItem("ar_vision_user");
+        window.location.href = "/";
+      };
+
+      syncHeader();
+      renderTab(activeTab);
+    })();
+  </script>
+</body>
+</html>
