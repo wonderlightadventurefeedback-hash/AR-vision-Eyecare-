@@ -893,6 +893,24 @@
             <button class="btn btn-outline btn-sm ord-subtab-btn" data-ordsub="ord-pane-abandoned" onclick="switchOrdSubTab('ord-pane-abandoned', this)">🛒 Abandoned Carts Recovery <span class="badge badge-gold" id="ord-abn-badge" style="margin-left:4px;">0</span></button>
           </div>
 
+          <div id="ord-kpi-summary" class="kpi-grid" style="margin-bottom:14px;">
+            <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value" id="ord-sum-total">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Pending Confirmation</div><div class="kpi-value" id="ord-sum-pending" style="color:var(--adm-gold);">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Confirmed / Lab</div><div class="kpi-value" id="ord-sum-confirmed" style="color:var(--adm-teal);">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Delivered</div><div class="kpi-value" id="ord-sum-delivered" style="color:#16a34a;">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Cancelled / Returned</div><div class="kpi-value" id="ord-sum-cancelled" style="color:#dc2626;">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Order Value</div><div class="kpi-value" id="ord-sum-revenue" style="color:var(--adm-gold);">₹0</div></div>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="ord-status-pills">
+            <button type="button" class="btn btn-gold btn-sm" onclick="setOrderStatusFilter('ALL', this)">All</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setOrderStatusFilter('Pending', this)">⏳ Pending</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setOrderStatusFilter('Confirmed', this)">✓ Confirmed</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setOrderStatusFilter('Shipped', this)">🚚 Shipped</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setOrderStatusFilter('Delivered', this)">📦 Delivered</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setOrderStatusFilter('Cancelled', this)">✕ Cancelled</button>
+          </div>
+
           <div class="ord-subpane" id="ord-pane-all">
             <div class="card">
               <div class="table-wrap">
@@ -6032,18 +6050,60 @@
     // ========================================================================
     // 11. ORDERS, APPOINTMENTS, CUSTOMERS, STORES & PROMO COUPONS
     // ========================================================================
+    let _orderStatusFilter = "ALL";
+    function setOrderStatusFilter(st, btn) {
+      _orderStatusFilter = st || "ALL";
+      document.querySelectorAll("#ord-status-pills button").forEach((b) => {
+        b.className = b === btn ? "btn btn-gold btn-sm" : "btn btn-outline btn-sm";
+      });
+      renderOrdersTable();
+    }
+
     function renderOrdersTable() {
+      const allOrds = Array.isArray(STATE.orders) ? STATE.orders : [];
+      const elTot = document.getElementById("ord-sum-total");
+      if (elTot) {
+        const pend = allOrds.filter((o) => String(o.status || "").toLowerCase().includes("pend")).length;
+        const conf = allOrds.filter((o) => /confirm|craft|ship/i.test(String(o.status || ""))).length;
+        const delv = allOrds.filter((o) => /deliver|complet/i.test(String(o.status || ""))).length;
+        const canc = allOrds.filter((o) => /cancel|return|refund/i.test(String(o.status || ""))).length;
+        const rev = allOrds.filter((o) => !/cancel|return|refund/i.test(String(o.status || ""))).reduce((s, o) => s + Number(o.total_amount || 0), 0);
+        elTot.textContent = allOrds.length;
+        document.getElementById("ord-sum-pending").textContent = pend;
+        document.getElementById("ord-sum-confirmed").textContent = conf;
+        document.getElementById("ord-sum-delivered").textContent = delv;
+        document.getElementById("ord-sum-cancelled").textContent = canc;
+        document.getElementById("ord-sum-revenue").textContent = "₹" + Math.round(rev).toLocaleString("en-IN");
+      }
+
       const q = (document.getElementById("orders-search")?.value || "").trim().toLowerCase();
-      const filtered = STATE.orders.filter((o) => {
+      const filtered = allOrds.filter((o) => {
+        if (_orderStatusFilter !== "ALL") {
+          const st = String(o.status || "").toLowerCase();
+          if (!st.includes(_orderStatusFilter.toLowerCase())) return false;
+        }
         if (!q) return true;
-        return (o.order_number || "").toLowerCase().includes(q) || (o.customer_name || "").toLowerCase().includes(q) || (o.city || "").toLowerCase().includes(q);
+        return (o.order_number || "").toLowerCase().includes(q)
+          || (o.customer_name || "").toLowerCase().includes(q)
+          || (o.phone || "").toLowerCase().includes(q)
+          || (o.customer_email || "").toLowerCase().includes(q)
+          || (o.city || "").toLowerCase().includes(q)
+          || (o.items_json || "").toLowerCase().includes(q);
       });
       const statuses = ["Pending", "Confirmed", "Crafting in Lab", "Shipped", "Delivered", "Cancelled", "Returned", "Refunded"];
       document.getElementById("orders-tbody").innerHTML = filtered.map((o) => {
         let items = [];
         try { items = JSON.parse(o.items_json || "[]"); } catch (e) {}
         const itemsHtml = items.length
-          ? items.map((it) => `<div style="font-size:12px;">• <strong>${it.name}</strong> (×${it.qty || 1}) <span style="color:var(--adm-muted);">${it.lensType || ''}</span></div>`).join("")
+          ? items.map((it) => {
+              const cust = it.customization || {};
+              const lensTxt = cust.lens_type_name || it.lensType || it.lens_label || "";
+              const imgUrl = it.image || "/public/images/ar-vision-logo.png";
+              return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:12px;">
+                <img src="${imgUrl}" style="width:28px;height:22px;object-fit:contain;border-radius:4px;background:#fff;border:1px solid var(--adm-border);" />
+                <div><strong>${it.name || 'Eyewear'}</strong> (×${it.qty || 1}) — ₹${Number(it.price || 0).toLocaleString()}${lensTxt ? `<div style="font-size:11px;color:var(--adm-muted);">${lensTxt}</div>` : ''}</div>
+              </div>`;
+            }).join("")
           : '<span style="color:var(--adm-muted);font-size:12px;">Standard Order</span>';
         return `
           <tr>
@@ -6060,6 +6120,7 @@
             </td>
             <td>
               <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" title="View Full Order Summary &amp; Prescription" onclick="openOrderDetailsModal(${o.id})">👁️ Summary</button>
                 <button class="btn btn-primary btn-sm" title="Confirm Order &amp; Send WhatsApp + Email Invoice" onclick="confirmAndNotifyOrder(${o.id})">✓ Confirm &amp; Send</button>
                 <button class="btn btn-danger btn-sm" title="Cancel Order &amp; Send Reason to WhatsApp + Email" onclick="cancelOrderWithReason(${o.id}, '${String(o.order_number || '').replace(/'/g, '')}')">✕ Cancel</button>
                 <button class="btn btn-outline btn-sm" title="Print / PDF GST Invoice" onclick="openOrderInvoice(${o.id})">🧾 Invoice</button>
