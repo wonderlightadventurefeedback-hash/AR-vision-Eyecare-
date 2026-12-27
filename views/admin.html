@@ -3821,9 +3821,21 @@
           <label>Badge Tag</label>
           <input type="text" id="pr-tag" class="form-control" value="Bestseller" />
         </div>
-        <div class="form-group">
-          <label>Product Image URL</label>
-          <input type="text" id="pr-image" class="form-control" value="/static5.lenskart.com/media/uploads/desktop-home/new-assets/shapes/eyeglasses/aviator.jpg" />
+        <div class="form-group" style="grid-column:1 / -1;">
+          <label>Product Image (Camera, Mobile Upload, or Image URL Link)</label>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <img id="pr-image-preview" src="/static5.lenskart.com/media/uploads/desktop-home/new-assets/shapes/eyeglasses/aviator.jpg" alt="Preview" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--adm-border-subtle);background:#f8fafc;flex-shrink:0;" />
+            <div style="flex:1;min-width:220px;display:grid;gap:8px;">
+              <input type="text" id="pr-image" class="form-control" value="/static5.lenskart.com/media/uploads/desktop-home/new-assets/shapes/eyeglasses/aviator.jpg" placeholder="Paste Product Image URL or capture/upload photo below" oninput="document.getElementById('pr-image-preview').src=this.value||'/public/images/ar-vision-logo.png'" />
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <label for="pr-camera-input" class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;display:inline-flex;align-items:center;gap:5px;">📷 Take Camera Photo</label>
+                <label for="pr-gallery-input" class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;display:inline-flex;align-items:center;gap:5px;">🖼️ Upload from Mobile / Gallery</label>
+                <span id="pr-upload-status" style="font-size:12px;color:var(--adm-muted);"></span>
+              </div>
+              <input type="file" id="pr-camera-input" accept="image/*" capture="environment" style="display:none;" onchange="handleProductImageFile(this)" />
+              <input type="file" id="pr-gallery-input" accept="image/*" style="display:none;" onchange="handleProductImageFile(this)" />
+            </div>
+          </div>
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;">
@@ -5626,6 +5638,8 @@
       document.getElementById("pr-gender").value = "Unisex";
       document.getElementById("pr-tag").value = "New Arrival";
       document.getElementById("pr-image").value = "/static5.lenskart.com/media/uploads/desktop-home/new-assets/shapes/eyeglasses/aviator.jpg";
+      document.getElementById("pr-image-preview").src = "/static5.lenskart.com/media/uploads/desktop-home/new-assets/shapes/eyeglasses/aviator.jpg";
+      if (document.getElementById("pr-upload-status")) document.getElementById("pr-upload-status").textContent = "";
       document.getElementById("modal-product").classList.add("open");
     }
 
@@ -5645,6 +5659,8 @@
       document.getElementById("pr-gender").value = p.gender;
       document.getElementById("pr-tag").value = p.tag || "";
       document.getElementById("pr-image").value = p.image;
+      document.getElementById("pr-image-preview").src = p.image || "/public/images/ar-vision-logo.png";
+      if (document.getElementById("pr-upload-status")) document.getElementById("pr-upload-status").textContent = "";
       document.getElementById("modal-product").classList.add("open");
     }
 
@@ -8715,5 +8731,37 @@
   <script src="/public/js/admin_whatsapp.js?v=6"></script>
   <script src="/public/js/admin_billing_desk.js?v=9"></script>
   <script src="/public/js/admin_rbac.js?v=4"></script>
+  <script>
+    window.handleProductImageFile = function (input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const stEl = document.getElementById("pr-upload-status");
+      if (stEl) stEl.textContent = "Processing photo...";
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 900;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+          const inp = document.getElementById("pr-image");
+          const prev = document.getElementById("pr-image-preview");
+          if (inp) inp.value = dataUrl;
+          if (prev) prev.src = dataUrl;
+          if (stEl) stEl.textContent = "✓ Photo ready (" + Math.round(dataUrl.length / 1024) + " KB)";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+  </script>
 </body>
 </html>
