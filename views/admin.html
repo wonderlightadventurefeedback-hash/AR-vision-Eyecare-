@@ -6038,7 +6038,7 @@
         if (!q) return true;
         return (o.order_number || "").toLowerCase().includes(q) || (o.customer_name || "").toLowerCase().includes(q) || (o.city || "").toLowerCase().includes(q);
       });
-      const statuses = ["Confirmed", "Crafting in Lab", "Shipped", "Delivered", "Cancelled", "Returned", "Refunded"];
+      const statuses = ["Pending", "Confirmed", "Crafting in Lab", "Shipped", "Delivered", "Cancelled", "Returned", "Refunded"];
       document.getElementById("orders-tbody").innerHTML = filtered.map((o) => {
         let items = [];
         try { items = JSON.parse(o.items_json || "[]"); } catch (e) {}
