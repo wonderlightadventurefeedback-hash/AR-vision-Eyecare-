@@ -3434,6 +3434,7 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                 return send_json(403, {"ok": False, "error": "Permission denied: orders.edit required"})
             oid = body.get("id")
             status = str(body.get("status") or "Confirmed")
+            cancel_reason = str(body.get("cancel_reason") or body.get("reason") or "").strip()
             notify_result = {"whatsapp": False, "email": False}
             if oid:
                 ord_row = conn.execute("SELECT * FROM orders WHERE id=?", (oid,)).fetchone()
@@ -3461,6 +3462,86 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                         save_catalog(prods)
                     for rpid, rname, rsku, rqty, rold, rnew in restock_logs:
                         enterprise_erp.record_stock_history(conn, rpid, rname, rsku, "cancel_restock" if "cancel" in st_l else "return_restock", rqty, rold, rnew, reference_id=ord_row["order_number"], actor=admin_user["username"], notes=f"Auto-restocked on order {status}")
+
+                # Send Cancellation Notice (with reason) to customer WhatsApp & Email when admin cancels
+                if ord_row and st_l in ("cancelled", "canceled"):
+                    try:
+                        o_items = json.loads(ord_row["items_json"] or "[]")
+                    except Exception:
+                        o_items = []
+                    ord_num = ord_row["order_number"]
+                    cname = ord_row["customer_name"] or "Customer"
+                    cphone = str(ord_row["phone"] or "").strip()
+                    cemail = ""
+                    try:
+                        if "customer_email" in ord_row.keys() and ord_row["customer_email"]:
+                            cemail = str(ord_row["customer_email"] or "").strip()
+                        if (not cemail or not cphone) and ord_row["customer_id"]:
+                            crow = conn.execute("SELECT email, mobile FROM customers WHERE id=?", (ord_row["customer_id"],)).fetchone()
+                            if crow:
+                                if not cemail:
+                                    cemail = str(crow["email"] or "").strip()
+                                if not cphone:
+                                    cphone = str(crow["mobile"] or "").strip()
+                        if not cemail and cphone:
+                            digits = "".join(ch for ch in cphone if ch.isdigit())[-10:]
+                            if digits:
+                                crow2 = conn.execute("SELECT email FROM customers WHERE REPLACE(REPLACE(mobile,'+',''),' ','') LIKE ? AND email != '' LIMIT 1", (f"%{digits}",)).fetchone()
+                                if crow2:
+                                    cemail = str(crow2["email"] or "").strip()
+                        if not cemail and cname:
+                            crow3 = conn.execute("SELECT email FROM customers WHERE LOWER(full_name)=LOWER(?) AND email != '' LIMIT 1", (cname,)).fetchone()
+                            if crow3:
+                                cemail = str(crow3["email"] or "").strip()
+                    except Exception:
+                        pass
+
+                    total_v = float(ord_row["total_amount"] or 0)
+                    items_desc = ", ".join(f"{it.get('name', 'Item')} x{it.get('qty', 1)}" for it in o_items) or "Optical Order"
+                    reason_txt = cancel_reason or "Cancelled by AR VISION Eye Care Admin"
+
+                    if cemail and "@" in cemail:
+                        try:
+                            cancel_html = (
+                                f"<p>Hello <strong>{cname}</strong>,</p>"
+                                f"<p>Your order <strong>{ord_num}</strong> (Amount: <strong>₹{int(round(total_v))}</strong>) has been <strong>cancelled</strong>.</p>"
+                                f"<p><strong>Reason:</strong> {reason_txt}</p>"
+                                f"<p><strong>Items:</strong> {items_desc}</p>"
+                                f"<p>If you paid online, any eligible refund will be processed shortly. For help, please contact AR VISION Eye Care.</p>"
+                            )
+                            em_res = email_marketing.dispatch_single_email(
+                                conn,
+                                cname,
+                                cemail,
+                                {
+                                    "subject": f"Order Cancelled: {ord_num} | AR VISION Eye Care",
+                                    "headline": f"Order {ord_num} Cancelled",
+                                    "body_html": cancel_html,
+                                    "email_class": "transactional",
+                                },
+                            )
+                            notify_result["email"] = bool(em_res and em_res.get("ok"))
+                        except Exception:
+                            pass
+
+                    if cphone:
+                        try:
+                            wa_cancel_msg = (
+                                f"Hello {cname},\n\n"
+                                f"Your order *{ord_num}* (₹{int(round(total_v))}) has been *CANCELLED* by AR VISION Eye Care.\n"
+                                f"*Reason:* {reason_txt}\n"
+                                f"*Items:* {items_desc}\n\n"
+                                f"If you have any questions or would like to place a new order, please reply here or contact AR VISION Eye Care."
+                            )
+                            wa_c = whatsapp_automation.send_whatsapp_message(
+                                conn,
+                                cphone,
+                                wa_cancel_msg,
+                                event_type="admin_order_cancelled",
+                            )
+                            notify_result["whatsapp"] = bool(wa_c and wa_c.get("ok"))
+                        except Exception:
+                            pass
 
                 # Send Product Details + Order Confirmed message + Invoice PDF to customer WhatsApp & Email when admin confirms
                 if ord_row and (st_l == "confirmed" or body.get("send_confirmation")):

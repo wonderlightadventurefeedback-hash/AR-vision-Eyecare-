@@ -6061,6 +6061,7 @@
             <td>
               <div style="display:flex;gap:4px;flex-wrap:wrap;">
                 <button class="btn btn-primary btn-sm" title="Confirm Order &amp; Send WhatsApp + Email Invoice" onclick="confirmAndNotifyOrder(${o.id})">✓ Confirm &amp; Send</button>
+                <button class="btn btn-danger btn-sm" title="Cancel Order &amp; Send Reason to WhatsApp + Email" onclick="cancelOrderWithReason(${o.id}, '${String(o.order_number || '').replace(/'/g, '')}')">✕ Cancel</button>
                 <button class="btn btn-outline btn-sm" title="Print / PDF GST Invoice" onclick="openOrderInvoice(${o.id})">🧾 Invoice</button>
                 <button class="btn btn-outline btn-sm" title="Dispatch Shipment" onclick="openShipmentModal(${o.id}, 'outbound')">🚚</button>
                 <button class="btn btn-outline btn-sm" title="Refund Request" onclick="openRefundModal(${o.id})">💸</button>
@@ -6073,9 +6074,15 @@
     }
 
     async function updateOrderStatus(id, status) {
-      const res = await api("/api/admin/orders", "POST", { id, status });
+      let cancel_reason = "";
+      if (status === "Cancelled") {
+        const r = prompt("Enter cancellation reason (this will be sent to the customer's WhatsApp & Email):", "Out of stock / Unable to fulfill order");
+        if (r === null) { await refreshAllData(); return; }
+        cancel_reason = r.trim();
+      }
+      const res = await api("/api/admin/orders", "POST", { id, status, cancel_reason });
       const n = (res && res.notifications) || {};
-      const extra = status === "Confirmed" ? ` (WhatsApp: ${n.whatsapp ? "Sent" : "Queued/Skipped"}, Email: ${n.email ? "Sent" : "Skipped"})` : "";
+      const extra = (status === "Confirmed" || status === "Cancelled") ? ` (WhatsApp: ${n.whatsapp ? "Sent" : "Queued/Skipped"}, Email: ${n.email ? "Sent" : "Skipped"})` : "";
       toast(`Order #${id} updated to "${status}"${extra}`);
       await refreshAllData();
     }
@@ -6084,6 +6091,15 @@
       const res = await api("/api/admin/orders", "POST", { id, status: "Confirmed", send_confirmation: true });
       const n = (res && res.notifications) || {};
       toast(`Order #${id} Confirmed! WhatsApp Invoice: ${n.whatsapp ? "Sent" : "Checked"}, Email Invoice: ${n.email ? "Sent" : "Checked"}`);
+      await refreshAllData();
+    }
+
+    async function cancelOrderWithReason(id, orderNum) {
+      const reason = prompt(`Cancel order ${orderNum || '#' + id}? Enter reason to send to customer WhatsApp & Email:`, "Cancelled by AR VISION Eye Care");
+      if (reason === null) return;
+      const res = await api("/api/admin/orders", "POST", { id, status: "Cancelled", cancel_reason: reason.trim() });
+      const n = (res && res.notifications) || {};
+      toast(`Order ${orderNum || '#' + id} Cancelled! WhatsApp: ${n.whatsapp ? "Sent" : "Checked"}, Email: ${n.email ? "Sent" : "Checked"}`);
       await refreshAllData();
     }
 

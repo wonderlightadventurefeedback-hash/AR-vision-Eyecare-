@@ -283,12 +283,12 @@
     <div class="lk-modal-box" style="max-width:480px;text-align:center;">
       <div class="lk-modal-body" style="padding:40px 24px;">
         <div style="width:58px;height:58px;margin:0 auto 14px;border-radius:999px;background:#ecfdf5;color:#16a34a;display:grid;place-items:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></div>
-        <h2 style="margin:0 0 8px 0;color:#0B4635;">Order Confirmed!</h2>
-        <p style="margin:0 0 20px 0;color:#64748b;font-size:14px;">Thank you for shopping with AR Vision Eye Care! Your glasses are being custom crafted in our automated lab.</p>
+        <h2 style="margin:0 0 8px 0;color:#0B4635;">Order Placed — Pending Confirmation</h2>
+        <p style="margin:0 0 20px 0;color:#64748b;font-size:14px;">Thank you for shopping with AR Vision Eye Care! Our team will confirm your order shortly and send your invoice PDF &amp; product details to your WhatsApp and Email.</p>
         <div style="background:#f8fafc;padding:16px;border-radius:10px;margin-bottom:24px;text-align:left;">
           <div style="font-size:13px;margin-bottom:6px;"><strong>Order ID:</strong> <span id="success-order-id" style="color:#14805E;"></span></div>
-          <div style="font-size:13px;margin-bottom:6px;"><strong>Estimated Delivery:</strong> 3-4 Business Days</div>
-          <div style="font-size:13px;"><strong>Updates:</strong> SMS and WhatsApp notifications sent!</div>
+          <div style="font-size:13px;margin-bottom:6px;"><strong>Status:</strong> Pending Admin Confirmation</div>
+          <div style="font-size:13px;"><strong>Updates:</strong> WhatsApp &amp; Email invoice will be sent once confirmed.</div>
         </div>
         <a href="/eyeglasses.html" class="lk-btn-primary" style="display:inline-block;padding:12px 28px;text-decoration:none;">Continue Shopping</a>
       </div>
@@ -670,7 +670,7 @@
 
         // Notify Admin Panel & any open Catalog tabs of real-time stock deduction
         if (window.ARVNotifyAnim) {
-          window.ARVNotifyAnim.show("order", "Your Product Has Been Ordered!", "Order confirmation and details have been sent to your email inbox.", 6000);
+          window.ARVNotifyAnim.show("order", "Order Submitted — Pending Confirmation", "Once the admin confirms your order, your invoice PDF & product details will be sent to your WhatsApp and Email.", 6000);
         }
         try {
           if (typeof BroadcastChannel !== "undefined") {
