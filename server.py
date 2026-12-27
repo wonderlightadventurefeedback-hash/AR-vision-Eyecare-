@@ -105,6 +105,9 @@ class LenskartHandler(BaseHTTPRequestHandler):
         if clean_path in ("account", "account.html", "profile", "profile.html"):
             return self.serve_template("views/account.html", send_body)
 
+        if clean_path in ("orders", "orders.html", "my-orders"):
+            return self.serve_template("views/orders.html", send_body)
+
         if clean_path in ("stores", "stores.html"):
             return self.serve_template("views/stores.html", send_body)
 

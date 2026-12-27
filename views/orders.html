@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders | AR VISION Eye Care</title>
+  <link rel="stylesheet" href="/public/css/workable.css?v=24" />
+  <link rel="stylesheet" href="/public/css/ar_vision_upgrade.css?v=16" />
+  <style>
+    body.arv-orders-body {
+      background: #f1f3f6 !important;
+      color: #212121;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+    }
+    body.mc-dark.arv-orders-body {
+      background: #0b111e !important;
+      color: #e2e8f0;
+    }
+    .arv-ord-shell {
+      max-width: 1180px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .arv-ord-card {
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      padding: 18px;
+    }
+    body.mc-dark .arv-ord-card {
+      background: #131a26;
+      border: 1px solid #263142;
+    }
+    .arv-ord-sidebar h3 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    body.mc-dark .arv-ord-sidebar h3 { border-color: #263142; }
+    .arv-filter-group { margin-bottom: 18px; }
+    .arv-filter-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+    }
+    .arv-filter-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      margin: 6px 0;
+      cursor: pointer;
+    }
+    .arv-ord-search-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .arv-ord-search-bar input {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 14px;
+      background: #fff;
+      color: #111827;
+    }
+    body.mc-dark .arv-ord-search-bar input {
+      background: #131a26;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    .arv-ord-search-bar button {
+      padding: 0 20px;
+      background: #2874f0;
+      color: #fff;
+      border: 0;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .arv-ord-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .arv-ord-item-card {
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      padding: 18px 20px;
+      border: 1px solid #e5e7eb;
+    }
+    body.mc-dark .arv-ord-item-card {
+      background: #131a26;
+      border-color: #263142;
+    }
+    .arv-ord-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 14px;
+    }
+    body.mc-dark .arv-ord-top { border-color: #263142; }
+    .arv-ord-num {
+      font-weight: 700;
+      font-size: 15px;
+      color: #131a26;
+    }
+    body.mc-dark .arv-ord-num { color: #f8fafc; }
+    .arv-ord-date {
+      font-size: 12.5px;
+      color: #64748b;
+    }
+    .arv-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    .arv-status-pill.cancelled { background: #fef2f2; color: #b91c1c; }
+    .arv-status-pill.shipped { background: #eff6ff; color: #1d4ed8; }
+    .arv-prod-row {
+      display: grid;
+      grid-template-columns: 76px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 8px 0;
+    }
+    .arv-prod-thumb {
+      width: 76px;
+      height: 58px;
+      object-fit: contain;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px;
+    }
+    .arv-prod-name {
+      font-weight: 600;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+    .arv-prod-meta {
+      font-size: 12.5px;
+      color: #64748b;
+    }
+    .arv-prod-price {
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .arv-ord-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+    body.mc-dark .arv-ord-foot { border-color: #263142; }
+    .arv-empty-box {
+      text-align: center;
+      padding: 48px 20px;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    body.mc-dark .arv-empty-box {
+      background: #131a26;
+      border: 1px solid #263142;
+    }
+    @media (max-width: 860px) {
+      .arv-ord-shell { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="arv-orders-body">
+  <header class="mc-header" id="header"></header>
+
+  <main class="arv-ord-shell">
+    <aside class="arv-ord-card arv-ord-sidebar">
+      <h3>Filters</h3>
+      <div class="arv-filter-group">
+        <div class="arv-filter-title">Order Status</div>
+        <label class="arv-filter-opt"><input type="radio" name="ord_status" value="all" checked /> All Orders</label>
+        <label class="arv-filter-opt"><input type="radio" name="ord_status" value="confirmed" /> Confirmed / Processing</label>
+        <label class="arv-filter-opt"><input type="radio" name="ord_status" value="shipped" /> On the Way / Shipped</label>
+        <label class="arv-filter-opt"><input type="radio" name="ord_status" value="delivered" /> Delivered / Paid</label>
+        <label class="arv-filter-opt"><input type="radio" name="ord_status" value="cancelled" /> Cancelled / Refunded</label>
+      </div>
+      <div class="arv-filter-group" style="margin-bottom:0;">
+        <div class="arv-filter-title">Account</div>
+        <div style="font-size:13px;color:#64748b;margin-bottom:10px;" id="arv-ord-acc-info">Loading account...</div>
+        <a href="/account" style="display:inline-block;color:#2874f0;font-weight:600;font-size:13px;text-decoration:none;">← Back to My Profile</a>
+      </div>
+    </aside>
+
+    <section>
+      <div class="arv-ord-search-bar">
+        <input type="search" id="arv-ord-q" placeholder="Search your orders by Order ID or Product Name..." />
+        <button type="button" id="arv-ord-search-btn">Search Orders</button>
+      </div>
+
+      <div id="arv-ord-list" class="arv-ord-list">
+        <div class="arv-empty-box">Loading your order history...</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/public/js/privacy_consent.js?v=2"></script>
+  <script src="/public/js/companion.js?v=41"></script>
+  <script src="/public/js/ar_vision_upgrade.js?v=18"></script>
+  <script>
+    (function () {
+      function getUser() {
+        try {
+          if (window.LK && window.LK.getUser) return window.LK.getUser() || {};
+          return JSON.parse(localStorage.getItem("ar_vision_user") || "{}") || {};
+        } catch {
+          return {};
+        }
+      }
+
+      const listEl = document.getElementById("arv-ord-list");
+      const accInfoEl = document.getElementById("arv-ord-acc-info");
+      let allOrders = [];
+
+      function formatDate(iso) {
+        if (!iso) return "";
+        try {
+          return new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+        } catch {
+          return iso;
+        }
+      }
+
+      function renderOrders() {
+        const q = (document.getElementById("arv-ord-q").value || "").trim().toLowerCase();
+        const statusFilter = (document.querySelector("input[name='ord_status']:checked") || {}).value || "all";
+
+        const filtered = allOrders.filter((o) => {
+          const st = String(o.status || "Confirmed").toLowerCase();
+          if (statusFilter === "confirmed" && !(st.includes("confirm") || st.includes("pending") || st.includes("process"))) return false;
+          if (statusFilter === "shipped" && !(st.includes("ship") || st.includes("transit"))) return false;
+          if (statusFilter === "delivered" && !(st.includes("deliver") || st.includes("paid") || st.includes("complet"))) return false;
+          if (statusFilter === "cancelled" && !(st.includes("cancel") || st.includes("refund"))) return false;
+
+          if (!q) return true;
+          const itemsText = (o.items || []).map((it) => (it.name || it.product_name || "")).join(" ").toLowerCase();
+          return String(o.order_number || "").toLowerCase().includes(q) || itemsText.includes(q);
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="arv-empty-box">
+              <h3 style="margin:0 0 8px;">No orders found</h3>
+              <p style="color:#64748b;margin:0 0 16px;">${allOrders.length ? "Try clearing your search or status filter." : "You haven't placed any eyewear orders under this account yet."}</p>
+              <a href="/eyeglasses" style="display:inline-block;padding:10px 20px;background:#131a26;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">Explore Eyewear →</a>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((o) => {
+          const st = String(o.status || "Confirmed");
+          const stLow = st.toLowerCase();
+          const stCls = stLow.includes("cancel") || stLow.includes("refund") ? "cancelled" : (stLow.includes("ship") ? "shipped" : "");
+          const items = Array.isArray(o.items) ? o.items : [];
+          return `
+            <article class="arv-ord-item-card">
+              <div class="arv-ord-top">
+                <div>
+                  <div class="arv-ord-num">Order #${o.order_number || "-"}</div>
+                  <div class="arv-ord-date">Ordered on ${formatDate(o.created_at)}</div>
+                </div>
+                <span class="arv-status-pill ${stCls}">● ${st}</span>
+              </div>
+              <div>
+                ${items.map((it) => `
+                  <div class="arv-prod-row">
+                    <img class="arv-prod-thumb" src="${it.image || "/public/images/ar-vision-logo.png"}" alt="${String(it.name || "Eyewear").replace(/"/g, "&quot;")}" />
+                    <div>
+                      <div class="arv-prod-name">${it.name || it.product_name || "Eyewear Frame"}</div>
+                      <div class="arv-prod-meta">Qty: ${it.qty || it.quantity || 1}${it.lens_type || it.lensType ? ` • Lens: ${it.lens_type || it.lensType}` : ""}${it.frame_colour || it.color ? ` • ${it.frame_colour || it.color}` : ""}</div>
+                    </div>
+                    <div class="arv-prod-price">₹${Number(it.line_total || it.total || it.price || 0).toLocaleString("en-IN")}</div>
+                  </div>
+                `).join("")}
+              </div>
+              <div class="arv-ord-foot">
+                <div style="color:#64748b;">
+                  ${o.address ? `Deliver to: <strong>${o.customer_name || ""}</strong>, ${o.address}${o.city ? `, ${o.city}` : ""}${o.pincode ? ` - ${o.pincode}` : ""}` : ""}
+                  ${o.tracking_id ? ` • Tracking: <strong>${o.tracking_id}</strong>` : ""}
+                </div>
+                <div>
+                  <span style="color:#64748b;margin-right:8px;">Payment: ${(o.payment_method || "Online").toUpperCase()}</span>
+                  <strong style="font-size:15px;">Total: ₹${Number(o.total_amount || 0).toLocaleString("en-IN")}</strong>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      async function loadOrders() {
+        const u = getUser();
+        if (!u || !u.loggedIn) {
+          if (accInfoEl) accInfoEl.textContent = "Not signed in";
+          listEl.innerHTML = `
+            <div class="arv-empty-box">
+              <h3 style="margin:0 0 8px;">Sign in to view your orders</h3>
+              <p style="color:#64748b;margin:0 0 16px;">Log in with your email or mobile number to see all your past AR VISION Eye Care orders.</p>
+              <button type="button" onclick="window.LK && window.LK.openAuthModal && window.LK.openAuthModal()" style="padding:10px 22px;background:#2874f0;color:#fff;border:0;border-radius:6px;font-weight:600;cursor:pointer;">Sign In / Register</button>
+            </div>
+          `;
+          return;
+        }
+
+        if (accInfoEl) {
+          accInfoEl.innerHTML = `<strong>${u.name || u.username || "Customer"}</strong><br/>${u.email || ""}${u.mobile ? `<br/>${u.mobile}` : ""}`;
+        }
+
+        const qs = new URLSearchParams({
+          customer_id: u.id || "",
+          email: u.email || "",
+          username: u.username || "",
+          name: u.name || "",
+          phone: u.mobile || u.phone || "",
+        });
+
+        let serverOrders = [];
+        try {
+          const res = await fetch("/api/public/orders?" + qs.toString(), { cache: "no-store" });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.orders)) {
+            serverOrders = data.orders;
+          }
+        } catch {}
+
+        let localOrders = [];
+        try {
+          localOrders = JSON.parse(localStorage.getItem("ar_vision_orders") || "[]") || [];
+        } catch {}
+
+        const seen = new Set(serverOrders.map((o) => o.order_number));
+        allOrders = [...serverOrders];
+        for (const lo of localOrders) {
+          const num = lo.order_number || lo.id;
+          if (num && !seen.has(num)) {
+            seen.add(num);
+            allOrders.push({
+              order_number: num,
+              customer_name: lo.customer_name || u.name || "",
+              address: lo.address || "",
+              city: lo.city || "",
+              pincode: lo.pincode || "",
+              payment_method: lo.payment_method || "Online",
+              total_amount: lo.total_amount || lo.total || 0,
+              items: lo.items || [],
+              status: lo.status || "Confirmed",
+              created_at: lo.created_at || lo.date || "",
+            });
+          }
+        }
+
+        renderOrders();
+      }
+
+      document.getElementById("arv-ord-search-btn").onclick = renderOrders;
+      document.getElementById("arv-ord-q").addEventListener("input", renderOrders);
+      document.querySelectorAll("input[name='ord_status']").forEach((r) => r.addEventListener("change", renderOrders));
+
+      loadOrders();
+    })();
+  </script>
+</body>
+</html>

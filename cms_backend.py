@@ -1194,6 +1194,124 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             coupons = [dict(r) for r in conn.execute("SELECT * FROM promo_coupons WHERE status='active' ORDER BY id ASC").fetchall()]
             return send_json(200, {"ok": True, "coupons": coupons})
 
+        if clean_path == "api/public/orders" and method == "GET":
+            from urllib.parse import parse_qs
+            qs = parse_qs(query_string or "")
+            cid = (qs.get("customer_id") or [""])[0].strip()
+            email = (qs.get("email") or [""])[0].strip().lower()
+            username = (qs.get("username") or [""])[0].strip().lower()
+            name = (qs.get("name") or [""])[0].strip().lower()
+            phone = (qs.get("phone") or [""])[0].strip()
+            digits = "".join(ch for ch in phone if ch.isdigit())
+            last10 = digits[-10:] if len(digits) >= 10 else ""
+
+            if not any([cid, email, username, name, last10]):
+                return send_json(200, {"ok": True, "orders": []})
+
+            # Find all customer IDs matching this account (by id, email, username, or mobile)
+            matched_cids = set()
+            if cid and cid.isdigit():
+                matched_cids.add(int(cid))
+            c_clauses = []
+            c_params = []
+            if email:
+                c_clauses.append("LOWER(email) = ?")
+                c_params.append(email)
+            if username:
+                c_clauses.append("LOWER(username) = ?")
+                c_params.append(username)
+            if last10:
+                c_clauses.append("REPLACE(REPLACE(mobile, '+', ''), ' ', '') LIKE ?")
+                c_params.append(f"%{last10}")
+            if c_clauses:
+                for crow in conn.execute(f"SELECT id FROM customers WHERE {' OR '.join(c_clauses)}", c_params).fetchall():
+                    matched_cids.add(int(crow["id"]))
+
+            o_clauses = []
+            o_params = []
+            if matched_cids:
+                placeholders = ",".join("?" for _ in matched_cids)
+                o_clauses.append(f"customer_id IN ({placeholders})")
+                o_params.extend(list(matched_cids))
+            if last10:
+                o_clauses.append("REPLACE(REPLACE(phone, '+', ''), ' ', '') LIKE ?")
+                o_params.append(f"%{last10}")
+            if name:
+                o_clauses.append("LOWER(customer_name) = ?")
+                o_params.append(name)
+            if username and username != name:
+                o_clauses.append("LOWER(customer_name) = ?")
+                o_params.append(username)
+
+            results = []
+            seen_nums = set()
+            if o_clauses:
+                rows = conn.execute(
+                    f"SELECT * FROM orders WHERE {' OR '.join(o_clauses)} ORDER BY id DESC LIMIT 100",
+                    o_params,
+                ).fetchall()
+                for r in rows:
+                    d = dict(r)
+                    try:
+                        d["items"] = json.loads(d.get("items_json") or "[]")
+                    except Exception:
+                        d["items"] = []
+                    seen_nums.add(d.get("order_number"))
+                    results.append(d)
+
+            # Also include any Buildesk invoices matching this customer's email/phone/id not already in orders
+            try:
+                b_clauses = []
+                b_params = []
+                if matched_cids:
+                    placeholders = ",".join("?" for _ in matched_cids)
+                    b_clauses.append(f"customer_id IN ({placeholders})")
+                    b_params.extend(list(matched_cids))
+                if email:
+                    b_clauses.append("LOWER(customer_email) = ?")
+                    b_params.append(email)
+                if last10:
+                    b_clauses.append("REPLACE(REPLACE(customer_phone, '+', ''), ' ', '') LIKE ?")
+                    b_params.append(f"%{last10}")
+                    b_clauses.append("REPLACE(REPLACE(customer_whatsapp, '+', ''), ' ', '') LIKE ?")
+                    b_params.append(f"%{last10}")
+                if b_clauses:
+                    b_rows = conn.execute(
+                        f"SELECT * FROM billing_invoices WHERE {' OR '.join(b_clauses)} ORDER BY id DESC LIMIT 100",
+                        b_params,
+                    ).fetchall()
+                    for b in b_rows:
+                        inv_no = b["invoice_number"]
+                        if inv_no in seen_nums:
+                            continue
+                        seen_nums.add(inv_no)
+                        try:
+                            bitems = json.loads(b["items_json"] or "[]")
+                        except Exception:
+                            bitems = []
+                        results.append({
+                            "id": b["id"],
+                            "order_number": inv_no,
+                            "customer_name": b["customer_name"],
+                            "phone": b["customer_whatsapp"] or b["customer_phone"],
+                            "address": b["customer_address"],
+                            "city": b["customer_city"],
+                            "pincode": b["customer_pincode"],
+                            "payment_method": b["payment_method"],
+                            "subtotal": b["subtotal"],
+                            "discount": b["discount"],
+                            "total_amount": b["grand_total"],
+                            "items": bitems,
+                            "status": b["payment_status"] or "Confirmed",
+                            "created_at": b["created_at"],
+                            "source": "billing_desk",
+                        })
+            except Exception:
+                pass
+
+            results.sort(key=lambda x: str(x.get("created_at") or ""), reverse=True)
+            return send_json(200, {"ok": True, "orders": results})
+
         if clean_path == "api/public/orders" and method == "POST":
             order_number = str(body.get("order_number") or f"ARV-{int(time.time()) % 10000000}")
             cname = str(body.get("customer_name") or "Guest Customer").strip()
