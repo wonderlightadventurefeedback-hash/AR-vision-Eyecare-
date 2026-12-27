@@ -75,6 +75,42 @@
         body.mc-dark .mc-search-drawer { background: #131A26; border-top-color: #263142; }
         body.mc-dark .mc-search-form { background: #0F141C; border-color: #263142; }
         body.mc-dark .mc-search-form input { color: #F3F4F6; }
+        .mc-account-wrap { position: relative; display: inline-flex; align-items: center; }
+        .mc-account-dropdown {
+          display: none; position: absolute; top: calc(100% + 10px); right: 0; width: 250px;
+          background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px;
+          box-shadow: 0 18px 40px rgba(15,23,42,0.14); padding: 10px 0; z-index: 9999;
+          text-align: left;
+        }
+        .mc-account-dropdown.open { display: block; }
+        .mc-acc-head { padding: 8px 18px 10px; border-bottom: 1px solid #F1F5F9; margin-bottom: 4px; }
+        .mc-acc-head-title { font-size: 16px; font-weight: 800; color: #111827; }
+        .mc-acc-head-sub { font-size: 12px; color: #64748B; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mc-acc-item {
+          display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 18px;
+          background: transparent; border: 0; color: #1F2937; font-size: 14px; font-weight: 500;
+          cursor: pointer; text-align: left; text-decoration: none; transition: background 0.14s ease;
+        }
+        .mc-acc-item:hover { background: #F8FAFC; color: #0F172A; }
+        .mc-acc-item svg { width: 18px; height: 18px; flex-shrink: 0; color: #374151; }
+        .mc-acc-item.logout { border-top: 1px solid #F1F5F9; margin-top: 4px; padding-top: 12px; color: #DC2626; }
+        .mc-acc-item.logout svg { color: #DC2626; }
+        body.mc-dark .mc-account-dropdown { background: #131A26; border-color: #263142; }
+        body.mc-dark .mc-acc-head { border-bottom-color: #263142; }
+        body.mc-dark .mc-acc-head-title { color: #F9FAFB; }
+        body.mc-dark .mc-acc-item { color: #E5E7EB; }
+        body.mc-dark .mc-acc-item:hover { background: #1E293B; }
+        body.mc-dark .mc-acc-item svg { color: #CBD5E1; }
+        .mc-acc-modal-backdrop {
+          display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+          z-index: 10050; align-items: center; justify-content: center; padding: 16px;
+        }
+        .mc-acc-modal-backdrop.open { display: flex; }
+        .mc-acc-modal-box {
+          background: #FFFFFF; color: #111827; border-radius: 16px; max-width: 500px; width: 100%;
+          max-height: 85vh; overflow-y: auto; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+        }
+        body.mc-dark .mc-acc-modal-box { background: #131A26; color: #F3F4F6; border: 1px solid #263142; }
         @media (max-width: 900px) {
           .mc-announce { font-size: 11px; padding: 6px 10px; }
           .mc-header-inner { padding: 10px 14px; }
@@ -129,11 +165,63 @@
           <button type="button" class="mc-icon-btn" id="mc-search-toggle" title="Search" aria-label="Search">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 3a7.5 7.5 0 1 0 4.66 13.38l4.23 4.23a1 1 0 0 0 1.42-1.42l-4.23-4.23A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"/></svg>
           </button>
-          <button type="button" class="mc-icon-btn" id="fk-login-btn" title="Account">
-            <img id="fk-login-avatar" class="mc-avatar-img" src="" alt="Profile" />
-            <svg id="fk-login-svg" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.42 0-8 2.24-8 5v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1c0-2.76-3.58-5-8-5Z"/></svg>
-            <span id="fk-login-lbl" class="mc-lbl">Login</span>
-          </button>
+          <div class="mc-account-wrap" id="mc-account-wrap">
+            <button type="button" class="mc-icon-btn" id="fk-login-btn" title="Account">
+              <img id="fk-login-avatar" class="mc-avatar-img" src="" alt="Profile" />
+              <svg id="fk-login-svg" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.42 0-8 2.24-8 5v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1c0-2.76-3.58-5-8-5Z"/></svg>
+              <span id="fk-login-lbl" class="mc-lbl">Login</span>
+            </button>
+            <div class="mc-account-dropdown" id="mc-account-dropdown" role="menu">
+              <div class="mc-acc-head">
+                <div class="mc-acc-head-title">Your Account</div>
+                <div class="mc-acc-head-sub" id="mc-acc-user-sub">Customer</div>
+              </div>
+              <button type="button" class="mc-acc-item" data-acc-act="profile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/><circle cx="12" cy="12" r="10"/></svg>
+                <span>My Profile</span>
+              </button>
+              <button type="button" class="mc-acc-item" data-acc-act="orders">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+                <span>Orders</span>
+              </button>
+              <button type="button" class="mc-acc-item" data-acc-act="coupons">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r=".5" fill="currentColor"/><circle cx="14.5" cy="14.5" r=".5" fill="currentColor"/></svg>
+                <span>Coupons</span>
+              </button>
+              <button type="button" class="mc-acc-item" data-acc-act="supercoin">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M13 7l-4 6h5l-1 4 4-6h-5l1-4Z"/></svg>
+                <span>AR Vision Coins</span>
+              </button>
+              <button type="button" class="mc-acc-item" data-acc-act="plus">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6Z"/></svg>
+                <span>AR Vision Plus Zone</span>
+              </button>
+              <button type="button" class="mc-acc-item" data-acc-act="wallet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h6"/></svg>
+                <span>Saved Cards &amp; Wallet</span>
+              </button>
+              <button type="button" class="mc-acc-item" data-acc-act="addresses">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 1 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                <span>Saved Addresses</span>
+              </button>
+              <button type="button" class="mc-acc-item" data-acc-act="wishlist">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21Z"/></svg>
+                <span>Wishlist</span>
+              </button>
+              <button type="button" class="mc-acc-item" data-acc-act="giftcards">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8a3 3 0 1 0-3-3c0 1.7 3 3 3 3Zm0 0a3 3 0 1 1 3-3c0 1.7-3 3-3 3Z"/></svg>
+                <span>Gift Cards</span>
+              </button>
+              <button type="button" class="mc-acc-item" data-acc-act="notifications">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Notifications</span>
+              </button>
+              <button type="button" class="mc-acc-item logout" data-acc-act="logout">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
           <a href="/wishlist" class="mc-icon-btn" data-analytics-target-id="wishlist" title="Wishlist" aria-label="Wishlist">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/></svg>
           </a>
@@ -176,10 +264,100 @@
       };
     }
     const loginBtn = document.getElementById("fk-login-btn");
+    const accDropdown = document.getElementById("mc-account-dropdown");
+    const accWrap = document.getElementById("mc-account-wrap");
+
+    function getLoggedUser() {
+      try {
+        return window.LK && window.LK.getUser ? window.LK.getUser() : JSON.parse(localStorage.getItem("ar_vision_user") || "null");
+      } catch { return null; }
+    }
+
+    function openAccModal(title, htmlBody) {
+      let m = document.getElementById("mc-account-submodal");
+      if (!m) {
+        m = document.createElement("div");
+        m.id = "mc-account-submodal";
+        m.className = "mc-acc-modal-backdrop";
+        m.innerHTML = `<div class="mc-acc-modal-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h3 id="mc-acc-m-title" style="margin:0;font-size:18px;"></h3><button type="button" id="mc-acc-m-close" style="border:0;background:none;font-size:20px;cursor:pointer;color:inherit;">✕</button></div><div id="mc-acc-m-body"></div></div>`;
+        document.body.appendChild(m);
+        document.getElementById("mc-acc-m-close").onclick = () => m.classList.remove("open");
+        m.onclick = (ev) => { if (ev.target === m) m.classList.remove("open"); };
+      }
+      document.getElementById("mc-acc-m-title").textContent = title;
+      document.getElementById("mc-acc-m-body").innerHTML = htmlBody;
+      m.classList.add("open");
+    }
+
     if (loginBtn) {
-      loginBtn.onclick = function () {
-        if (window.LK && window.LK.openAuthModal) window.LK.openAuthModal();
+      loginBtn.onclick = function (e) {
+        e.stopPropagation();
+        const u = getLoggedUser();
+        if (u && u.loggedIn && accDropdown) {
+          const sub = document.getElementById("mc-acc-user-sub");
+          if (sub) sub.textContent = u.name || u.email || u.username || "Customer";
+          accDropdown.classList.toggle("open");
+        } else if (window.LK && window.LK.openAuthModal) {
+          window.LK.openAuthModal();
+        }
       };
+    }
+
+    document.addEventListener("click", function (e) {
+      if (accDropdown && accWrap && !accWrap.contains(e.target)) {
+        accDropdown.classList.remove("open");
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && accDropdown) accDropdown.classList.remove("open");
+    });
+
+    if (accDropdown) {
+      accDropdown.addEventListener("click", function (e) {
+        const item = e.target.closest(".mc-acc-item[data-acc-act]");
+        if (!item) return;
+        const act = item.getAttribute("data-acc-act");
+        accDropdown.classList.remove("open");
+        const u = getLoggedUser() || {};
+        if (act === "profile") {
+          if (window.LK && window.LK.openAuthModal) window.LK.openAuthModal("profile");
+        } else if (act === "orders") {
+          window.location.href = "/orders";
+        } else if (act === "coupons") {
+          window.location.href = "/offers";
+        } else if (act === "plus") {
+          window.location.href = "/gold";
+        } else if (act === "wishlist") {
+          window.location.href = "/wishlist";
+        } else if (act === "supercoin") {
+          const pts = Number(localStorage.getItem("ar_vision_coins") || 150);
+          openAccModal("AR Vision Coins", `<div style="padding:14px;background:#fef7f0;border:1px solid #fed7aa;border-radius:12px;margin-bottom:12px;"><div style="font-size:12px;color:#9a3412;font-weight:700;">AVAILABLE COINS</div><div style="font-size:28px;font-weight:800;color:#c2410c;">⚡ ${pts} Coins</div><div style="font-size:12px;color:#7c2d12;margin-top:4px;">Earn 50 Coins on every eyewear order &amp; redeem at checkout.</div></div><a href="/eyeglasses" style="display:inline-block;padding:9px 16px;background:#0f172a;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:13px;">Shop Eyewear →</a>`);
+        } else if (act === "wallet") {
+          const bal = Number(localStorage.getItem("ar_vision_wallet") || 0);
+          openAccModal("Saved Cards & Wallet", `<div style="padding:14px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:12px;"><div style="font-size:12px;color:#64748b;font-weight:700;">AR VISION WALLET BALANCE</div><div style="font-size:26px;font-weight:800;">₹${bal.toLocaleString("en-IN")}</div></div><p style="font-size:13px;color:#64748b;">UPI, Cards, NetBanking &amp; Cash on Delivery are supported securely at checkout.</p>`);
+        } else if (act === "addresses") {
+          let addrs = [];
+          try { addrs = JSON.parse(localStorage.getItem("ar_vision_saved_addresses") || "[]"); } catch {}
+          openAccModal("Saved Addresses", `
+            <div id="mc-addr-list" style="display:grid;gap:8px;margin-bottom:12px;">${addrs.length ? addrs.map((a, i) => `<div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;display:flex;justify-content:space-between;gap:8px;"><span>${a}</span><button type="button" onclick="let s=JSON.parse(localStorage.getItem('ar_vision_saved_addresses')||'[]');s.splice(${i},1);localStorage.setItem('ar_vision_saved_addresses',JSON.stringify(s));this.parentElement.remove();" style="border:0;background:none;color:#dc2626;cursor:pointer;font-weight:700;">✕</button></div>`).join("") : "<div style='font-size:13px;color:#64748b;'>No saved addresses yet.</div>"}</div>
+            <div style="display:flex;gap:8px;"><input id="mc-new-addr" type="text" placeholder="Enter full address & PIN code..." style="flex:1;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" /><button type="button" onclick="const v=document.getElementById('mc-new-addr').value.trim();if(!v)return;const s=JSON.parse(localStorage.getItem('ar_vision_saved_addresses')||'[]');s.push(v);localStorage.setItem('ar_vision_saved_addresses',JSON.stringify(s));document.getElementById('mc-acc-m-close').click();" style="padding:9px 14px;background:#0f172a;color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer;">Save</button></div>
+          `);
+        } else if (act === "giftcards") {
+          openAccModal("Gift Cards & Vouchers", `<p style="font-size:13px;margin-top:0;">Have an AR VISION Gift Card or Promo Code? Apply it directly on the Cart / Checkout page.</p><div style="display:flex;gap:8px;"><input id="mc-gc-code" type="text" placeholder="Enter Gift Card / Coupon Code" style="flex:1;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" /><button type="button" onclick="const c=document.getElementById('mc-gc-code').value.trim();if(c){localStorage.setItem('ar_vision_coupon',c);window.location.href='/cart';}" style="padding:9px 14px;background:#0f172a;color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer;">Apply in Cart</button></div>`);
+        } else if (act === "notifications") {
+          openAccModal("Notifications", `<div style="display:grid;gap:10px;font-size:13px;"><div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;"><strong>Welcome to AR VISION Eye Care</strong><div style="color:#64748b;font-size:12px;margin-top:2px;">Order updates, optical prescriptions &amp; invoices are sent automatically to ${u.mobile || "your WhatsApp"} and ${u.email || "your Email"}.</div></div><div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;"><strong>New Year Lens Event</strong><div style="color:#64748b;font-size:12px;margin-top:2px;">20% Off All Prescription Lenses &amp; Free Shipping over ₹999.</div></div></div>`);
+        } else if (act === "logout") {
+          fetch("/api/public/customer-auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "logout", customer_id: u.id || null, username: u.username || u.name || "", full_name: u.name || "" }),
+          }).catch(() => {});
+          if (window.LK && window.LK.setUser) window.LK.setUser({ loggedIn: false });
+          else localStorage.removeItem("ar_vision_user");
+          syncEditorialAuth();
+          if (window.LK && window.LK.toast) window.LK.toast("Signed out successfully");
+        }
+      });
     }
 
     function syncEditorialAuth() {
