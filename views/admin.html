@@ -3828,12 +3828,12 @@
             <div style="flex:1;min-width:220px;display:grid;gap:8px;">
               <input type="text" id="pr-image" class="form-control" value="/static5.lenskart.com/media/uploads/desktop-home/new-assets/shapes/eyeglasses/aviator.jpg" placeholder="Paste Product Image URL or capture/upload photo below" oninput="document.getElementById('pr-image-preview').src=this.value||'/public/images/ar-vision-logo.png'" />
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <label for="pr-camera-input" class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;display:inline-flex;align-items:center;gap:5px;">📷 Take Camera Photo</label>
-                <label for="pr-gallery-input" class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;display:inline-flex;align-items:center;gap:5px;">🖼️ Upload from Mobile / Gallery</label>
+                <button type="button" class="btn btn-outline btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;" onclick="document.getElementById('pr-camera-input').click()">📷 Take Camera Photo</button>
+                <button type="button" class="btn btn-outline btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;" onclick="document.getElementById('pr-gallery-input').click()">🖼️ Upload from Mobile / Gallery</button>
                 <span id="pr-upload-status" style="font-size:12px;color:var(--adm-muted);"></span>
               </div>
-              <input type="file" id="pr-camera-input" accept="image/*" capture="environment" style="display:none;" onchange="handleProductImageFile(this)" />
-              <input type="file" id="pr-gallery-input" accept="image/*" style="display:none;" onchange="handleProductImageFile(this)" />
+              <input type="file" id="pr-camera-input" accept="image/*" capture="environment" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" onchange="handleProductImageFile(this)" />
+              <input type="file" id="pr-gallery-input" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" onchange="handleProductImageFile(this)" />
             </div>
           </div>
         </div>
@@ -8757,6 +8757,7 @@
           if (inp) inp.value = dataUrl;
           if (prev) prev.src = dataUrl;
           if (stEl) stEl.textContent = "✓ Photo ready (" + Math.round(dataUrl.length / 1024) + " KB)";
+          input.value = "";
         };
         img.src = ev.target.result;
       };
