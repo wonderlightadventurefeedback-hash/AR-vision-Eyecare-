@@ -250,7 +250,6 @@ def send_whatsapp_document(conn, phone, doc_url_or_data_uri, filename, caption="
         "send-document",
         {"chatId": f"{norm_phone}@c.us", "url": doc_url_or_data_uri, "filename": filename, "caption": caption},
         async_send=async_send,
-        fallback_text=caption,
     )
 
 

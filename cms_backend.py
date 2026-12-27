@@ -1040,6 +1040,21 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
         if clean_path == "api/public/whatsapp-webhook" and method == "POST":
             return send_json(200, whatsapp_automation.handle_incoming_webhook(conn, body))
 
+        if clean_path == "api/public/billing-pdf" and method == "GET":
+            qs = urllib.parse.parse_qs(query_string or "")
+            p_b64 = (qs.get("p") or [""])[0].strip()
+            sig = (qs.get("s") or [""])[0].strip()
+            pdf_bytes, fname = optical_billing_desk.verify_and_render_signed_pdf(p_b64, sig)
+            if not pdf_bytes:
+                return send_json(403, {"ok": False, "error": "Invalid or expired invoice PDF signature"})
+            handler.send_response(200)
+            handler.send_header("Content-Type", "application/pdf")
+            handler.send_header("Content-Disposition", f'inline; filename="{fname}"')
+            handler.send_header("Content-Length", str(len(pdf_bytes)))
+            handler.end_headers()
+            handler.wfile.write(pdf_bytes)
+            return True
+
         if clean_path == "api/public/invoice" and method == "GET":
             qs = urllib.parse.parse_qs(query_string or "")
             ord_num = (qs.get("order_number") or [""])[0].strip()

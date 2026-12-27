@@ -849,6 +849,55 @@ def get_invoice_pdf_bytes(conn, inv_row):
     return pdf_bytes, filename
 
 
+def build_signed_pdf_url(inv_row, base_url="https://arvisioneyecare.vercel.app"):
+    """Create a stateless HMAC-signed HTTPS URL so OpenWA can fetch the exact A4 PDF from any Vercel instance."""
+    import zlib, hmac, hashlib, urllib.parse, cms_backend
+    compact = {
+        "invoice_number": inv_row.get("invoice_number"),
+        "created_at": inv_row.get("created_at"),
+        "customer_name": inv_row.get("customer_name"),
+        "whatsapp_number": inv_row.get("whatsapp_number") or inv_row.get("mobile_number"),
+        "email": inv_row.get("email"),
+        "address": inv_row.get("address"),
+        "city": inv_row.get("city"),
+        "state": inv_row.get("state"),
+        "pincode": inv_row.get("pincode"),
+        "items_json": inv_row.get("items_json"),
+        "prescriptions_json": inv_row.get("prescriptions_json"),
+        "subtotal": inv_row.get("subtotal"),
+        "discount_amount": inv_row.get("discount_amount"),
+        "tax_rate": inv_row.get("tax_rate"),
+        "tax_amount": inv_row.get("tax_amount"),
+        "shipping_amount": inv_row.get("shipping_amount"),
+        "grand_total": inv_row.get("grand_total"),
+        "amount_paid": inv_row.get("amount_paid"),
+        "payment_method": inv_row.get("payment_method"),
+        "payment_status": inv_row.get("payment_status"),
+        "template_snapshot_json": inv_row.get("template_snapshot_json"),
+    }
+    raw = zlib.compress(json.dumps(compact, separators=(",", ":")).encode("utf-8"), level=9)
+    p = base64.urlsafe_b64encode(raw).decode("ascii")
+    sig = hmac.new(cms_backend._admin_token_secret(), p.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{base_url.rstrip('/')}/api/public/billing-pdf?p={urllib.parse.quote(p)}&s={sig}"
+
+
+def verify_and_render_signed_pdf(p_b64, sig):
+    """Verify HMAC signature and render the signed invoice PDF bytes."""
+    import zlib, hmac, hashlib, cms_backend
+    if not p_b64 or not sig:
+        return None, None
+    expected = hmac.new(cms_backend._admin_token_secret(), p_b64.encode("ascii"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, sig):
+        return None, None
+    try:
+        data = json.loads(zlib.decompress(base64.urlsafe_b64decode(p_b64.encode("ascii"))).decode("utf-8"))
+        pdf_bytes = generate_billing_pdf_bytes(data)
+        fname = f"AR-VISION-Invoice-{data.get('invoice_number') or 'INV'}.pdf"
+        return pdf_bytes, fname
+    except Exception:
+        return None, None
+
+
 def get_invoice_delivery_logs(conn, inv_no):
     ensure_tables(conn)
     inv = conn.execute("SELECT invoice_number, customer_name, whatsapp_number, email, grand_total, amount_paid, balance_due, payment_status, invoice_status, whatsapp_status, whatsapp_error, email_status, email_error, created_at FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone()
@@ -940,11 +989,11 @@ def dispatch_invoice_notifications(conn, inv_row, channels=("whatsapp", "email")
             )
             whatsapp_automation.send_whatsapp_message(jconn, wa_phone, wa_msg, event_type="billing_invoice_text", async_send=True)
 
-            inv_data_uri = "data:application/pdf;base64," + pdf_b64_raw
+            inv_pdf_url = build_signed_pdf_url(inv_row)
             r_doc = whatsapp_automation.send_whatsapp_document(
                 jconn,
                 wa_phone,
-                inv_data_uri,
+                inv_pdf_url,
                 pdf_filename,
                 caption=f"AR VISION Eye Care — Invoice {inv_no} (₹{total_amt:,})",
                 event_type="billing_invoice_pdf",
