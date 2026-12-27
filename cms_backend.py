@@ -1012,23 +1012,22 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                         ),
                         event_type="payment_confirmed",
                     )
-                    inv_pdf = ar_vision_upgrade.generate_sales_invoice_pdf_bytes({
-                        "order_number": ord_num,
+                    inv_pdf_url = optical_billing_desk.build_signed_pdf_url({
+                        "invoice_number": ord_num,
                         "customer_name": pay_cname,
-                        "phone": wa_pay_phone,
+                        "whatsapp_number": wa_pay_phone,
                         "address": ord_dict.get("address") or ord_dict.get("shipping_address") or "",
                         "subtotal": ord_dict.get("subtotal") or pay_amt,
-                        "discount": ord_dict.get("discount") or ord_dict.get("discount_amount") or 0,
-                        "total_amount": pay_amt,
-                        "paid_now_amount": pay_amt,
-                        "items": ord_items,
+                        "discount_amount": ord_dict.get("discount") or ord_dict.get("discount_amount") or 0,
+                        "grand_total": pay_amt,
+                        "amount_paid": pay_amt,
+                        "items_json": json.dumps(ord_items),
                         "created_at": ord_dict.get("created_at") or now_iso(),
                     })
-                    inv_b64 = "data:application/pdf;base64," + base64.b64encode(inv_pdf).decode("ascii")
                     whatsapp_automation.send_whatsapp_document(
                         conn,
                         wa_pay_phone,
-                        inv_b64,
+                        inv_pdf_url,
                         f"Invoice_{ord_num}.pdf",
                         caption=f"AR VISION Eye Care — Official Bill Invoice {ord_num} (₹{int(round(pay_amt))})",
                         event_type="payment_invoice_pdf",
@@ -1532,23 +1531,24 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                         event_type="order_bill_statement",
                     )
 
-                    inv_pdf_bytes = ar_vision_upgrade.generate_sales_invoice_pdf_bytes({
-                        "order_number": order_number,
+                    inv_pdf_url = optical_billing_desk.build_signed_pdf_url({
+                        "invoice_number": order_number,
                         "customer_name": cname,
-                        "phone": wa_phone,
-                        "address": f"{address}, {city} - {pincode}".strip(", "),
+                        "whatsapp_number": wa_phone,
+                        "address": address,
+                        "city": city,
+                        "pincode": pincode,
                         "subtotal": subtotal,
-                        "discount": discount,
-                        "total_amount": total_amount,
-                        "paid_now_amount": paid_now_amt,
-                        "items": items,
+                        "discount_amount": discount,
+                        "grand_total": total_amount,
+                        "amount_paid": paid_now_amt,
+                        "items_json": json.dumps(items),
                         "created_at": now_iso(),
                     })
-                    inv_pdf_b64 = "data:application/pdf;base64," + base64.b64encode(inv_pdf_bytes).decode("ascii")
                     whatsapp_automation.send_whatsapp_document(
                         conn,
                         wa_phone,
-                        inv_pdf_b64,
+                        inv_pdf_url,
                         f"Invoice_{order_number}.pdf",
                         caption=f"AR VISION Eye Care — Bill Invoice {order_number} (₹{int(round(total_amount))})",
                         event_type="order_invoice_pdf",
@@ -2504,23 +2504,24 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                         event_type="order_bill_statement",
                     )
 
-                    inv_pdf_bytes = ar_vision_upgrade.generate_sales_invoice_pdf_bytes({
-                        "order_number": order_number,
+                    inv_pdf_url = optical_billing_desk.build_signed_pdf_url({
+                        "invoice_number": order_number,
                         "customer_name": cname,
-                        "phone": wa_phone,
-                        "address": f"{address}, {city} - {pincode}".strip(", "),
+                        "whatsapp_number": wa_phone,
+                        "address": address,
+                        "city": city,
+                        "pincode": pincode,
                         "subtotal": subtotal,
-                        "discount": discount,
-                        "total_amount": total_amount,
-                        "paid_now_amount": paid_now_amt,
-                        "items": items,
+                        "discount_amount": discount,
+                        "grand_total": total_amount,
+                        "amount_paid": paid_now_amt,
+                        "items_json": json.dumps(items),
                         "created_at": now_iso(),
                     })
-                    inv_pdf_b64 = "data:application/pdf;base64," + base64.b64encode(inv_pdf_bytes).decode("ascii")
                     whatsapp_automation.send_whatsapp_document(
                         conn,
                         wa_phone,
-                        inv_pdf_b64,
+                        inv_pdf_url,
                         f"Invoice_{order_number}.pdf",
                         caption=f"AR VISION Eye Care — Bill Invoice {order_number} (₹{int(round(total_amount))})",
                         event_type="order_invoice_pdf",
@@ -5488,12 +5489,24 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                     email_sent = False
             if channel in ("both", "whatsapp") and cphone:
                 try:
-                    inv_pdf = ar_vision_upgrade.generate_sales_invoice_pdf_bytes(ord_dict)
-                    inv_b64 = "data:application/pdf;base64," + base64.b64encode(inv_pdf).decode("ascii")
+                    inv_pdf_url = optical_billing_desk.build_signed_pdf_url({
+                        "invoice_number": ord_num,
+                        "customer_name": cname,
+                        "whatsapp_number": cphone,
+                        "address": ord_dict.get("address") or "",
+                        "city": ord_dict.get("city") or "",
+                        "pincode": ord_dict.get("pincode") or "",
+                        "subtotal": ord_dict.get("subtotal") or total_amt,
+                        "discount_amount": ord_dict.get("discount") or 0,
+                        "grand_total": total_amt,
+                        "amount_paid": ord_dict.get("paid_now_amount") or total_amt,
+                        "items_json": ord_dict.get("items_json") or "[]",
+                        "created_at": ord_dict.get("created_at") or now_iso(),
+                    })
                     wa_res = whatsapp_automation.send_whatsapp_document(
                         conn,
                         cphone,
-                        inv_b64,
+                        inv_pdf_url,
                         f"Invoice_{ord_num}.pdf",
                         caption=f"AR VISION Eye Care — Official Bill Invoice {ord_num} (₹{int(round(total_amt))})",
                         event_type="buildesk_invoice_pdf",
