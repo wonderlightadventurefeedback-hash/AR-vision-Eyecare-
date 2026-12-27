@@ -3600,6 +3600,7 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                 return send_json(403, {"ok": False, "error": "Permission denied: orders.edit required"})
             oid = body.get("id")
             status = str(body.get("status") or "Confirmed")
+            notify_result = {"whatsapp": False, "email": False}
             if oid:
                 ord_row = conn.execute("SELECT * FROM orders WHERE id=?", (oid,)).fetchone()
                 prev_st = str(ord_row["status"] if ord_row else "").lower()
@@ -3627,6 +3628,138 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                     for rpid, rname, rsku, rqty, rold, rnew in restock_logs:
                         enterprise_erp.record_stock_history(conn, rpid, rname, rsku, "cancel_restock" if "cancel" in st_l else "return_restock", rqty, rold, rnew, reference_id=ord_row["order_number"], actor=admin_user["username"], notes=f"Auto-restocked on order {status}")
 
+                # Send Order Confirmed message + Invoice PDF to customer WhatsApp & Email when admin confirms
+                if ord_row and (st_l == "confirmed" or body.get("send_confirmation")):
+                    try:
+                        o_items = json.loads(ord_row["items_json"] or "[]")
+                    except Exception:
+                        o_items = []
+                    ord_num = ord_row["order_number"]
+                    cname = ord_row["customer_name"] or "Customer"
+                    cphone = str(ord_row["phone"] or "").strip()
+                    cemail = ""
+                    try:
+                        if ord_row["customer_id"]:
+                            crow = conn.execute("SELECT email, mobile FROM customers WHERE id=?", (ord_row["customer_id"],)).fetchone()
+                            if crow:
+                                cemail = str(crow["email"] or "").strip()
+                                if not cphone:
+                                    cphone = str(crow["mobile"] or "").strip()
+                        if not cemail and cphone:
+                            digits = "".join(ch for ch in cphone if ch.isdigit())[-10:]
+                            if digits:
+                                crow2 = conn.execute("SELECT email FROM customers WHERE REPLACE(REPLACE(mobile,'+',''),' ','') LIKE ? AND email != '' LIMIT 1", (f"%{digits}",)).fetchone()
+                                if crow2:
+                                    cemail = str(crow2["email"] or "").strip()
+                        if not cemail and cname:
+                            crow3 = conn.execute("SELECT email FROM customers WHERE LOWER(full_name)=LOWER(?) AND email != '' LIMIT 1", (cname,)).fetchone()
+                            if crow3:
+                                cemail = str(crow3["email"] or "").strip()
+                    except Exception:
+                        pass
+
+                    subtotal_v = float(ord_row["subtotal"] or 0)
+                    discount_v = float(ord_row["discount"] or 0)
+                    total_v = float(ord_row["total_amount"] or 0)
+                    addr_v = str(ord_row["address"] or "")
+                    city_v = str(ord_row["city"] or "")
+                    pin_v = str(ord_row["pincode"] or "")
+                    pm_v = str(ord_row["payment_method"] or "Online")
+                    full_addr = ", ".join(x for x in (addr_v, city_v, pin_v) if x)
+                    items_desc = ", ".join(f"{it.get('name', 'Item')} x{it.get('qty', 1)}" for it in o_items) or "Optical Order"
+
+                    if cemail and "@" in cemail:
+                        try:
+                            email_marketing.trigger_automation_rule(
+                                conn,
+                                "order_confirmed",
+                                cname,
+                                cemail,
+                                variables={
+                                    "customer_name": cname,
+                                    "reference_id": ord_num,
+                                    "details_summary": f"{items_desc} • Status: {status} • Payment: {pm_v.upper()}",
+                                    "price_label": f"₹{int(round(total_v))}",
+                                },
+                            )
+                            inv_body = ar_vision_upgrade.generate_sales_invoice_html(
+                                {
+                                    "order_number": ord_num,
+                                    "customer_name": cname,
+                                    "phone": cphone,
+                                    "address": full_addr,
+                                    "subtotal": subtotal_v,
+                                    "discount": discount_v,
+                                    "total_amount": total_v,
+                                    "paid_now_amount": total_v,
+                                    "items": o_items,
+                                    "created_at": ord_row["created_at"] or now_iso(),
+                                },
+                                standalone=False,
+                            )
+                            email_res = email_marketing.dispatch_single_email(
+                                conn,
+                                cname,
+                                cemail,
+                                {
+                                    "subject": f"Order Confirmed & Invoice {ord_num} | AR VISION Eye Care",
+                                    "headline": f"Order Confirmed — Invoice {ord_num}",
+                                    "body_html": inv_body,
+                                    "email_class": "transactional",
+                                },
+                            )
+                            notify_result["email"] = bool(email_res and email_res.get("ok"))
+                        except Exception:
+                            pass
+
+                    if cphone:
+                        try:
+                            site_base = (os.environ.get("APP_BASE_URL") or "https://arvisioneyecare.vercel.app").rstrip("/")
+                            item_lines = "\n".join(
+                                f"• *{it.get('name', 'Eyewear')}* ×{it.get('qty', 1)} — ₹{int(round(float(it.get('price') or 0) * max(1, int(it.get('qty') or 1))))}"
+                                for it in o_items
+                            ) or "• Optical Order"
+                            wa_msg = (
+                                f"Hello {cname},\n\n"
+                                f"Your order *{ord_num}* has been *CONFIRMED* by AR VISION Eye Care and is being prepared for dispatch!\n\n"
+                                f"{item_lines}\n"
+                                f"--------------------------------\n"
+                                f"*Total Amount: ₹{int(round(total_v))}*\n"
+                                + (f"Delivery Address: {full_addr}\n" if full_addr else "") +
+                                f"\nYour official Bill Invoice PDF is attached below. Thank you for shopping with AR VISION Eye Care!"
+                            )
+                            wa_m = whatsapp_automation.send_whatsapp_message(
+                                conn,
+                                cphone,
+                                wa_msg,
+                                event_type="admin_order_confirmed",
+                            )
+                            inv_pdf_url = optical_billing_desk.build_signed_pdf_url({
+                                "invoice_number": ord_num,
+                                "customer_name": cname,
+                                "whatsapp_number": cphone,
+                                "address": addr_v,
+                                "city": city_v,
+                                "pincode": pin_v,
+                                "subtotal": subtotal_v,
+                                "discount_amount": discount_v,
+                                "grand_total": total_v,
+                                "amount_paid": total_v,
+                                "items_json": json.dumps(o_items),
+                                "created_at": ord_row["created_at"] or now_iso(),
+                            })
+                            wa_d = whatsapp_automation.send_whatsapp_document(
+                                conn,
+                                cphone,
+                                inv_pdf_url,
+                                f"Invoice_{ord_num}.pdf",
+                                caption=f"AR VISION Eye Care — Confirmed Order Invoice {ord_num} (₹{int(round(total_v))})",
+                                event_type="admin_order_invoice_pdf",
+                            )
+                            notify_result["whatsapp"] = bool((wa_m and wa_m.get("ok")) or (wa_d and wa_d.get("ok")))
+                        except Exception:
+                            pass
+
                 if ord_row and ord_row["customer_id"]:
                     ev_t = "order_cancelled" if st_l in ("cancelled", "canceled") else ("order_returned" if st_l in ("returned", "refunded") else ("order_completed" if st_l in ("delivered", "completed") else "order_updated"))
                     conn.execute("""
@@ -3634,7 +3767,7 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                         VALUES (?, ?, ?, '/cart', ?, ?)
                     """, (ord_row["customer_id"], ord_row["customer_name"], ev_t, json.dumps({"order_number": ord_row["order_number"], "status": status}), now_iso()))
                 log_audit(conn, admin_user["username"], "UPDATE_ORDER", "order", oid, f"Changed order #{oid} status to {status}", client_ip)
-            return send_json(200, {"ok": True})
+            return send_json(200, {"ok": True, "notifications": notify_result})
 
         if clean_path == "api/admin/orders" and method == "DELETE":
             oid = body.get("id")

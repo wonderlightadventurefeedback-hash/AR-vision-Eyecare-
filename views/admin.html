@@ -6060,6 +6060,7 @@
             </td>
             <td>
               <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" title="Confirm Order &amp; Send WhatsApp + Email Invoice" onclick="confirmAndNotifyOrder(${o.id})">✓ Confirm &amp; Send</button>
                 <button class="btn btn-outline btn-sm" title="Print / PDF GST Invoice" onclick="openOrderInvoice(${o.id})">🧾 Invoice</button>
                 <button class="btn btn-outline btn-sm" title="Dispatch Shipment" onclick="openShipmentModal(${o.id}, 'outbound')">🚚</button>
                 <button class="btn btn-outline btn-sm" title="Refund Request" onclick="openRefundModal(${o.id})">💸</button>
@@ -6072,8 +6073,17 @@
     }
 
     async function updateOrderStatus(id, status) {
-      await api("/api/admin/orders", "POST", { id, status });
-      toast(`Order #${id} updated to "${status}"`);
+      const res = await api("/api/admin/orders", "POST", { id, status });
+      const n = (res && res.notifications) || {};
+      const extra = status === "Confirmed" ? ` (WhatsApp: ${n.whatsapp ? "Sent" : "Queued/Skipped"}, Email: ${n.email ? "Sent" : "Skipped"})` : "";
+      toast(`Order #${id} updated to "${status}"${extra}`);
+      await refreshAllData();
+    }
+
+    async function confirmAndNotifyOrder(id) {
+      const res = await api("/api/admin/orders", "POST", { id, status: "Confirmed", send_confirmation: true });
+      const n = (res && res.notifications) || {};
+      toast(`Order #${id} Confirmed! WhatsApp Invoice: ${n.whatsapp ? "Sent" : "Checked"}, Email Invoice: ${n.email ? "Sent" : "Checked"}`);
       await refreshAllData();
     }
 
