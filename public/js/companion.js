@@ -936,6 +936,75 @@
         } catch (e) { }
       }
 
+      const ARVSupabaseAuth = (function () {
+        let cfg = {
+          url: window.NEXT_PUBLIC_SUPABASE_URL || "https://utmmkjicpkhsufzmfrjv.supabase.co",
+          key: window.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_X6KstapO2rGEjh3cicNhJQ_LQ1lJV8j",
+        };
+        fetch("/api/public/supabase-config", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d) => {
+            if (d && d.url && d.publishable_key) {
+              cfg.url = d.url;
+              cfg.key = d.publishable_key;
+            }
+          })
+          .catch(() => {});
+
+        async function callAuth(path, body, bearer) {
+          const headers = {
+            "Content-Type": "application/json",
+            "apikey": cfg.key,
+          };
+          if (bearer) headers["Authorization"] = "Bearer " + bearer;
+          const res = await fetch(cfg.url.replace(/\/+$/, "") + "/auth/v1" + path, {
+            method: "POST",
+            headers,
+            body: body ? JSON.stringify(body) : undefined,
+          });
+          const data = await res.json().catch(() => ({}));
+          return { ok: res.ok, status: res.status, data };
+        }
+
+        function saveSession(data) {
+          if (!data || !data.access_token) return;
+          try {
+            localStorage.setItem("ar_vision_supabase_session", JSON.stringify({
+              access_token: data.access_token,
+              refresh_token: data.refresh_token || "",
+              user: data.user || null,
+              saved_at: Date.now(),
+            }));
+          } catch {}
+        }
+
+        return {
+          async signUp(email, password, metadata) {
+            if (!email || !password) return { ok: false };
+            const r = await callAuth("/signup", { email, password, data: metadata || {} });
+            if (r.ok && r.data) saveSession(r.data);
+            return r;
+          },
+          async signIn(email, password) {
+            if (!email || !password) return { ok: false };
+            const r = await callAuth("/token?grant_type=password", { email, password });
+            if (r.ok && r.data) saveSession(r.data);
+            return r;
+          },
+          async signOut() {
+            try {
+              const raw = localStorage.getItem("ar_vision_supabase_session");
+              const s = raw ? JSON.parse(raw) : null;
+              if (s && s.access_token) {
+                await callAuth("/logout", null, s.access_token);
+              }
+            } catch {}
+            try { localStorage.removeItem("ar_vision_supabase_session"); } catch {}
+          },
+        };
+      })();
+      window.ARVSupabaseAuth = ARVSupabaseAuth;
+
       document.getElementById("lk-auth-submit").onclick = async () => {
         const uname = document.getElementById("lk-login-username").value.trim();
         const upass = document.getElementById("lk-login-password").value.trim();
@@ -944,6 +1013,13 @@
         }
         const waOpt = document.getElementById("lk-signin-wa")?.checked ?? true;
         try {
+          let sbUid = "";
+          if (uname.includes("@")) {
+            const sbRes = await ARVSupabaseAuth.signIn(uname, upass).catch(() => null);
+            if (sbRes && sbRes.ok && sbRes.data && sbRes.data.user) {
+              sbUid = sbRes.data.user.id || "";
+            }
+          }
           const res = await fetch("/api/public/customer-auth", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -951,6 +1027,7 @@
               username: uname,
               full_name: uname,
               email: uname.includes("@") ? uname : "",
+              supabase_uid: sbUid,
               visitor_id: localStorage.getItem("ar_vision_visitor_id") || "",
               whatsapp_optin: waOpt,
             }),
@@ -1159,6 +1236,15 @@
               otpStatus.innerHTML = `<span class="arv-otp-matched">✓ Passcode matched</span>`;
             }
             clearInterval(otpCountdownTimer);
+            const regPass = (document.getElementById("lk-reg-pass")?.value || "").trim();
+            if (email && regPass) {
+              ARVSupabaseAuth.signUp(email, regPass, {
+                full_name: displayName,
+                username: uname,
+                mobile: mobile,
+                gender: gender,
+              }).catch(() => {});
+            }
             const cust = data.customer || {};
             window.LK.setUser({
               loggedIn: true,
@@ -1226,6 +1312,7 @@
             }),
           }).then(() => notifyAdminRealtime("customer_logout", {})).catch(() => { });
         }
+        ARVSupabaseAuth.signOut().catch(() => {});
         window.LK.setUser({ loggedIn: false });
         authModal.classList.remove("open");
         window.LK.toast("Signed out successfully");

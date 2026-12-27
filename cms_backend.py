@@ -1392,6 +1392,11 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                     s["features"] = []
             return send_json(200, {"ok": True, "stores": stores})
 
+        if clean_path == "api/public/supabase-config" and method == "GET":
+            sb_url = (os.environ.get("NEXT_PUBLIC_SUPABASE_URL") or os.environ.get("SUPABASE_URL") or "https://utmmkjicpkhsufzmfrjv.supabase.co").strip()
+            sb_key = (os.environ.get("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY") or os.environ.get("SUPABASE_PUBLISHABLE_KEY") or os.environ.get("SUPABASE_ANON_KEY") or "sb_publishable_X6KstapO2rGEjh3cicNhJQ_LQ1lJV8j").strip()
+            return send_json(200, {"ok": True, "url": sb_url, "publishable_key": sb_key})
+
         if clean_path == "api/public/coupons" and method == "GET":
             coupons = [dict(r) for r in conn.execute("SELECT * FROM promo_coupons WHERE status='active' ORDER BY id ASC").fetchall()]
             return send_json(200, {"ok": True, "coupons": coupons})
