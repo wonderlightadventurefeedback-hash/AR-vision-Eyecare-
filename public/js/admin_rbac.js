@@ -34,7 +34,7 @@
   };
 
   function authHeaders() {
-    const t = localStorage.getItem("ar_admin_token") || "";
+    const t = localStorage.getItem("ar_vision_admin_token") || localStorage.getItem("ar_admin_token") || "";
     return {
       "Content-Type": "application/json",
       Authorization: t ? "Bearer " + t : "",

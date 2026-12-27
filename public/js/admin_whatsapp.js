@@ -2,7 +2,7 @@
   "use strict";
 
   function getHeaders() {
-    const token = localStorage.getItem("ar_admin_token") || "";
+    const token = localStorage.getItem("ar_vision_admin_token") || localStorage.getItem("ar_admin_token") || "";
     return {
       "Content-Type": "application/json",
       "Authorization": token ? "Bearer " + token : "",
