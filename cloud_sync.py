@@ -12,7 +12,28 @@ import urllib.request
 def _kv_creds():
     url = (os.environ.get("KV_REST_API_URL") or os.environ.get("UPSTASH_REDIS_REST_URL") or "").strip().rstrip("/")
     tok = (os.environ.get("KV_REST_API_TOKEN") or os.environ.get("UPSTASH_REDIS_REST_TOKEN") or "").strip()
-    return url, tok
+    if url and tok:
+        return url, tok
+    # Auto-detect any Vercel Marketplace prefixed *_REST_API_URL / *_REST_API_TOKEN
+    for k, v in os.environ.items():
+        if k.endswith("_REST_API_URL") and v:
+            prefix = k[: -len("_REST_API_URL")]
+            t = (os.environ.get(prefix + "_REST_API_TOKEN") or "").strip()
+            if t:
+                return v.strip().rstrip("/"), t
+    # Derive Upstash REST endpoint from REDIS_URL / KV_URL if using upstash.io
+    for rk in ("UPSTASH_REDIS_URL", "KV_URL", "REDIS_URL"):
+        rurl = (os.environ.get(rk) or "").strip()
+        if "upstash.io" in rurl and "@" in rurl and "://" in rurl:
+            try:
+                auth_part, host_part = rurl.split("://", 1)[1].split("@", 1)
+                pw = auth_part.split(":", 1)[1] if ":" in auth_part else auth_part
+                host = host_part.split(":", 1)[0].split("/", 1)[0]
+                if host and pw:
+                    return f"https://{host}", pw
+            except Exception:
+                pass
+    return "", ""
 
 
 def is_configured():
