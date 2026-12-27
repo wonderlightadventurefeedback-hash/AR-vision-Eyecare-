@@ -704,6 +704,7 @@ def check_scheduled_versions(conn):
         conn.execute("UPDATE cms_settings SET value_json=?, updated_by=?, updated_at=? WHERE key='live_config'",
                      (r["snapshot_json"], r["created_by"], now_str))
         conn.execute("UPDATE cms_versions SET status='published', approval_status='approved' WHERE id=?", (r["id"],))
+        log_audit(conn, r["created_by"], "SCHEDULED_PUBLISH", "cms_version", r["version_number"], f"Auto-published scheduled version: {r['label']}")
 
 
 def _dispatch_order_whatsapp_and_email(conn, ord_row, status_label="Confirmed", paid_now_override=None):
@@ -893,7 +894,6 @@ def _dispatch_order_whatsapp_and_email(conn, ord_row, status_label="Confirmed", 
         except Exception:
             pass
     return res
-        log_audit(conn, r["created_by"], "SCHEDULED_PUBLISH", "cms_version", r["version_number"], f"Auto-published scheduled version: {r['label']}")
 
 
 def handle_api_request(handler, method, clean_path, query_string, body_bytes):
