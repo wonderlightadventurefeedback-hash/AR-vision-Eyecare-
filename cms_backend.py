@@ -5690,7 +5690,8 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             conn.commit()
 
             inv_row = dict(conn.execute("SELECT * FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone())
-            delivery = {"whatsapp_status": "Pending", "email_status": "Pending"}
+            optical_billing_desk.store_invoice_pdf(conn, inv_row)
+            delivery = {"whatsapp_status": "Pending", "email_status": "Pending", "pdf_saved": True}
             if inv_status == "Completed" and body.get("send_notifications", True):
                 delivery = optical_billing_desk.dispatch_invoice_notifications(conn, inv_row, channels=("whatsapp", "email"))
                 inv_row = dict(conn.execute("SELECT * FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone())
@@ -5714,14 +5715,21 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             row = conn.execute("SELECT * FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone()
             if not row:
                 return send_json(404, {"ok": False, "error": "Invoice not found"})
-            pdf_bytes = optical_billing_desk.generate_billing_pdf_bytes(dict(row))
+            pdf_bytes, pdf_fname = optical_billing_desk.get_invoice_pdf_bytes(conn, dict(row))
             handler.send_response(200)
             handler.send_header("Content-Type", "application/pdf")
-            handler.send_header("Content-Disposition", f'attachment; filename="{inv_no}.pdf"')
+            handler.send_header("Content-Disposition", f'attachment; filename="{pdf_fname}"')
             handler.send_header("Content-Length", str(len(pdf_bytes)))
             handler.end_headers()
             handler.wfile.write(pdf_bytes)
             return True
+
+        if clean_path.startswith("api/admin/billing/invoices/") and clean_path.endswith("/delivery-logs") and method == "GET":
+            inv_no = clean_path.split("/")[4]
+            logs_data = optical_billing_desk.get_invoice_delivery_logs(conn, inv_no)
+            if not logs_data.get("invoice"):
+                return send_json(404, {"ok": False, "error": "Invoice not found"})
+            return send_json(200, {"ok": True, **logs_data})
 
         if clean_path.startswith("api/admin/billing/invoices/") and clean_path.endswith("/resend") and method == "POST":
             inv_no = clean_path.split("/")[4]
@@ -5730,7 +5738,7 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             row = conn.execute("SELECT * FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone()
             if not row:
                 return send_json(404, {"ok": False, "error": "Invoice not found"})
-            delivery = optical_billing_desk.dispatch_invoice_notifications(conn, dict(row), channels=channels)
+            delivery = optical_billing_desk.dispatch_invoice_notifications(conn, dict(row), channels=channels, force=bool(body.get("force", True)))
             log_audit(conn, admin_user["username"], "RESEND_BILLING_INVOICE", "billing_desk", inv_no, f"Resent {inv_no} via {ch}: {delivery}", client_ip)
             conn.commit()
             return send_json(200, {"ok": True, "delivery": delivery})

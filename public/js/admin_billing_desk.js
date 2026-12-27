@@ -525,6 +525,7 @@
             <a href="/api/admin/billing/invoices/${encodeURIComponent(inv.invoice_number)}/pdf" target="_blank" style="padding:4px 7px;background:#2563eb;color:#fff;border-radius:5px;font-size:11px;text-decoration:none;">PDF</a>
             <button data-obd-resend="${invNo}" data-ch="whatsapp" style="padding:4px 7px;background:#16a34a;color:#fff;border:0;border-radius:5px;font-size:11px;cursor:pointer;">WA</button>
             <button data-obd-resend="${invNo}" data-ch="email" style="padding:4px 7px;background:#7c3aed;color:#fff;border:0;border-radius:5px;font-size:11px;cursor:pointer;">Email</button>
+            <button data-obd-logs="${invNo}" style="padding:4px 7px;background:#475569;color:#fff;border:0;border-radius:5px;font-size:11px;cursor:pointer;">Logs</button>
             ${inv.invoice_status === "Completed" ? `<button data-obd-cancel="${invNo}" style="padding:4px 7px;background:#dc2626;color:#fff;border:0;border-radius:5px;font-size:11px;cursor:pointer;">Cancel</button>` : ""}
           </div>
         </td>
@@ -912,20 +913,53 @@
       }
       const inv = d.invoice;
       const del = d.delivery || {};
-      showToast(`Bill ${inv.invoice_number} (${inv.invoice_status}) saved! WA: ${del.whatsapp_status || inv.whatsapp_status} | Email: ${del.email_status || inv.email_status}`, true);
+      const waSt = del.whatsapp_status || inv.whatsapp_status || "Pending";
+      const emSt = del.email_status || inv.email_status || "Pending";
+      const waCol = waSt === "Sent" ? "#166534;background:#dcfce7" : (waSt === "Failed" ? "#991b1b;background:#fee2e2" : "#475569;background:#f1f5f9");
+      const emCol = emSt === "Sent" ? "#166534;background:#dcfce7" : (emSt === "Failed" ? "#991b1b;background:#fee2e2" : "#475569;background:#f1f5f9");
+      showToast(`Bill ${inv.invoice_number} (${inv.invoice_status}) saved! WA: ${waSt} | Email: ${emSt}`, waSt === "Sent" && emSt === "Sent");
       const box = document.getElementById("obd-delivery-result");
       if (box) {
         box.style.display = "block";
         box.innerHTML = `
-          <strong>Invoice Generated:</strong> ${esc(inv.invoice_number)}<br/>
-          <strong>Payment:</strong> ${esc(inv.payment_status)} (Paid ₹${Math.round(inv.amount_paid)} / Bal ₹${Math.round(inv.balance_due)})<br/>
-          <strong>WhatsApp Invoice:</strong> ${esc(del.whatsapp_status || inv.whatsapp_status)} ${del.whatsapp_error ? "(" + esc(del.whatsapp_error) + ")" : ""}<br/>
-          <strong>Email Invoice:</strong> ${esc(del.email_status || inv.email_status)} ${del.email_error ? "(" + esc(del.email_error) + ")" : ""}<br/>
-          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-            <a href="/api/admin/billing/invoices/${encodeURIComponent(inv.invoice_number)}/view" target="_blank" style="padding:5px 10px;background:#0f172a;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">View / Print</a>
+          <div style="font-weight:800;font-size:13.5px;color:#0f172a;margin-bottom:6px;">Delivery Status Panel — ${esc(inv.invoice_number)}</div>
+          <div><strong>Invoice Generation:</strong> ${esc(inv.invoice_status)} &nbsp;|&nbsp; <strong>PDF Storage:</strong> ${del.pdf_saved === false ? "Pending" : "Saved"}</div>
+          <div><strong>Payment Status:</strong> ${esc(inv.payment_status)} (Paid ₹${Math.round(inv.amount_paid)} / Bal ₹${Math.round(inv.balance_due)})</div>
+          <div style="margin-top:6px;">
+            <strong>WhatsApp Delivery:</strong> <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:${waCol};">${esc(waSt)}</span>
+            ${del.whatsapp_message_id ? `<span style="font-size:11px;color:#64748b;">(ID: ${esc(del.whatsapp_message_id)})</span>` : ""}
+            ${del.whatsapp_error ? `<div style="font-size:11px;color:#b91c1c;margin-top:2px;">WA Error: ${esc(del.whatsapp_error)}</div>` : ""}
+          </div>
+          <div style="margin-top:4px;">
+            <strong>Email Delivery:</strong> <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:${emCol};">${esc(emSt)}</span>
+            ${del.email_message_id ? `<span style="font-size:11px;color:#64748b;">(ID: ${esc(del.email_message_id)})</span>` : ""}
+            ${del.email_error ? `<div style="font-size:11px;color:#b91c1c;margin-top:2px;">Email Error: ${esc(del.email_error)}</div>` : ""}
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+            <a href="/api/admin/billing/invoices/${encodeURIComponent(inv.invoice_number)}/view" target="_blank" style="padding:5px 10px;background:#0f172a;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">Preview / Print</a>
             <a href="/api/admin/billing/invoices/${encodeURIComponent(inv.invoice_number)}/pdf" target="_blank" style="padding:5px 10px;background:#2563eb;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">Download PDF</a>
+            <button type="button" data-obd-panel-resend="whatsapp" data-inv="${esc(inv.invoice_number)}" style="padding:5px 10px;background:#16a34a;color:#fff;border:0;border-radius:6px;font-weight:600;cursor:pointer;">Resend WhatsApp</button>
+            <button type="button" data-obd-panel-resend="email" data-inv="${esc(inv.invoice_number)}" style="padding:5px 10px;background:#7c3aed;color:#fff;border:0;border-radius:6px;font-weight:600;cursor:pointer;">Resend Email</button>
           </div>
         `;
+        box.onclick = async (ev) => {
+          const rb = ev.target.closest("button[data-obd-panel-resend]");
+          if (!rb) return;
+          const ch = rb.getAttribute("data-obd-panel-resend");
+          const invNo = rb.getAttribute("data-inv");
+          rb.disabled = true;
+          rb.textContent = "Sending...";
+          const rr = await fetch(`/api/admin/billing/invoices/${encodeURIComponent(invNo)}/resend`, {
+            method: "POST", headers: getHeaders(), body: JSON.stringify({ channel: ch, force: true }),
+          });
+          const rd = await rr.json();
+          rb.disabled = false;
+          rb.textContent = ch === "whatsapp" ? "Resend WhatsApp" : "Resend Email";
+          const stKey = ch === "whatsapp" ? "whatsapp_status" : "email_status";
+          const errKey = ch === "whatsapp" ? "whatsapp_error" : "email_error";
+          showToast(rd.ok ? `${ch.toUpperCase()} status: ${rd.delivery?.[stKey]} ${rd.delivery?.[errKey] || ""}` : (rd.error || "Resend failed"), rd.delivery?.[stKey] === "Sent");
+          loadDashboard();
+        };
         box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
       bdCartItems = [];
@@ -985,6 +1019,17 @@
         const d = await r.json();
         showToast(d.ok ? `Resent ${invNo} via ${ch.toUpperCase()}!` : (d.error || "Resend failed"), !!d.ok);
         loadDashboard();
+        return;
+      }
+      const lg = e.target.closest("button[data-obd-logs]");
+      if (lg) {
+        const invNo = lg.getAttribute("data-obd-logs");
+        const r = await fetch(`/api/admin/billing/invoices/${encodeURIComponent(invNo)}/delivery-logs`, { headers: getHeaders() });
+        const d = await r.json();
+        if (!d.ok) { showToast(d.error || "Unable to load logs", false); return; }
+        const pf = d.pdf_file || {};
+        const jobLines = (d.jobs || []).map((j) => `${j.channel.toUpperCase()} (${j.recipient || "-"}) -> ${j.status} | Attempts: ${j.attempt_count} | MsgID: ${j.provider_message_id || "-"} ${j.error_message ? "| Error: " + j.error_message : ""}`).join("\n");
+        alert(`Delivery Logs for ${invNo}\n\nPDF Storage: ${pf.status || "Saved"} (${pf.filename || "-"}, ${pf.file_size || 0} bytes)\n\n${jobLines || "No delivery jobs yet."}`);
         return;
       }
       const cn = e.target.closest("button[data-obd-cancel]");

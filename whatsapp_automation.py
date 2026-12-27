@@ -119,7 +119,7 @@ def _post_openwa(base_url, session_id, api_key, endpoint_suffix, payload_dict):
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=20) as resp:
             return resp.status, resp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as he:
         if he.code in (400, 404):
@@ -130,7 +130,7 @@ def _post_openwa(base_url, session_id, api_key, endpoint_suffix, payload_dict):
                     headers={"Content-Type": "application/json", "X-API-Key": api_key},
                     method="POST",
                 )
-                with urllib.request.urlopen(start_req, timeout=5):
+                with urllib.request.urlopen(start_req, timeout=8):
                     pass
                 time.sleep(1.0)
             except Exception:
@@ -142,7 +142,7 @@ def _post_openwa(base_url, session_id, api_key, endpoint_suffix, payload_dict):
                 headers={"Content-Type": "application/json", "X-API-Key": api_key},
                 method="POST",
             )
-            with urllib.request.urlopen(req2, timeout=10) as resp2:
+            with urllib.request.urlopen(req2, timeout=20) as resp2:
                 return resp2.status, resp2.read().decode("utf-8", "replace")
         raise
 
@@ -197,7 +197,14 @@ def _send_with_log(conn, norm_phone, event_type, summary_text, endpoint_suffix, 
     _worker()
     row = conn.execute("SELECT status, response_json FROM whatsapp_logs WHERE id=?", (log_id,)).fetchone()
     st = row["status"] if row else "failed"
-    return {"ok": st == "sent", "status": st, "log_id": log_id, "phone": norm_phone}
+    rj = row["response_json"] if row else ""
+    msg_id = ""
+    if st == "sent" and rj:
+        try:
+            msg_id = str(json.loads(rj).get("messageId") or "")
+        except Exception:
+            pass
+    return {"ok": st == "sent", "status": st, "log_id": log_id, "phone": norm_phone, "message_id": msg_id, "error": "" if st == "sent" else rj}
 
 
 def send_whatsapp_message(conn, phone, message, event_type="notification", async_send=True):

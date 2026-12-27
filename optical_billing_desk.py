@@ -120,6 +120,37 @@ def ensure_tables(conn):
             updated_by TEXT NOT NULL DEFAULT '',
             updated_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS billing_invoice_files (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            invoice_id INTEGER DEFAULT 0,
+            invoice_number TEXT UNIQUE NOT NULL,
+            customer_id INTEGER DEFAULT 0,
+            filename TEXT NOT NULL,
+            file_location TEXT NOT NULL,
+            mime_type TEXT NOT NULL DEFAULT 'application/pdf',
+            file_size INTEGER NOT NULL DEFAULT 0,
+            pdf_b64 TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Saved',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS billing_delivery_jobs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            invoice_id INTEGER DEFAULT 0,
+            invoice_number TEXT NOT NULL,
+            channel TEXT NOT NULL,
+            recipient TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'Pending',
+            provider_message_id TEXT NOT NULL DEFAULT '',
+            attempt_count INTEGER NOT NULL DEFAULT 0,
+            max_attempts INTEGER NOT NULL DEFAULT 3,
+            error_message TEXT NOT NULL DEFAULT '',
+            idempotency_key TEXT UNIQUE NOT NULL,
+            last_attempt_at TEXT NOT NULL DEFAULT '',
+            succeeded_at TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
         """
     )
     row = conn.execute("SELECT id FROM invoice_templates LIMIT 1").fetchone()
@@ -708,9 +739,56 @@ def generate_billing_pdf_bytes(inv_row):
     return bytes(buf)
 
 
-def dispatch_invoice_notifications(conn, inv_row, channels=("whatsapp", "email")):
-    """Send generated invoice PDF via WhatsApp CRM and Email Marketing, recording exact status."""
+def store_invoice_pdf(conn, inv_row):
+    """Generate and persist invoice PDF in billing_invoice_files so it survives restarts/redeploys."""
+    ensure_tables(conn)
     inv_no = inv_row["invoice_number"]
+    filename = f"AR-VISION-Invoice-{inv_no}.pdf"
+    pdf_bytes = generate_billing_pdf_bytes(inv_row)
+    pdf_b64 = base64.b64encode(pdf_bytes).decode("ascii")
+    ts = now_iso()
+    loc = f"db://billing_invoice_files/{inv_no}"
+    conn.execute(
+        """INSERT INTO billing_invoice_files (invoice_id, invoice_number, customer_id, filename, file_location, mime_type, file_size, pdf_b64, status, created_at)
+           VALUES (?, ?, ?, ?, ?, 'application/pdf', ?, ?, 'Saved', ?)
+           ON CONFLICT(invoice_number) DO UPDATE SET filename=excluded.filename, file_size=excluded.file_size, pdf_b64=excluded.pdf_b64, status='Saved'""",
+        (int(inv_row.get("id") or 0), inv_no, int(inv_row.get("customer_id") or 0), filename, loc, len(pdf_bytes), pdf_b64, ts),
+    )
+    conn.commit()
+    return pdf_bytes, filename, loc
+
+
+def get_invoice_pdf_bytes(conn, inv_row):
+    """Retrieve persisted invoice PDF or generate & persist it if missing."""
+    ensure_tables(conn)
+    inv_no = inv_row["invoice_number"]
+    row = conn.execute("SELECT filename, pdf_b64 FROM billing_invoice_files WHERE invoice_number=?", (inv_no,)).fetchone()
+    if row and row["pdf_b64"]:
+        return base64.b64decode(row["pdf_b64"]), row["filename"]
+    pdf_bytes, filename, _ = store_invoice_pdf(conn, inv_row)
+    return pdf_bytes, filename
+
+
+def get_invoice_delivery_logs(conn, inv_no):
+    ensure_tables(conn)
+    inv = conn.execute("SELECT invoice_number, customer_name, whatsapp_number, email, grand_total, amount_paid, balance_due, payment_status, invoice_status, whatsapp_status, whatsapp_error, email_status, email_error, created_at FROM billing_invoices WHERE invoice_number=?", (inv_no,)).fetchone()
+    f_row = conn.execute("SELECT filename, file_location, file_size, status, created_at FROM billing_invoice_files WHERE invoice_number=?", (inv_no,)).fetchone()
+    jobs = [dict(r) for r in conn.execute("SELECT * FROM billing_delivery_jobs WHERE invoice_number=? ORDER BY id ASC", (inv_no,)).fetchall()]
+    return {
+        "invoice": dict(inv) if inv else None,
+        "pdf_file": dict(f_row) if f_row else {"status": "Not Saved"},
+        "jobs": jobs,
+    }
+
+
+def dispatch_invoice_notifications(conn, inv_row, channels=("whatsapp", "email"), force=False):
+    """Persist PDF, create independent WhatsApp & Email delivery jobs, execute in parallel, and record real provider status."""
+    from concurrent.futures import ThreadPoolExecutor
+    import cms_backend
+
+    ensure_tables(conn)
+    inv_no = inv_row["invoice_number"]
+    inv_id = int(inv_row.get("id") or 0)
     cname = inv_row["customer_name"]
     wa_phone = str(inv_row.get("whatsapp_number") or inv_row.get("mobile_number") or "").strip()
     cemail = str(inv_row.get("email") or "").strip()
@@ -719,52 +797,39 @@ def dispatch_invoice_notifications(conn, inv_row, channels=("whatsapp", "email")
     paid_amt = int(round(float(inv_row.get("amount_paid") or 0)))
     bal_amt = int(round(float(inv_row.get("balance_due") or 0)))
 
-    pdf_bytes = generate_billing_pdf_bytes(inv_row)
+    pdf_bytes, pdf_filename = get_invoice_pdf_bytes(conn, inv_row)
+    pdf_b64_raw = base64.b64encode(pdf_bytes).decode("ascii")
 
     try:
         items_list = json.loads(inv_row.get("items_json") or "[]")
     except Exception:
         items_list = []
-    item_lines = []
-    for it in items_list:
-        nm = str(it.get("name") or "Eyewear")
-        q = max(1, int(it.get("qty") or 1))
-        ltot = int(round(float(it.get("line_total") or it.get("price") or 0)))
-        opts = []
-        if it.get("frame_colour") or it.get("frame_size"):
-            opts.append(f"{it.get('frame_colour','')}/{it.get('frame_size','')}".strip("/"))
-        if it.get("lens_type_name"):
-            opts.append(str(it["lens_type_name"]))
-        if it.get("lens_index_name"):
-            opts.append(str(it["lens_index_name"]))
-        if it.get("coatings"):
-            opts.append(", ".join(str(c.get("name") or "") for c in it["coatings"] if isinstance(c, dict)))
-        opt_txt = f" ({' | '.join(o for o in opts if o)})" if opts else ""
-        item_lines.append(f"• {nm} x{q} — ₹{ltot:,}{opt_txt}")
-    items_summary = "\n".join(item_lines) if item_lines else "• Optical Eyewear Order"
 
-    try:
-        rx_obj = json.loads(inv_row.get("prescriptions_json") or "{}")
-    except Exception:
-        rx_obj = {}
-    rx_txt = ""
-    if rx_obj and ((rx_obj.get("od") or {}).get("sph") or (rx_obj.get("os") or {}).get("sph")):
-        od = rx_obj.get("od") or {}
-        os_e = rx_obj.get("os") or {}
-        rx_txt = (
-            f"\n*Prescription:* OD(SPH:{od.get('sph','-')}, CYL:{od.get('cyl','-')}, AX:{od.get('axis','-')}) | "
-            f"OS(SPH:{os_e.get('sph','-')}, CYL:{os_e.get('cyl','-')}, AX:{os_e.get('axis','-')}) | PD:{rx_obj.get('pd','-')}"
-        )
+    ts = now_iso()
+    for ch, rec in (("whatsapp", wa_phone), ("email", cemail)):
+        if ch in channels:
+            conn.execute(
+                """INSERT OR IGNORE INTO billing_delivery_jobs
+                   (invoice_id, invoice_number, channel, recipient, status, attempt_count, idempotency_key, created_at)
+                   VALUES (?, ?, ?, ?, 'Pending', 0, ?, ?)""",
+                (inv_id, inv_no, ch, rec, f"{inv_no}:{ch}", ts),
+            )
+    conn.commit()
 
-    wa_status = inv_row.get("whatsapp_status") or "Pending"
-    wa_err = inv_row.get("whatsapp_error") or ""
-    em_status = inv_row.get("email_status") or "Pending"
-    em_err = inv_row.get("email_error") or ""
+    def _run_whatsapp():
+        jconn = cms_backend.get_db()
+        try:
+            job = dict(jconn.execute("SELECT * FROM billing_delivery_jobs WHERE idempotency_key=?", (f"{inv_no}:whatsapp",)).fetchone())
+            if job["status"] == "Sent" and not force:
+                return {"status": "Sent", "error": "", "message_id": job["provider_message_id"]}
+            if not wa_phone:
+                jconn.execute(
+                    "UPDATE billing_delivery_jobs SET status='Failed', attempt_count=attempt_count+1, error_message=?, last_attempt_at=? WHERE id=?",
+                    ("Customer WhatsApp number missing", now_iso(), job["id"]),
+                )
+                jconn.commit()
+                return {"status": "Failed", "error": "Customer WhatsApp number missing", "message_id": ""}
 
-    if "whatsapp" in channels:
-        if not wa_phone:
-            wa_status, wa_err = "Failed", "Customer WhatsApp number missing"
-        else:
             first_img_url = ""
             first_caption = ""
             for it in items_list:
@@ -778,80 +843,158 @@ def dispatch_invoice_notifications(conn, inv_row, channels=("whatsapp", "email")
                     first_caption = f"*AR VISION Eye Care — {p_nm}*\nQty: {max(1, int(it.get('qty') or 1))} PCS | Price: *₹{p_ltot:,}*\nProduct Link: {p_link}"
                     break
             if first_img_url:
-                whatsapp_automation.send_whatsapp_image(
-                    conn,
-                    wa_phone,
-                    first_img_url,
-                    caption=first_caption,
-                    event_type="billing_product_image",
-                    async_send=True,
-                )
-            msg = (
+                whatsapp_automation.send_whatsapp_image(jconn, wa_phone, first_img_url, caption=first_caption, event_type="billing_product_image", async_send=True)
+
+            wa_msg = (
                 f"Hello {cname},\n\n"
-                f"Thank you for shopping with *AR VISION Eye Care*.\n\n"
+                f"Thank you for shopping with AR VISION Eye Care!\n\n"
                 f"Your invoice has been generated successfully.\n\n"
-                f"*Invoice Number:* {inv_no}\n"
-                f"*Invoice Date:* {inv_date}\n"
-                f"*Ordered Products:*\n{items_summary}{rx_txt}\n\n"
-                f"*Total Amount:* ₹{total_amt:,}\n"
-                f"*Amount Paid:* ₹{paid_amt:,}\n"
-                f"*Balance Due:* ₹{bal_amt:,}\n\n"
-                f"Please find your official Bill of Supply PDF invoice attached.\n\n"
+                f"Invoice Number: {inv_no}\n"
+                f"Invoice Date: {inv_date}\n"
+                f"Total Amount: ₹{total_amt:,}\n"
+                f"Amount Paid: ₹{paid_amt:,}\n"
+                f"Balance Due: ₹{bal_amt:,}\n\n"
+                f"Your invoice PDF is attached below.\n\n"
+                f"Please click the attached PDF to open or download your complete invoice.\n\n"
                 f"Thank you for choosing AR VISION Eye Care."
             )
-            r1 = whatsapp_automation.send_whatsapp_message(conn, wa_phone, msg, event_type="billing_invoice_text", async_send=True)
-            inv_b64 = "data:application/pdf;base64," + base64.b64encode(pdf_bytes).decode("ascii")
-            r2 = whatsapp_automation.send_whatsapp_document(
-                conn, wa_phone, inv_b64, f"{inv_no}.pdf",
-                caption=f"AR VISION Eye Care — Official Invoice {inv_no} (₹{total_amt:,})",
-                event_type="billing_invoice_pdf", async_send=True
-            )
-            if r1.get("ok") or r2.get("ok"):
-                wa_status = "Sent" if r2.get("status") == "sent" else "Sent (Queued)"
-                wa_err = ""
-            else:
-                wa_status = "Failed"
-                wa_err = str(r2.get("error") or r1.get("error") or "WhatsApp gateway unavailable")
+            whatsapp_automation.send_whatsapp_message(jconn, wa_phone, wa_msg, event_type="billing_invoice_text", async_send=True)
 
-    if "email" in channels:
-        if not cemail or "@" not in cemail:
-            em_status, em_err = "Failed", "Customer email address missing or invalid"
-        else:
-            try:
-                body_html = render_invoice_html(inv_row, standalone=False)
-                em_res = email_marketing.dispatch_single_email(
-                    conn,
-                    cname,
-                    cemail,
-                    {
-                        "subject": f"Your AR VISION Eye Care Invoice – {inv_no}",
-                        "headline": f"AR VISION Eye Care Invoice {inv_no}",
-                        "body_html": (
-                            f"<p>Hello {_html.escape(cname)},</p>"
-                            f"<p>Thank you for choosing AR VISION Eye Care. Your optical purchase invoice has been generated successfully.</p>"
-                            f"<p><strong>Invoice Number:</strong> {inv_no} | <strong>Date:</strong> {inv_date} | "
-                            f"<strong>Total:</strong> ₹{total_amt:,} | <strong>Paid:</strong> ₹{paid_amt:,} | <strong>Balance Due:</strong> ₹{bal_amt:,}</p>"
-                            + body_html
-                        ),
-                        "email_class": "transactional",
-                    },
-                    attachments=[{
-                        "filename": f"{inv_no}.pdf",
-                        "data_base64": base64.b64encode(pdf_bytes).decode("ascii"),
-                        "content_type": "application/pdf",
-                    }],
+            inv_data_uri = "data:application/pdf;base64," + pdf_b64_raw
+            r_doc = whatsapp_automation.send_whatsapp_document(
+                jconn,
+                wa_phone,
+                inv_data_uri,
+                pdf_filename,
+                caption=f"AR VISION Eye Care — Invoice {inv_no} (₹{total_amt:,})",
+                event_type="billing_invoice_pdf",
+                async_send=False,
+            )
+            now_t = now_iso()
+            if r_doc.get("ok"):
+                mid = str(r_doc.get("message_id") or r_doc.get("log_id") or "")
+                jconn.execute(
+                    "UPDATE billing_delivery_jobs SET status='Sent', provider_message_id=?, attempt_count=attempt_count+1, error_message='', last_attempt_at=?, succeeded_at=? WHERE id=?",
+                    (mid, now_t, now_t, job["id"]),
                 )
-                if em_res and em_res.get("ok"):
-                    em_status, em_err = "Sent", ""
-                else:
-                    em_status = "Failed"
-                    em_err = str((em_res or {}).get("error") or "Email dispatch failed")
-            except Exception as ex:
-                em_status, em_err = "Failed", str(ex)[:180]
+                jconn.commit()
+                return {"status": "Sent", "error": "", "message_id": mid}
+            err = str(r_doc.get("error") or r_doc.get("status") or "WhatsApp document delivery failed")[:280]
+            jconn.execute(
+                "UPDATE billing_delivery_jobs SET status='Failed', attempt_count=attempt_count+1, error_message=?, last_attempt_at=? WHERE id=?",
+                (err, now_t, job["id"]),
+            )
+            jconn.commit()
+            return {"status": "Failed", "error": err, "message_id": ""}
+        except Exception as ex:
+            err = str(ex)[:280]
+            try:
+                jconn.execute(
+                    "UPDATE billing_delivery_jobs SET status='Failed', attempt_count=attempt_count+1, error_message=?, last_attempt_at=? WHERE idempotency_key=?",
+                    (err, now_iso(), f"{inv_no}:whatsapp"),
+                )
+                jconn.commit()
+            except Exception:
+                pass
+            return {"status": "Failed", "error": err, "message_id": ""}
+        finally:
+            jconn.close()
+
+    def _run_email():
+        jconn = cms_backend.get_db()
+        try:
+            job = dict(jconn.execute("SELECT * FROM billing_delivery_jobs WHERE idempotency_key=?", (f"{inv_no}:email",)).fetchone())
+            if job["status"] == "Sent" and not force:
+                return {"status": "Sent", "error": "", "message_id": job["provider_message_id"]}
+            if not cemail or "@" not in cemail:
+                jconn.execute(
+                    "UPDATE billing_delivery_jobs SET status='Failed', attempt_count=attempt_count+1, error_message=?, last_attempt_at=? WHERE id=?",
+                    ("Customer email address missing or invalid", now_iso(), job["id"]),
+                )
+                jconn.commit()
+                return {"status": "Failed", "error": "Customer email address missing or invalid", "message_id": ""}
+
+            body_html = render_invoice_html(inv_row, standalone=False)
+            em_res = email_marketing.dispatch_single_email(
+                jconn,
+                cname,
+                cemail,
+                {
+                    "subject": f"AR VISION Eye Care – Your Invoice {inv_no}",
+                    "headline": f"AR VISION Eye Care Invoice {inv_no}",
+                    "body_html": (
+                        f"<p>Hello {_html.escape(cname)},</p>"
+                        f"<p>Thank you for choosing AR VISION Eye Care.</p>"
+                        f"<p>Your invoice has been generated successfully.</p>"
+                        f"<p><strong>Invoice Number:</strong> {inv_no}<br/>"
+                        f"<strong>Invoice Date:</strong> {inv_date}<br/>"
+                        f"<strong>Total Amount:</strong> ₹{total_amt:,}<br/>"
+                        f"<strong>Amount Paid:</strong> ₹{paid_amt:,}<br/>"
+                        f"<strong>Balance Due:</strong> ₹{bal_amt:,}</p>"
+                        f"<p>Please find your invoice PDF attached to this email. You can open the attached PDF to view or download your complete invoice.</p>"
+                        + body_html
+                    ),
+                    "email_class": "transactional",
+                },
+                attachments=[{
+                    "filename": pdf_filename,
+                    "data_base64": pdf_b64_raw,
+                    "content_type": "application/pdf",
+                }],
+            )
+            now_t = now_iso()
+            if em_res and em_res.get("ok"):
+                mid = str(em_res.get("tracking_token") or em_res.get("id") or "")
+                jconn.execute(
+                    "UPDATE billing_delivery_jobs SET status='Sent', provider_message_id=?, attempt_count=attempt_count+1, error_message='', last_attempt_at=?, succeeded_at=? WHERE id=?",
+                    (mid, now_t, now_t, job["id"]),
+                )
+                jconn.commit()
+                return {"status": "Sent", "error": "", "message_id": mid}
+            err = str((em_res or {}).get("error") or "Email dispatch failed")[:280]
+            jconn.execute(
+                "UPDATE billing_delivery_jobs SET status='Failed', attempt_count=attempt_count+1, error_message=?, last_attempt_at=? WHERE id=?",
+                (err, now_t, job["id"]),
+            )
+            jconn.commit()
+            return {"status": "Failed", "error": err, "message_id": ""}
+        except Exception as ex:
+            err = str(ex)[:280]
+            try:
+                jconn.execute(
+                    "UPDATE billing_delivery_jobs SET status='Failed', attempt_count=attempt_count+1, error_message=?, last_attempt_at=? WHERE idempotency_key=?",
+                    (err, now_iso(), f"{inv_no}:email"),
+                )
+                jconn.commit()
+            except Exception:
+                pass
+            return {"status": "Failed", "error": err, "message_id": ""}
+        finally:
+            jconn.close()
+
+    wa_out = {"status": inv_row.get("whatsapp_status") or "Pending", "error": inv_row.get("whatsapp_error") or "", "message_id": ""}
+    em_out = {"status": inv_row.get("email_status") or "Pending", "error": inv_row.get("email_error") or "", "message_id": ""}
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_wa = pool.submit(_run_whatsapp) if "whatsapp" in channels else None
+        f_em = pool.submit(_run_email) if "email" in channels else None
+        if f_wa:
+            wa_out = f_wa.result()
+        if f_em:
+            em_out = f_em.result()
 
     conn.execute(
         "UPDATE billing_invoices SET whatsapp_status=?, whatsapp_error=?, email_status=?, email_error=?, updated_at=? WHERE invoice_number=?",
-        (wa_status, wa_err, em_status, em_err, now_iso(), inv_no),
+        (wa_out["status"], wa_out["error"], em_out["status"], em_out["error"], now_iso(), inv_no),
     )
     conn.commit()
-    return {"whatsapp_status": wa_status, "whatsapp_error": wa_err, "email_status": em_status, "email_error": em_err}
+    return {
+        "whatsapp_status": wa_out["status"],
+        "whatsapp_error": wa_out["error"],
+        "whatsapp_message_id": wa_out.get("message_id", ""),
+        "email_status": em_out["status"],
+        "email_error": em_out["error"],
+        "email_message_id": em_out.get("message_id", ""),
+        "pdf_saved": True,
+        "pdf_filename": pdf_filename,
+    }
