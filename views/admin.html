@@ -894,7 +894,7 @@
           </div>
 
           <div id="ord-cloud-sync-warn" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:8px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:12.5px;line-height:1.5;">
-            <strong>⚠️ Serverless Ephemeral Storage Active:</strong> On Vercel, each serverless container has its own temporary <code>/tmp/cms.db</code>. To sync every live customer order across all containers and redeploys, add <code>KV_REST_API_URL</code> &amp; <code>KV_REST_API_TOKEN</code> (Upstash Redis / Vercel KV) in your Vercel Project Environment Variables and redeploy.
+            <strong>⚠️ Serverless Ephemeral Storage Active:</strong> On Vercel, each serverless container has its own temporary <code>/tmp/cms.db</code>. To sync every live customer order across all containers and redeploys, add <code>SUPABASE_SERVICE_ROLE_KEY</code> (with <code>supabase_orders_schema.sql</code>) or <code>KV_REST_API_URL</code> + <code>KV_REST_API_TOKEN</code> in Vercel Environment Variables and redeploy.
           </div>
 
           <div id="ord-kpi-summary" class="kpi-grid" style="margin-bottom:14px;">
@@ -905,6 +905,8 @@
             <div class="kpi-card"><div class="kpi-label">Cancelled / Returned</div><div class="kpi-value" id="ord-sum-cancelled" style="color:#dc2626;">0</div></div>
             <div class="kpi-card"><div class="kpi-label">Total Order Value</div><div class="kpi-value" id="ord-sum-revenue" style="color:var(--adm-gold);">₹0</div></div>
           </div>
+
+          <div id="ord-realtime-latest" class="card" style="display:none;margin-bottom:14px;border-left:4px solid var(--adm-teal);padding:14px 16px;"></div>
 
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="ord-status-pills">
             <button type="button" class="btn btn-gold btn-sm" onclick="setOrderStatusFilter('ALL', this)">All</button>
@@ -6078,6 +6080,43 @@
         document.getElementById("ord-sum-delivered").textContent = delv;
         document.getElementById("ord-sum-cancelled").textContent = canc;
         document.getElementById("ord-sum-revenue").textContent = "₹" + Math.round(rev).toLocaleString("en-IN");
+      }
+
+      const latestBox = document.getElementById("ord-realtime-latest");
+      if (latestBox) {
+        const lo = allOrds[0];
+        if (!lo) {
+          latestBox.style.display = "none";
+        } else {
+          let lItems = [];
+          try { lItems = JSON.parse(lo.items_json || "[]"); } catch (e) {}
+          const lItemsHtml = lItems.map((it) => {
+            const cust = it.customization || {};
+            const lensTxt = cust.lens_type_name || it.lensType || it.lens_label || "";
+            const rx = cust.prescription || {};
+            const rxTxt = rx.mode === "manual" && rx.od && rx.os
+              ? ` • OD(${rx.od.sph||0}/${rx.od.cyl||0}) OS(${rx.os.sph||0}/${rx.os.cyl||0}) PD:${rx.pd||'-'}`
+              : "";
+            return `• <strong>${it.name || 'Eyewear'}</strong> ×${it.qty || 1} (₹${Number(it.price || 0).toLocaleString()})${lensTxt ? ` — <span style="color:var(--adm-muted);">${lensTxt}${rxTxt}</span>` : ''}`;
+          }).join("<br/>") || "Standard Order";
+          latestBox.style.display = "block";
+          latestBox.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div style="font-size:13px;font-weight:700;">⚡ Latest Real-Time Order: <span style="color:var(--adm-gold);">${lo.order_number}</span> <span class="badge badge-info" style="margin-left:6px;">${lo.status || 'Pending'}</span> <span style="font-size:11.5px;color:var(--adm-muted);font-weight:400;margin-left:6px;">${lo.created_at || ''}</span></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="openOrderDetailsModal(${lo.id})">👁️ Full Summary</button>
+                <button class="btn btn-primary btn-sm" onclick="confirmAndNotifyOrder(${lo.id})">✓ Confirm &amp; Send</button>
+                <button class="btn btn-danger btn-sm" onclick="cancelOrderWithReason(${lo.id}, '${String(lo.order_number || '').replace(/'/g, '')}')">✕ Cancel</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;font-size:12.5px;">
+              <div><strong style="color:var(--adm-muted);font-size:11px;">CUSTOMER</strong><br/><strong>${lo.customer_name || '-'}</strong><br/>📞 ${lo.phone || '-'}${lo.whatsapp_number && lo.whatsapp_number !== lo.phone ? ` • WA: ${lo.whatsapp_number}` : ''}${lo.customer_email ? `<br/>✉️ ${lo.customer_email}` : ''}</div>
+              <div><strong style="color:var(--adm-muted);font-size:11px;">DELIVERY ADDRESS</strong><br/>${lo.address || '-'}<br/>${lo.city || ''} ${lo.pincode ? '- ' + lo.pincode : ''}</div>
+              <div><strong style="color:var(--adm-muted);font-size:11px;">ORDERED PRODUCTS</strong><br/>${lItemsHtml}</div>
+              <div><strong style="color:var(--adm-muted);font-size:11px;">AMOUNT &amp; PAYMENT</strong><br/><strong style="font-size:15px;color:var(--adm-gold);">₹${Number(lo.total_amount || 0).toLocaleString()}</strong> <span class="badge badge-info">${(lo.payment_method || 'UPI').toUpperCase()}</span> <span class="badge ${String(lo.payment_status || '').toLowerCase().includes('paid') ? 'badge-success' : 'badge-gold'}">${lo.payment_status || 'Pending'}</span><div style="font-size:11px;color:var(--adm-muted);margin-top:2px;">Subtotal: ₹${Number(lo.subtotal || 0).toLocaleString()} | Discount: -₹${Number(lo.discount || 0).toLocaleString()}</div></div>
+            </div>
+          `;
+        }
       }
 
       const q = (document.getElementById("orders-search")?.value || "").trim().toLowerCase();
