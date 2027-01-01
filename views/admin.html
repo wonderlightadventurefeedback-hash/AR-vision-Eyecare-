@@ -6102,10 +6102,14 @@
           ? items.map((it) => {
               const cust = it.customization || {};
               const lensTxt = cust.lens_type_name || it.lensType || it.lens_label || "";
+              const rx = cust.prescription || {};
+              const rxTxt = rx.mode === "manual" && rx.od && rx.os
+                ? `OD(${rx.od.sph||0}/${rx.od.cyl||0}) OS(${rx.os.sph||0}/${rx.os.cyl||0}) PD:${rx.pd||'-'}`
+                : "";
               const imgUrl = it.image || "/public/images/ar-vision-logo.png";
               return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:12px;">
                 <img src="${imgUrl}" style="width:28px;height:22px;object-fit:contain;border-radius:4px;background:#fff;border:1px solid var(--adm-border);" />
-                <div><strong>${it.name || 'Eyewear'}</strong> (×${it.qty || 1}) — ₹${Number(it.price || 0).toLocaleString()}${lensTxt ? `<div style="font-size:11px;color:var(--adm-muted);">${lensTxt}</div>` : ''}</div>
+                <div><strong>${it.name || 'Eyewear'}</strong> (×${it.qty || 1}) — ₹${Number(it.price || 0).toLocaleString()}${lensTxt ? `<div style="font-size:11px;color:var(--adm-muted);">${lensTxt}${rxTxt ? ' • ' + rxTxt : ''}</div>` : ''}</div>
               </div>`;
             }).join("")
           : '<span style="color:var(--adm-muted);font-size:12px;">Standard Order</span>';
@@ -6607,7 +6611,10 @@
           }
           if (_lastOrdersCount >= 0 && ords.orders.length > _lastOrdersCount) {
             needExtraRefresh = true;
-            if (notifyOnChange) {
+            const newestOrd = ords.orders[0];
+            if (notifyOnChange && newestOrd) {
+              toast(`📦 New Order #${newestOrd.order_number} from ${newestOrd.customer_name} (₹${Number(newestOrd.total_amount || 0).toLocaleString()})!`);
+            } else if (notifyOnChange) {
               toast("📦 New order received — Product stock updated in real time!");
             }
           }
