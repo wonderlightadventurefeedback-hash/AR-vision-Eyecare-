@@ -7,8 +7,7 @@
     "tab-orders": ["orders.view", "shipping.manage", "finance.view"],
     "tab-appointments": ["customers.view", "support.manage", "catalog.manage"],
     "tab-customer-intel": ["customers.view", "crm.view"],
-    "tab-users": ["customers.view", "customers.manage", "users.manage"],
-    "tab-employees": ["__super_admin__"],
+    "tab-users": ["__super_admin__"],
     "tab-finance": ["finance.view", "payments.view"],
     "tab-shipping": ["shipping.view", "shipping.manage"],
     "tab-support": ["crm.view", "support.manage"],
@@ -52,6 +51,8 @@
   }
 
   function getCurrentAdmin() {
+    if (window.__ARV_ADMIN_USER__) return window.__ARV_ADMIN_USER__;
+    if (typeof STATE !== "undefined" && STATE && STATE.admin) return STATE.admin;
     try {
       return JSON.parse(localStorage.getItem("ar_admin_user") || "null");
     } catch {
@@ -175,19 +176,28 @@
   let _rbacData = { users: [], roles: [], modules: [], logs: [] };
 
   async function loadRbacCenter() {
-    const panel = document.getElementById("rbac-center-panel") || document.getElementById("tab-employees") || document.getElementById("tab-users");
+    const panel = document.getElementById("tab-users");
     if (!panel) return;
-    const admin = getCurrentAdmin();
-    if (!admin || admin.role !== "Super Admin") {
+    let admin = getCurrentAdmin();
+    if (admin && admin.role && admin.role !== "Super Admin") {
       panel.innerHTML = `<div class="card" style="padding:32px;text-align:center;"><h3>403 — Access Restricted</h3><p>Only the primary Super Admin can manage staff accounts and permissions.</p></div>`;
       return;
     }
 
-    const [uRes, aRes] = await Promise.all([
-      fetch("/api/admin/users", { headers: authHeaders() }).then((r) => r.json()).catch(() => ({})),
-      fetch("/api/admin/rbac/audit", { headers: authHeaders() }).then((r) => r.json()).catch(() => ({})),
+    const [uResp, aResp] = await Promise.all([
+      fetch("/api/admin/users", { headers: authHeaders(), cache: "no-store" }),
+      fetch("/api/admin/rbac/audit", { headers: authHeaders(), cache: "no-store" }),
     ]);
-    if (!uRes.ok) return;
+    if (uResp.status === 403) {
+      panel.innerHTML = `<div class="card" style="padding:32px;text-align:center;"><h3>403 — Access Restricted</h3><p>Only the primary Super Admin can manage staff accounts and permissions.</p></div>`;
+      return;
+    }
+    const uRes = await uResp.json().catch(() => ({}));
+    const aRes = await aResp.json().catch(() => ({}));
+    if (!uRes.ok) {
+      panel.innerHTML = `<div class="card" style="padding:32px;text-align:center;"><h3>Unable to Load Employee Management</h3><p>${esc(uRes.error || "Please refresh or sign in again.")}</p></div>`;
+      return;
+    }
     _rbacData.users = uRes.users || [];
     _rbacData.roles = uRes.roles || [];
     _rbacData.modules = uRes.modules || [];
@@ -550,15 +560,14 @@
     enhanceLoginScreen();
     enforceSidebarVisibility();
     setInterval(enforceSidebarVisibility, 1200);
-    const empNav = document.querySelector('.sidebar-nav .nav-btn[data-tab="tab-employees"]');
-    if (empNav) {
-      empNav.addEventListener("click", () => setTimeout(loadRbacCenter, 50));
-    }
     const usersNav = document.querySelector('.sidebar-nav .nav-btn[data-tab="tab-users"]');
     if (usersNav) {
       usersNav.addEventListener("click", () => setTimeout(loadRbacCenter, 80));
     }
   }
+
+  window.initRbacAdmin = initRbacAdmin;
+  window.loadRbacCenter = loadRbacCenter;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initRbacAdmin);

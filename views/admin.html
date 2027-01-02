@@ -636,7 +636,6 @@
         <button class="nav-btn" data-tab="tab-appointments"><span class="nav-icon">📅</span><span class="nav-label">Eye Test Calendar</span></button>
         <button class="nav-btn" data-tab="tab-customer-intel"><span class="nav-icon">📊</span><span class="nav-label">Customer Analytics</span></button>
         <button class="nav-btn" data-tab="tab-users"><span class="nav-icon">👥</span><span class="nav-label">Customers &amp; Team</span></button>
-        <button class="nav-btn" data-tab="tab-employees"><span class="nav-icon">🧑‍💼</span><span class="nav-label">Add Employee &amp; RBAC</span></button>
 
         <div class="sb-group-label">COMMERCE &amp; ERP</div>
         <button class="nav-btn" data-tab="tab-finance"><span class="nav-icon">💰</span><span class="nav-label">Finance &amp; GST</span></button>
@@ -1568,10 +1567,6 @@
         <!-- ==================================================================
              TAB 8: USERS, STAFF, ROLES & REGISTERED WEBSITE CUSTOMERS
              ================================================================== -->
-        <section class="tab-pane" id="tab-employees">
-          <div id="rbac-center-panel"></div>
-        </section>
-
         <section class="tab-pane" id="tab-users">
           <div class="section-header">
             <div>
@@ -4628,6 +4623,9 @@
         }
         localStorage.setItem(TOKEN_KEY, res.token);
         STATE.admin = res.admin;
+        window.__ARV_ADMIN_USER__ = res.admin;
+        try { localStorage.setItem("ar_admin_user", JSON.stringify(res.admin)); } catch {}
+        if (window.initRbacAdmin) window.initRbacAdmin();
         showAppShell();
         toast(`Welcome, ${res.admin.full_name} (${res.admin.role})`);
         await refreshAllData();
@@ -4717,6 +4715,9 @@
         if (ov.ok) {
           STATE.overview = ov;
           STATE.admin = ov.admin;
+          window.__ARV_ADMIN_USER__ = ov.admin;
+          try { localStorage.setItem("ar_admin_user", JSON.stringify(ov.admin)); } catch {}
+          if (window.initRbacAdmin) window.initRbacAdmin();
           document.getElementById("sb-admin-name").textContent = ov.admin.full_name;
           document.getElementById("sb-admin-role").textContent = ov.admin.role;
           renderDashboard(ov);
