@@ -195,35 +195,60 @@
     renderRbacCenter(panel);
   }
 
+  let _empStatusFilter = "all";
+  let _empSearch = "";
+
   function renderRbacCenter(panel) {
+    const filteredUsers = _rbacData.users.filter((u) => {
+      const st = u.status || "active";
+      if (_empStatusFilter === "pending" && st !== "pending_invitation") return false;
+      if (_empStatusFilter === "active" && st !== "active") return false;
+      if (_empStatusFilter === "suspended" && st !== "suspended" && st !== "inactive") return false;
+      if (_empSearch) {
+        const q = _empSearch.toLowerCase();
+        const hay = `${u.employee_code || ""} ${u.full_name || ""} ${u.email || ""} ${u.username || ""} ${u.department || ""} ${u.designation || ""} ${u.role || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
     panel.innerHTML = `
       <div class="card" style="padding:22px;margin-bottom:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
           <div>
-            <h2 style="margin:0 0 4px;font-size:20px;">Staff Management &amp; Access Control (RBAC)</h2>
-            <p style="margin:0;color:#64748b;font-size:13px;">Create individual staff accounts, assign custom roles &amp; module permissions, suspend accounts, or audit activity.</p>
+            <h2 style="margin:0 0 4px;font-size:20px;">Employee &amp; Sub-Admin Management</h2>
+            <p style="margin:0;color:#64748b;font-size:13px;">Create individual employee accounts, assign departments, custom roles &amp; section-wise permissions, send official email invitations, or audit activity.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-outline" id="rbac-open-roles-btn">🛡️ Manage Custom Roles</button>
-            <button type="button" class="btn btn-gold" id="rbac-add-staff-btn">+ Add New Staff</button>
+            <button type="button" class="btn btn-gold" id="rbac-add-staff-btn">+ Add New Employee</button>
           </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn ${_empStatusFilter === "all" ? "btn-gold" : "btn-outline"}" style="padding:5px 12px;font-size:12px;" data-emp-flt="all">All Employees (${_rbacData.users.length})</button>
+            <button type="button" class="btn ${_empStatusFilter === "pending" ? "btn-gold" : "btn-outline"}" style="padding:5px 12px;font-size:12px;" data-emp-flt="pending">Pending Invitations</button>
+            <button type="button" class="btn ${_empStatusFilter === "active" ? "btn-gold" : "btn-outline"}" style="padding:5px 12px;font-size:12px;" data-emp-flt="active">Active</button>
+            <button type="button" class="btn ${_empStatusFilter === "suspended" ? "btn-gold" : "btn-outline"}" style="padding:5px 12px;font-size:12px;" data-emp-flt="suspended">Suspended / Inactive</button>
+          </div>
+          <input type="search" id="rbac-emp-search" class="form-control" style="max-width:240px;" placeholder="Search employee, email, dept..." value="${esc(_empSearch)}" />
         </div>
         <div style="overflow-x:auto;">
           <table class="data-table" style="width:100%;border-collapse:collapse;">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Staff Member</th>
+                <th>Employee ID</th>
+                <th>Employee Name &amp; Email</th>
                 <th>Department / Designation</th>
                 <th>Role</th>
                 <th>Permissions</th>
-                <th>Status</th>
+                <th>Account Status</th>
+                <th>Invitation</th>
                 <th>Last Login</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              ${_rbacData.users
+              ${filteredUsers
                 .map((u) => {
                   let pCount = 0;
                   try {
@@ -232,9 +257,12 @@
                   const st = u.status || "active";
                   const stBg = st === "active" ? "#DCFCE7" : st === "pending_invitation" ? "#FEF3C7" : "#FEE2E2";
                   const stCol = st === "active" ? "#166534" : st === "pending_invitation" ? "#92400E" : "#991B1B";
+                  const invSt = u.invite_status || (st === "active" ? "activated" : "pending");
+                  const invBg = invSt === "sent" || invSt === "activated" ? "#ECFDF5" : invSt === "failed" ? "#FEF2F2" : "#F1F5F9";
+                  const invCol = invSt === "sent" || invSt === "activated" ? "#065F46" : invSt === "failed" ? "#B91C1C" : "#475569";
                   return `
                   <tr>
-                    <td>#${u.id}</td>
+                    <td><code>${esc(u.employee_code || ("ARV-EMP-" + String(u.id).padStart(4, "0")))}</code></td>
                     <td>
                       <strong>${esc(u.full_name || u.username)}</strong>
                       ${u.is_primary_owner ? '<span style="background:#131A26;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;margin-left:4px;">OWNER</span>' : ""}
@@ -244,11 +272,13 @@
                     <td><strong>${esc(u.role)}</strong></td>
                     <td>${u.role === "Super Admin" ? "Full Access" : `${pCount} perms`}</td>
                     <td><span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:${stBg};color:${stCol};">${esc(st)}</span></td>
+                    <td><span style="padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;background:${invBg};color:${invCol};" title="${esc(u.invite_error || u.invite_sent_at || "")}">${esc(invSt)}</span></td>
                     <td style="font-size:12px;">${esc(u.last_login || "Never")}</td>
                     <td>
                       <div style="display:flex;gap:4px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11.5px;" data-edit-staff="${u.id}">Edit / Perms</button>
                         ${!u.is_primary_owner ? `
+                          ${st === "pending_invitation" || invSt === "failed" ? `<button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11.5px;" data-resend-staff="${u.id}">Resend Invite</button>` : ""}
                           <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11.5px;" data-toggle-staff="${u.id}" data-cur-st="${esc(st)}">${st === "active" ? "Suspend" : "Activate"}</button>
                           <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11.5px;" data-revoke-staff="${u.id}">Revoke</button>
                           <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11.5px;color:#dc2626;" data-del-staff="${u.id}">Delete</button>
@@ -257,7 +287,7 @@
                     </td>
                   </tr>`;
                 })
-                .join("")}
+                .join("") || '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:18px;">No matching employees found</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -292,6 +322,22 @@
 
     panel.querySelector("#rbac-add-staff-btn").onclick = () => openStaffModal(null);
     panel.querySelector("#rbac-open-roles-btn").onclick = openRolesModal;
+    panel.querySelectorAll("[data-emp-flt]").forEach((b) => {
+      b.onclick = () => { _empStatusFilter = b.getAttribute("data-emp-flt"); renderRbacCenter(panel); };
+    });
+    const srchEl = panel.querySelector("#rbac-emp-search");
+    if (srchEl) {
+      srchEl.oninput = (e) => { _empSearch = e.target.value; renderRbacCenter(panel); };
+    }
+    panel.querySelectorAll("[data-resend-staff]").forEach((b) => {
+      b.onclick = async () => {
+        const uid = Number(b.getAttribute("data-resend-staff"));
+        const res = await fetch("/api/admin/rbac/staff-status", { method: "POST", headers: authHeaders(), body: JSON.stringify({ id: uid, action: "resend_invite" }) });
+        const d = await res.json();
+        alert(d.invite_sent ? "Invitation email sent successfully!" : ("Invite link generated, but email failed: " + (d.invite_error || "Check email settings")));
+        loadRbacCenter();
+      };
+    });
     panel.querySelectorAll("[data-edit-staff]").forEach((b) => {
       b.onclick = () => openStaffModal(_rbacData.users.find((x) => x.id === Number(b.getAttribute("data-edit-staff"))));
     });
@@ -371,30 +417,38 @@
     wrap.innerHTML = `
       <div style="background:#fff;border-radius:16px;max-width:860px;width:100%;max-height:92vh;overflow-y:auto;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.28);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h3 style="margin:0;">${isEdit ? "Edit Staff &amp; Permissions" : "Add New Staff Administrator"}</h3>
+          <h3 style="margin:0;">${isEdit ? "Edit Employee &amp; Permissions" : "Add New Employee / Sub-Admin"}</h3>
           <button type="button" id="rbac-st-close" style="background:none;border:0;font-size:22px;cursor:pointer;">&times;</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px;">
-          <input id="rbac-st-name" class="form-control" placeholder="Full Name *" value="${esc(staff?.full_name || "")}" />
-          <input id="rbac-st-email" class="form-control" placeholder="Unique Email Address *" value="${esc(staff?.email || "")}" />
-          <input id="rbac-st-user" class="form-control" placeholder="Username *" value="${esc(staff?.username || "")}" />
-          <input id="rbac-st-dept" class="form-control" placeholder="Department (e.g. Sales, Optical)" value="${esc(staff?.department || "Operations")}" />
-          <input id="rbac-st-desig" class="form-control" placeholder="Job Designation" value="${esc(staff?.designation || "Staff Admin")}" />
-          <input id="rbac-st-phone" class="form-control" placeholder="Phone (Optional)" value="${esc(staff?.phone || "")}" />
+          <input id="rbac-st-code" class="form-control" disabled value="${esc(staff?.employee_code || "Auto-generated (ARV-EMP-XXXX)")}" title="Employee ID" />
+          <input id="rbac-st-name" class="form-control" placeholder="Employee Full Name *" value="${esc(staff?.full_name || "")}" />
+          <input id="rbac-st-email" class="form-control" placeholder="Employee Email Address *" value="${esc(staff?.email || "")}" />
+          <input id="rbac-st-user" class="form-control" placeholder="Login Username (defaults to email)" value="${esc(staff?.username || "")}" />
+          <input id="rbac-st-dept" list="rbac-dept-list" class="form-control" placeholder="Department *" value="${esc(staff?.department || "Product Management")}" />
+          <datalist id="rbac-dept-list">
+            <option value="Product Management"></option><option value="Inventory Management"></option><option value="Order Management"></option><option value="Optical Department"></option><option value="Billing Department"></option><option value="CRM Department"></option><option value="Customer Support"></option><option value="Marketing Department"></option><option value="Accounts Department"></option><option value="Shipping Department"></option><option value="Website Management"></option>
+          </datalist>
+          <input id="rbac-st-desig" list="rbac-desig-list" class="form-control" placeholder="Designation *" value="${esc(staff?.designation || "Product Manager")}" />
+          <datalist id="rbac-desig-list">
+            <option value="Product Manager"></option><option value="Product Upload Executive"></option><option value="Inventory Manager"></option><option value="Billing Executive"></option><option value="Optical Specialist"></option><option value="CRM Executive"></option><option value="Customer Support Executive"></option><option value="Marketing Executive"></option><option value="Order Processing Executive"></option><option value="Accounts Executive"></option>
+          </datalist>
+          <input id="rbac-st-phone" class="form-control" placeholder="Mobile Number" value="${esc(staff?.phone || "")}" />
+          <input id="rbac-st-jdate" type="date" class="form-control" value="${esc(staff?.joining_date || new Date().toISOString().slice(0, 10))}" title="Joining Date" />
           <select id="rbac-st-role" class="form-control" ${staff?.is_primary_owner ? "disabled" : ""}>
             ${staff?.role === "Super Admin" ? '<option value="Super Admin" selected>Super Admin</option>' : ""}
             ${_rbacData.roles.map((r) => `<option value="${esc(r.name)}" ${staff?.role === r.name ? "selected" : ""}>${esc(r.name)}</option>`).join("")}
           </select>
-          <input id="rbac-st-pass" type="password" class="form-control" placeholder="${isEdit ? "New Password (leave blank to keep)" : "Password (blank = send invite email)"}" />
+          <input id="rbac-st-pass" type="password" class="form-control" placeholder="${isEdit ? "New Password (leave blank to keep)" : "Leave blank to email secure invite link"}" />
         </div>
         <div style="margin-bottom:12px;">
-          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Module &amp; Action Permission Matrix</div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Section &amp; Action Permission Matrix</div>
           ${buildMatrixHtml(initPerms)}
         </div>
         <div id="rbac-st-msg" style="font-size:12.5px;margin-bottom:10px;"></div>
         <div style="display:flex;justify-content:flex-end;gap:10px;">
           <button type="button" class="btn btn-outline" id="rbac-st-cancel">Cancel</button>
-          <button type="button" class="btn btn-gold" id="rbac-st-save">${isEdit ? "Save Staff &amp; Permissions" : "Create Staff / Send Invite"}</button>
+          <button type="button" class="btn btn-gold" id="rbac-st-save">${isEdit ? "Save Employee &amp; Permissions" : "Save Employee &amp; Send Invitation"}</button>
         </div>
       </div>
     `;
@@ -425,6 +479,7 @@
           department: wrap.querySelector("#rbac-st-dept").value.trim(),
           designation: wrap.querySelector("#rbac-st-desig").value.trim(),
           phone: wrap.querySelector("#rbac-st-phone").value.trim(),
+          joining_date: wrap.querySelector("#rbac-st-jdate").value,
           role: wrap.querySelector("#rbac-st-role").value,
           password: wrap.querySelector("#rbac-st-pass").value,
           permissions: perms,

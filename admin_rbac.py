@@ -21,8 +21,10 @@ ADMIN_MODULES = [
     {"key": "payments", "label": "Payment Management", "actions": ["view", "approve", "export"], "legacy": ["finance.view", "finance.manage"]},
     {"key": "shipping", "label": "Shipping Management", "actions": ["view", "edit", "settings"], "legacy": ["shipping.manage"]},
     {"key": "notifications", "label": "Notification & WhatsApp", "actions": ["view", "create", "settings"], "legacy": ["support.manage", "settings.manage"]},
+    {"key": "whatsapp_crm", "label": "WhatsApp CRM & Session", "actions": ["view", "edit", "settings"], "legacy": ["support.manage", "settings.manage"]},
     {"key": "email", "label": "Email Automation", "actions": ["view", "create", "edit", "publish"], "legacy": ["email.manage", "email.send"]},
     {"key": "analytics", "label": "Reports & Analytics", "actions": ["view", "export"], "legacy": ["analytics.view"]},
+    {"key": "seo_content", "label": "Website Content & SEO", "actions": ["view", "edit", "publish"], "legacy": ["cms.edit", "cms.publish"]},
     {"key": "billing_desk", "label": "Optical Billing Desk & POS", "actions": ["view", "create", "search_products", "edit_customer", "enter_rx", "view_rx", "edit_pricing", "apply_discount", "collect_payment", "complete", "download", "print", "resend_whatsapp", "resend_email", "history", "cancel", "refund", "manage_template"], "legacy": ["orders.view", "finance.view"]},
     {"key": "settings", "label": "Website Settings (Restricted)", "actions": ["view", "edit", "settings"], "legacy": ["settings.manage"]},
 ]
@@ -107,12 +109,18 @@ def ensure_rbac_schema(conn):
     cur = conn.cursor()
     cols = {r[1] for r in cur.execute("PRAGMA table_info(admins)").fetchall()}
     add_cols = [
+        ("employee_code", "TEXT NOT NULL DEFAULT ''"),
+        ("joining_date", "TEXT NOT NULL DEFAULT ''"),
         ("department", "TEXT NOT NULL DEFAULT 'General'"),
         ("designation", "TEXT NOT NULL DEFAULT 'Administrator'"),
         ("phone", "TEXT NOT NULL DEFAULT ''"),
         ("avatar_url", "TEXT NOT NULL DEFAULT ''"),
         ("invite_token", "TEXT NOT NULL DEFAULT ''"),
         ("invite_expires_at", "REAL NOT NULL DEFAULT 0"),
+        ("invite_status", "TEXT NOT NULL DEFAULT ''"),
+        ("invite_sent_at", "TEXT NOT NULL DEFAULT ''"),
+        ("invite_message_id", "TEXT NOT NULL DEFAULT ''"),
+        ("invite_error", "TEXT NOT NULL DEFAULT ''"),
         ("reset_token", "TEXT NOT NULL DEFAULT ''"),
         ("reset_expires_at", "REAL NOT NULL DEFAULT 0"),
         ("is_primary_owner", "INTEGER NOT NULL DEFAULT 0"),
@@ -120,6 +128,10 @@ def ensure_rbac_schema(conn):
     for cname, cdef in add_cols:
         if cname not in cols:
             cur.execute(f"ALTER TABLE admins ADD COLUMN {cname} {cdef}")
+
+    for row in cur.execute("SELECT id, employee_code FROM admins").fetchall():
+        if not row[1]:
+            cur.execute("UPDATE admins SET employee_code=? WHERE id=?", (f"ARV-EMP-{int(row[0]):04d}", row[0]))
 
     # Ensure primary Super Admin is marked as is_primary_owner=1
     owner = cur.execute("SELECT id FROM admins WHERE is_primary_owner=1 LIMIT 1").fetchone()

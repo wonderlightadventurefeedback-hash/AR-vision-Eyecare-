@@ -3449,11 +3449,63 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
         if clean_path == "api/admin/users" and method == "GET":
             if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "users.manage")):
                 return send_json(403, {"ok": False, "error": "Forbidden: Super Admin access required"})
-            users = [dict(r) for r in conn.execute("SELECT id, username, email, full_name, department, designation, phone, avatar_url, role, permissions_json, two_fa_enabled, status, is_primary_owner, last_login, created_at FROM admins ORDER BY id ASC").fetchall()]
+            users = [dict(r) for r in conn.execute("SELECT id, employee_code, joining_date, username, email, full_name, department, designation, phone, avatar_url, role, permissions_json, two_fa_enabled, status, invite_status, invite_sent_at, invite_message_id, invite_error, invite_expires_at, is_primary_owner, last_login, created_at FROM admins ORDER BY id ASC").fetchall()]
             roles_rows = [dict(r) for r in conn.execute("SELECT id, name, description, permissions_json, is_system FROM admin_roles ORDER BY id ASC").fetchall()]
             role_templates = {r["name"]: json.loads(r["permissions_json"] or "[]") for r in roles_rows}
             role_templates["Super Admin"] = ROLE_PERMISSIONS["Super Admin"]
             return send_json(200, {"ok": True, "users": users, "role_templates": role_templates, "roles": roles_rows, "modules": admin_rbac.ADMIN_MODULES})
+
+        def _send_employee_invitation_email(emp_row, itok):
+            base_url = (os.environ.get("APP_BASE_URL") or "https://arvisioneyecare.vercel.app").rstrip("/")
+            inv_url = f"{base_url}/admin?invite={urllib.parse.quote(itok)}"
+            emp_name = emp_row["full_name"] or emp_row["username"]
+            emp_email = emp_row["email"] or ""
+            emp_code = emp_row["employee_code"] or f"ARV-EMP-{int(emp_row['id']):04d}"
+            emp_dept = emp_row["department"] or "General"
+            emp_desig = emp_row["designation"] or "Staff Admin"
+            body_html = (
+                f"<p>Hello <strong>{emp_name}</strong>,</p>"
+                f"<p>Welcome to <strong>AR VISION Eye Care</strong>! Your employee admin account has been created successfully by the Main Administrator.</p>"
+                f"<table style='border-collapse:collapse;margin:12px 0;font-size:13.5px;'>"
+                f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Employee Name:</td><td><strong>{emp_name}</strong></td></tr>"
+                f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Login Email:</td><td><strong>{emp_email}</strong></td></tr>"
+                f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Employee ID:</td><td><strong>{emp_code}</strong></td></tr>"
+                f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Department:</td><td><strong>{emp_dept}</strong></td></tr>"
+                f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Designation:</td><td><strong>{emp_desig}</strong></td></tr>"
+                f"</table>"
+                f"<p>Your assigned admin portal access has been configured by the Super Admin. To activate your account and create your secure password, click below (valid 72 hours):</p>"
+                f"<p><a href='{inv_url}' style='display:inline-block;background:#131A26;color:#fff;padding:11px 20px;border-radius:6px;text-decoration:none;font-weight:bold;'>Activate Account &amp; Set Password</a></p>"
+                f"<p style='font-size:12px;color:#64748b;'>Or open this link: {inv_url}</p>"
+                f"<p><strong>Important:</strong> You will only be able to access the admin portal sections assigned to your account. Please keep your login credentials private.</p>"
+                f"<p>Regards,<br/><strong>AR VISION Eye Care Administration</strong></p>"
+            )
+            inv_ok = False
+            inv_err = ""
+            inv_msg_id = ""
+            try:
+                em_res = email_marketing.dispatch_single_email(
+                    conn,
+                    emp_name,
+                    emp_email,
+                    {
+                        "subject": "Welcome to AR VISION Eye Care – Your Employee Admin Account",
+                        "headline": "Welcome to AR VISION Eye Care – Employee Invitation",
+                        "body_html": body_html,
+                        "email_class": "transactional",
+                    },
+                )
+                inv_ok = bool(em_res and em_res.get("ok"))
+                inv_msg_id = str((em_res or {}).get("message_id") or (em_res or {}).get("id") or "")
+                if not inv_ok:
+                    inv_err = str((em_res or {}).get("error") or "Email provider rejected or failed delivery")
+            except Exception as exc:
+                inv_ok = False
+                inv_err = str(exc)
+            conn.execute(
+                "UPDATE admins SET invite_status=?, invite_sent_at=?, invite_message_id=?, invite_error=? WHERE id=?",
+                ("sent" if inv_ok else "failed", now_iso(), inv_msg_id, inv_err[:300], emp_row["id"]),
+            )
+            return inv_ok, inv_err, inv_url
 
         if clean_path == "api/admin/users" and method == "POST":
             if not admin_rbac.is_super_admin(admin_user):
@@ -3475,6 +3527,7 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             perms = admin_rbac.expand_legacy_permissions(raw_perms)
             two_fa = 1 if body.get("two_fa_enabled") else 0
             status = str(body.get("status") or "active")
+            joining_date = str(body.get("joining_date") or datetime.date.today().strftime("%Y-%m-%d")).strip()
             password = str(body.get("password") or "").strip()
 
             if uid:
@@ -3489,13 +3542,17 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                 if password:
                     pw_hash, salt = hash_password(password)
                     conn.execute("""
-                        UPDATE admins SET username=?, email=?, full_name=?, department=?, designation=?, phone=?, role=?, permissions_json=?, two_fa_enabled=?, status=?, password_hash=?, salt=? WHERE id=?
-                    """, (username, email, full_name, department, designation, phone, role, json.dumps(perms), two_fa, status, pw_hash, salt, uid))
+                        UPDATE admins SET username=?, email=?, full_name=?, department=?, designation=?, phone=?, joining_date=?, role=?, permissions_json=?, two_fa_enabled=?, status=?, password_hash=?, salt=? WHERE id=?
+                    """, (username, email, full_name, department, designation, phone, joining_date, role, json.dumps(perms), two_fa, status, pw_hash, salt, uid))
                 else:
                     conn.execute("""
-                        UPDATE admins SET username=?, email=?, full_name=?, department=?, designation=?, phone=?, role=?, permissions_json=?, two_fa_enabled=?, status=? WHERE id=?
-                    """, (username, email, full_name, department, designation, phone, role, json.dumps(perms), two_fa, status, uid))
+                        UPDATE admins SET username=?, email=?, full_name=?, department=?, designation=?, phone=?, joining_date=?, role=?, permissions_json=?, two_fa_enabled=?, status=? WHERE id=?
+                    """, (username, email, full_name, department, designation, phone, joining_date, role, json.dumps(perms), two_fa, status, uid))
+                if status in ("suspended", "inactive", "deactivated"):
+                    admin_rbac.revoke_admin_sessions(conn, uid)
                 log_audit(conn, admin_user["username"], "UPDATE_STAFF", "admin", uid, f"Updated staff '{username}' ({role})", client_ip)
+                conn.commit()
+                return send_json(200, {"ok": True})
             else:
                 if not username or not email:
                     return send_json(400, {"ok": False, "error": "Username and unique email address are required"})
@@ -3504,31 +3561,23 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                     return send_json(409, {"ok": False, "error": "An admin with that username or email already exists"})
                 pw_hash, salt = hash_password(password or os.urandom(16).hex())
                 cur = conn.execute("""
-                    INSERT INTO admins (username, email, full_name, department, designation, phone, password_hash, salt, role, permissions_json, totp_code, two_fa_enabled, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '246810', ?, ?, ?)
-                """, (username, email, full_name, department, designation, phone, pw_hash, salt, role, json.dumps(perms), two_fa, status, now_iso()))
+                    INSERT INTO admins (username, email, full_name, department, designation, phone, joining_date, password_hash, salt, role, permissions_json, totp_code, two_fa_enabled, status, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '246810', ?, ?, ?)
+                """, (username, email, full_name, department, designation, phone, joining_date, pw_hash, salt, role, json.dumps(perms), two_fa, status, now_iso()))
                 new_id = cur.lastrowid
+                emp_code = f"ARV-EMP-{int(new_id):04d}"
+                conn.execute("UPDATE admins SET employee_code=? WHERE id=?", (emp_code, new_id))
+                invite_sent = False
+                invite_err = ""
                 if not password:
                     itok, _ = admin_rbac.create_invite_token(conn, new_id)
-                    base_url = (os.environ.get("APP_BASE_URL") or "https://arvisioneyecare.vercel.app").rstrip("/")
-                    inv_url = f"{base_url}/admin?invite={urllib.parse.quote(itok)}"
-                    try:
-                        email_marketing.dispatch_single_email(
-                            conn,
-                            full_name,
-                            email,
-                            {
-                                "subject": "You're Invited to AR VISION Admin Portal",
-                                "headline": "Set Up Your Staff Admin Account",
-                                "body_html": f"<p>Hello {full_name},</p><p>You have been invited as <strong>{role}</strong> ({department}). Click below to set your own password (valid 72 hours):</p><p><a href='{inv_url}' style='background:#131A26;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold;'>Activate &amp; Set Password</a></p>",
-                                "email_class": "transactional",
-                            },
-                        )
-                    except Exception:
-                        pass
-                log_audit(conn, admin_user["username"], "CREATE_STAFF", "admin", new_id, f"Created staff '{username}' ({role})", client_ip)
-            conn.commit()
-            return send_json(200, {"ok": True})
+                    emp_row = conn.execute("SELECT * FROM admins WHERE id=?", (new_id,)).fetchone()
+                    invite_sent, invite_err, _ = _send_employee_invitation_email(emp_row, itok)
+                else:
+                    conn.execute("UPDATE admins SET invite_status='activated' WHERE id=?", (new_id,))
+                log_audit(conn, admin_user["username"], "CREATE_STAFF", "admin", new_id, f"Created employee {emp_code} '{username}' ({role})", client_ip)
+                conn.commit()
+                return send_json(200, {"ok": True, "employee_code": emp_code, "invite_sent": invite_sent, "invite_error": invite_err})
 
         if clean_path == "api/admin/users" and method == "DELETE":
             if not admin_rbac.is_super_admin(admin_user):
@@ -3571,8 +3620,11 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                 log_audit(conn, admin_user["username"], "REVOKE_SESSIONS", "admin", uid, f"Revoked all sessions for {trow['username']}", client_ip)
             elif action == "resend_invite":
                 itok, _ = admin_rbac.create_invite_token(conn, uid)
-                log_audit(conn, admin_user["username"], "RESEND_INVITE", "admin", uid, f"Generated new invite link for {trow['username']}", client_ip)
-                return send_json(200, {"ok": True, "invite_token": itok})
+                emp_row = conn.execute("SELECT * FROM admins WHERE id=?", (uid,)).fetchone()
+                inv_sent, inv_err, _ = _send_employee_invitation_email(emp_row, itok)
+                log_audit(conn, admin_user["username"], "RESEND_INVITE", "admin", uid, f"Resent invite link for {trow['username']} (sent={inv_sent})", client_ip)
+                conn.commit()
+                return send_json(200, {"ok": True, "invite_sent": inv_sent, "invite_error": inv_err})
             else:
                 return send_json(400, {"ok": False, "error": "Invalid staff status action"})
             conn.commit()
