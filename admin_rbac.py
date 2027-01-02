@@ -121,6 +121,7 @@ def ensure_rbac_schema(conn):
         ("invite_sent_at", "TEXT NOT NULL DEFAULT ''"),
         ("invite_message_id", "TEXT NOT NULL DEFAULT ''"),
         ("invite_error", "TEXT NOT NULL DEFAULT ''"),
+        ("assigned_sections_json", "TEXT NOT NULL DEFAULT '[]'"),
         ("reset_token", "TEXT NOT NULL DEFAULT ''"),
         ("reset_expires_at", "REAL NOT NULL DEFAULT 0"),
         ("is_primary_owner", "INTEGER NOT NULL DEFAULT 0"),
@@ -195,6 +196,12 @@ def check_permission(admin_user, required_perm):
     except Exception:
         perms = set()
     if required_perm in perms:
+        return True
+    try:
+        secs = set(json.loads(admin_user.get("assigned_sections_json") or "[]"))
+    except Exception:
+        secs = set()
+    if required_perm.startswith("section.") and required_perm.split(".", 1)[1] in secs:
         return True
     # Check module prefix match if granular permission granted
     if "." in required_perm:

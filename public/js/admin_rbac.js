@@ -60,12 +60,56 @@
     }
   }
 
-  function hasAnyPerm(admin, reqList) {
+  function discoverPortalSections() {
+    const out = [];
+    const seen = new Set();
+    document.querySelectorAll(".sidebar-nav .nav-btn[data-tab]").forEach((btn) => {
+      const id = btn.getAttribute("data-tab");
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      const lblEl = btn.querySelector(".nav-label");
+      const label = (lblEl ? lblEl.textContent : btn.textContent || id).replace(/\s+/g, " ").trim();
+      out.push({ id, label, perms: TAB_PERMS[id] || [`section.${id}`] });
+    });
+    return out;
+  }
+
+  function getUserSections(u) {
+    try {
+      const arr = JSON.parse(u.assigned_sections_json || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function getUserPerms(u) {
+    try {
+      const arr = u.permissions || JSON.parse(u.permissions_json || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function isUserAssignedToSection(u, sec) {
+    if (!u || u.role === "Super Admin") return false;
+    const secs = getUserSections(u);
+    const perms = new Set(getUserPerms(u));
+    if (secs.includes(sec.id) || perms.has(`section.${sec.id}`)) return true;
+    const reqList = sec.perms || [];
+    if (!reqList.length || reqList.includes("__super_admin__")) return false;
+    return reqList.some((p) => perms.has(p));
+  }
+
+  function hasAnyPerm(admin, reqList, tabId) {
     if (!admin) return false;
     if (admin.role === "Super Admin") return true;
+    const secs = Array.isArray(admin.assigned_sections) ? admin.assigned_sections : getUserSections(admin);
+    const perms = new Set(getUserPerms(admin));
+    if (tabId && (secs.includes(tabId) || perms.has(`section.${tabId}`))) return true;
     if (!reqList || !reqList.length) return true;
     if (reqList.includes("__super_admin__")) return false;
-    const perms = new Set(admin.permissions || []);
     return reqList.some((p) => perms.has(p));
   }
 
@@ -76,7 +120,7 @@
     let activeAllowed = true;
     document.querySelectorAll(".sidebar-nav .nav-btn[data-tab]").forEach((btn) => {
       const tabId = btn.getAttribute("data-tab");
-      const allowed = hasAnyPerm(admin, TAB_PERMS[tabId]);
+      const allowed = hasAnyPerm(admin, TAB_PERMS[tabId], tabId);
       btn.style.display = allowed ? "" : "none";
       if (allowed && !firstAllowed) firstAllowed = tabId;
       if (btn.classList.contains("active") && !allowed) activeAllowed = false;
@@ -304,6 +348,64 @@
         </div>
       </div>
 
+      <div class="card" style="padding:22px;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0 0 4px;font-size:18px;">Dynamic Admin Portal Section-Wise Sub-Admin Assignments</h3>
+            <p style="margin:0;color:#64748b;font-size:12.5px;">Automatically discovered from your live Admin Portal sidebar (${discoverPortalSections().length} sections). Assign or remove employees per section.</p>
+          </div>
+        </div>
+        <div style="overflow-x:auto;max-height:420px;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th>Admin Portal Section</th>
+                <th>Status</th>
+                <th>Assigned Employees / Sub-Admins</th>
+                <th>Assign Sub-Admin</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(() => {
+                const staffOnly = _rbacData.users.filter((x) => !x.is_primary_owner && x.role !== "Super Admin");
+                return discoverPortalSections().map((sec) => {
+                  const assigned = staffOnly.filter((u) => isUserAssignedToSection(u, sec));
+                  const unassignedStaff = staffOnly.filter((u) => !assigned.some((a) => a.id === u.id));
+                  return `
+                    <tr>
+                      <td><strong>${esc(sec.label)}</strong><div style="font-size:11px;color:#64748b;"><code>${esc(sec.id)}</code></div></td>
+                      <td>${assigned.length
+                        ? `<span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#DCFCE7;color:#166534;">Assigned (${assigned.length})</span>`
+                        : `<span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#FEF3C7;color:#92400E;">Unassigned</span>`}</td>
+                      <td>
+                        ${assigned.length
+                          ? assigned.map((a) => `
+                            <div style="display:inline-flex;align-items:center;gap:6px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:4px 8px;margin:2px;font-size:12px;">
+                              <span><strong>${esc(a.full_name || a.username)}</strong> (${esc(a.email || a.username)}) • ${esc(a.role)} [${esc(a.status || "active")}]</span>
+                              <button type="button" data-unassign-sec="${esc(sec.id)}" data-unassign-emp="${a.id}" data-sec-label="${esc(sec.label)}" style="border:0;background:none;color:#dc2626;cursor:pointer;font-weight:700;" title="Remove from section">✕</button>
+                            </div>`).join("")
+                          : '<span style="color:#64748b;font-size:12px;">No Sub-Admin Assigned</span>'}
+                      </td>
+                      <td>
+                        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                          ${unassignedStaff.length ? `
+                            <select class="form-control" data-sec-sel="${esc(sec.id)}" style="padding:4px 8px;font-size:12px;max-width:170px;">
+                              <option value="">Select Employee...</option>
+                              ${unassignedStaff.map((s) => `<option value="${s.id}">${esc(s.full_name || s.username)}</option>`).join("")}
+                            </select>
+                            <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11.5px;" data-assign-sec="${esc(sec.id)}" data-sec-label="${esc(sec.label)}">Assign</button>
+                          ` : ""}
+                          <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11.5px;" data-new-for-sec="${esc(sec.id)}">+ New</button>
+                        </div>
+                      </td>
+                    </tr>`;
+                }).join("");
+              })()}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card" style="padding:22px;">
         <h3 style="margin:0 0 12px;font-size:17px;">Admin Security &amp; Activity Audit Logs</h3>
         <div style="overflow-x:auto;max-height:320px;">
@@ -333,6 +435,37 @@
 
     panel.querySelector("#rbac-add-staff-btn").onclick = () => openStaffModal(null);
     panel.querySelector("#rbac-open-roles-btn").onclick = openRolesModal;
+    panel.querySelectorAll("[data-new-for-sec]").forEach((b) => {
+      b.onclick = () => openStaffModal(null, b.getAttribute("data-new-for-sec"));
+    });
+    panel.querySelectorAll("[data-assign-sec]").forEach((b) => {
+      b.onclick = async () => {
+        const secId = b.getAttribute("data-assign-sec");
+        const secLabel = b.getAttribute("data-sec-label") || secId;
+        const sel = panel.querySelector(`[data-sec-sel="${secId}"]`);
+        const empId = Number(sel && sel.value);
+        if (!empId) return alert("Please select an employee first.");
+        await fetch("/api/admin/rbac/assign-section", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ section_id: secId, section_label: secLabel, employee_id: empId, action: "assign", section_perms: TAB_PERMS[secId] || [] }),
+        });
+        loadRbacCenter();
+      };
+    });
+    panel.querySelectorAll("[data-unassign-sec]").forEach((b) => {
+      b.onclick = async () => {
+        const secId = b.getAttribute("data-unassign-sec");
+        const empId = Number(b.getAttribute("data-unassign-emp"));
+        const secLabel = b.getAttribute("data-sec-label") || secId;
+        await fetch("/api/admin/rbac/assign-section", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ section_id: secId, section_label: secLabel, employee_id: empId, action: "remove", section_perms: TAB_PERMS[secId] || [] }),
+        });
+        loadRbacCenter();
+      };
+    });
     panel.querySelectorAll("[data-emp-flt]").forEach((b) => {
       b.onclick = () => { _empStatusFilter = b.getAttribute("data-emp-flt"); renderRbacCenter(panel); };
     });
@@ -417,12 +550,15 @@
     `;
   }
 
-  function openStaffModal(staff) {
+  function openStaffModal(staff, preselectSectionId) {
     const isEdit = !!staff;
     let initPerms = [];
+    let initSecs = [];
     try {
       initPerms = staff ? JSON.parse(staff.permissions_json || "[]") : JSON.parse((_rbacData.roles[0] || {}).permissions_json || "[]");
+      initSecs = staff ? getUserSections(staff) : (preselectSectionId ? [preselectSectionId] : []);
     } catch {}
+    const secSet = new Set(initSecs);
     const wrap = document.createElement("div");
     wrap.style.cssText = "position:fixed;inset:0;z-index:26000;background:rgba(15,23,42,0.65);display:flex;align-items:center;justify-content:center;padding:16px;";
     wrap.innerHTML = `
@@ -453,7 +589,18 @@
           <input id="rbac-st-pass" type="password" class="form-control" placeholder="${isEdit ? "New Password (leave blank to keep)" : "Leave blank to email secure invite link"}" />
         </div>
         <div style="margin-bottom:12px;">
-          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Section &amp; Action Permission Matrix</div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Actual Admin Portal Sections (Discovered Automatically)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;padding:10px;border:1px solid #e2e8f0;border-radius:10px;max-height:170px;overflow-y:auto;">
+            ${discoverPortalSections().map((sec) => `
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                <input type="checkbox" class="rbac-sec-chk" value="${esc(sec.id)}" ${secSet.has(sec.id) ? "checked" : ""} />
+                <span>${esc(sec.label)}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Module &amp; Action Permission Matrix</div>
           ${buildMatrixHtml(initPerms)}
         </div>
         <div id="rbac-st-msg" style="font-size:12.5px;margin-bottom:10px;"></div>
@@ -479,6 +626,12 @@
     };
     wrap.querySelector("#rbac-st-save").onclick = async () => {
       const perms = Array.from(wrap.querySelectorAll(".rbac-perm-chk:checked")).map((c) => c.value);
+      const assigned_sections = Array.from(wrap.querySelectorAll(".rbac-sec-chk:checked")).map((c) => c.value);
+      assigned_sections.forEach((secId) => {
+        (TAB_PERMS[secId] || []).forEach((p) => {
+          if (p !== "__super_admin__" && !perms.includes(p)) perms.push(p);
+        });
+      });
       const res = await fetch("/api/admin/users", {
         method: "POST",
         headers: authHeaders(),
@@ -494,6 +647,7 @@
           role: wrap.querySelector("#rbac-st-role").value,
           password: wrap.querySelector("#rbac-st-pass").value,
           permissions: perms,
+          assigned_sections: assigned_sections,
         }),
       });
       const d = await res.json();

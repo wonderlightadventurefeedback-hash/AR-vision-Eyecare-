@@ -3449,11 +3449,53 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
         if clean_path == "api/admin/users" and method == "GET":
             if not (admin_rbac.is_super_admin(admin_user) or has_permission(admin_user, "users.manage")):
                 return send_json(403, {"ok": False, "error": "Forbidden: Super Admin access required"})
-            users = [dict(r) for r in conn.execute("SELECT id, employee_code, joining_date, username, email, full_name, department, designation, phone, avatar_url, role, permissions_json, two_fa_enabled, status, invite_status, invite_sent_at, invite_message_id, invite_error, invite_expires_at, is_primary_owner, last_login, created_at FROM admins ORDER BY id ASC").fetchall()]
+            users = [dict(r) for r in conn.execute("SELECT id, employee_code, joining_date, username, email, full_name, department, designation, phone, avatar_url, role, permissions_json, assigned_sections_json, two_fa_enabled, status, invite_status, invite_sent_at, invite_message_id, invite_error, invite_expires_at, is_primary_owner, last_login, created_at FROM admins ORDER BY id ASC").fetchall()]
             roles_rows = [dict(r) for r in conn.execute("SELECT id, name, description, permissions_json, is_system FROM admin_roles ORDER BY id ASC").fetchall()]
             role_templates = {r["name"]: json.loads(r["permissions_json"] or "[]") for r in roles_rows}
             role_templates["Super Admin"] = ROLE_PERMISSIONS["Super Admin"]
             return send_json(200, {"ok": True, "users": users, "role_templates": role_templates, "roles": roles_rows, "modules": admin_rbac.ADMIN_MODULES})
+
+        if clean_path == "api/admin/rbac/assign-section" and method == "POST":
+            if not admin_rbac.is_super_admin(admin_user):
+                return send_json(403, {"ok": False, "error": "Forbidden: Super Admin access required"})
+            sec_id = str(body.get("section_id") or "").strip()
+            sec_label = str(body.get("section_label") or sec_id).strip()
+            emp_id = int(body.get("employee_id") or 0)
+            act = str(body.get("action") or "assign").strip().lower()
+            sec_perms = [str(p).strip() for p in (body.get("section_perms") or []) if p and p != "__super_admin__"]
+            if not sec_id or not emp_id:
+                return send_json(400, {"ok": False, "error": "section_id and employee_id are required"})
+            trow = conn.execute("SELECT * FROM admins WHERE id=?", (emp_id,)).fetchone()
+            if not trow:
+                return send_json(404, {"ok": False, "error": "Employee not found"})
+            if trow["is_primary_owner"]:
+                return send_json(400, {"ok": False, "error": "Primary Super Admin already owns all sections"})
+            try:
+                secs = set(json.loads(trow["assigned_sections_json"] or "[]"))
+            except Exception:
+                secs = set()
+            try:
+                perms = set(json.loads(trow["permissions_json"] or "[]"))
+            except Exception:
+                perms = set()
+            if act == "remove":
+                secs.discard(sec_id)
+                perms.discard(f"section.{sec_id}")
+                for sp in sec_perms:
+                    perms.discard(sp)
+                log_audit(conn, admin_user["username"], "REMOVE_SECTION_ASSIGNMENT", "admin", emp_id, f"Removed {trow['username']} from section '{sec_label}' ({sec_id})", client_ip)
+            else:
+                secs.add(sec_id)
+                perms.add(f"section.{sec_id}")
+                for sp in sec_perms:
+                    perms.add(sp)
+                log_audit(conn, admin_user["username"], "ASSIGN_SECTION", "admin", emp_id, f"Assigned {trow['username']} to section '{sec_label}' ({sec_id})", client_ip)
+            conn.execute(
+                "UPDATE admins SET assigned_sections_json=?, permissions_json=? WHERE id=?",
+                (json.dumps(sorted(secs)), json.dumps(admin_rbac.expand_legacy_permissions(list(perms))), emp_id),
+            )
+            conn.commit()
+            return send_json(200, {"ok": True, "assigned_sections": sorted(secs)})
 
         def _send_employee_invitation_email(emp_row, itok):
             base_url = (os.environ.get("APP_BASE_URL") or "https://arvisioneyecare.vercel.app").rstrip("/")
@@ -3463,6 +3505,11 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             emp_code = emp_row["employee_code"] or f"ARV-EMP-{int(emp_row['id']):04d}"
             emp_dept = emp_row["department"] or "General"
             emp_desig = emp_row["designation"] or "Staff Admin"
+            try:
+                sec_list = json.loads(emp_row["assigned_sections_json"] or "[]") if "assigned_sections_json" in emp_row.keys() else []
+            except Exception:
+                sec_list = []
+            sec_labels = ", ".join(str(s).replace("tab-", "").replace("-", " ").title() for s in sec_list) or "Configured by Super Admin"
             body_html = (
                 f"<p>Hello <strong>{emp_name}</strong>,</p>"
                 f"<p>Welcome to <strong>AR VISION Eye Care</strong>! Your employee admin account has been created successfully by the Main Administrator.</p>"
@@ -3470,8 +3517,10 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                 f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Employee Name:</td><td><strong>{emp_name}</strong></td></tr>"
                 f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Login Email:</td><td><strong>{emp_email}</strong></td></tr>"
                 f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Employee ID:</td><td><strong>{emp_code}</strong></td></tr>"
+                f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Role:</td><td><strong>{emp_row['role']}</strong></td></tr>"
                 f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Department:</td><td><strong>{emp_dept}</strong></td></tr>"
                 f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Designation:</td><td><strong>{emp_desig}</strong></td></tr>"
+                f"<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Assigned Sections:</td><td><strong>{sec_labels}</strong></td></tr>"
                 f"</table>"
                 f"<p>Your assigned admin portal access has been configured by the Super Admin. To activate your account and create your secure password, click below (valid 72 hours):</p>"
                 f"<p><a href='{inv_url}' style='display:inline-block;background:#131A26;color:#fff;padding:11px 20px;border-radius:6px;text-decoration:none;font-weight:bold;'>Activate Account &amp; Set Password</a></p>"
@@ -3524,6 +3573,10 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
             if raw_perms is None:
                 rrow = conn.execute("SELECT permissions_json FROM admin_roles WHERE name=?", (role,)).fetchone()
                 raw_perms = json.loads(rrow["permissions_json"]) if rrow else ROLE_PERMISSIONS.get(role, ROLE_PERMISSIONS["CMS Editor"])
+            assigned_sections = [str(s).strip() for s in (body.get("assigned_sections") or []) if s]
+            for s in assigned_sections:
+                if f"section.{s}" not in raw_perms:
+                    raw_perms.append(f"section.{s}")
             perms = admin_rbac.expand_legacy_permissions(raw_perms)
             two_fa = 1 if body.get("two_fa_enabled") else 0
             status = str(body.get("status") or "active")
@@ -3542,12 +3595,12 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                 if password:
                     pw_hash, salt = hash_password(password)
                     conn.execute("""
-                        UPDATE admins SET username=?, email=?, full_name=?, department=?, designation=?, phone=?, joining_date=?, role=?, permissions_json=?, two_fa_enabled=?, status=?, password_hash=?, salt=? WHERE id=?
-                    """, (username, email, full_name, department, designation, phone, joining_date, role, json.dumps(perms), two_fa, status, pw_hash, salt, uid))
+                        UPDATE admins SET username=?, email=?, full_name=?, department=?, designation=?, phone=?, joining_date=?, role=?, permissions_json=?, assigned_sections_json=?, two_fa_enabled=?, status=?, password_hash=?, salt=? WHERE id=?
+                    """, (username, email, full_name, department, designation, phone, joining_date, role, json.dumps(perms), json.dumps(assigned_sections), two_fa, status, pw_hash, salt, uid))
                 else:
                     conn.execute("""
-                        UPDATE admins SET username=?, email=?, full_name=?, department=?, designation=?, phone=?, joining_date=?, role=?, permissions_json=?, two_fa_enabled=?, status=? WHERE id=?
-                    """, (username, email, full_name, department, designation, phone, joining_date, role, json.dumps(perms), two_fa, status, uid))
+                        UPDATE admins SET username=?, email=?, full_name=?, department=?, designation=?, phone=?, joining_date=?, role=?, permissions_json=?, assigned_sections_json=?, two_fa_enabled=?, status=? WHERE id=?
+                    """, (username, email, full_name, department, designation, phone, joining_date, role, json.dumps(perms), json.dumps(assigned_sections), two_fa, status, uid))
                 if status in ("suspended", "inactive", "deactivated"):
                     admin_rbac.revoke_admin_sessions(conn, uid)
                 log_audit(conn, admin_user["username"], "UPDATE_STAFF", "admin", uid, f"Updated staff '{username}' ({role})", client_ip)
@@ -3561,9 +3614,9 @@ def handle_api_request(handler, method, clean_path, query_string, body_bytes):
                     return send_json(409, {"ok": False, "error": "An admin with that username or email already exists"})
                 pw_hash, salt = hash_password(password or os.urandom(16).hex())
                 cur = conn.execute("""
-                    INSERT INTO admins (username, email, full_name, department, designation, phone, joining_date, password_hash, salt, role, permissions_json, totp_code, two_fa_enabled, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '246810', ?, ?, ?)
-                """, (username, email, full_name, department, designation, phone, joining_date, pw_hash, salt, role, json.dumps(perms), two_fa, status, now_iso()))
+                    INSERT INTO admins (username, email, full_name, department, designation, phone, joining_date, password_hash, salt, role, permissions_json, assigned_sections_json, totp_code, two_fa_enabled, status, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '246810', ?, ?, ?)
+                """, (username, email, full_name, department, designation, phone, joining_date, pw_hash, salt, role, json.dumps(perms), json.dumps(assigned_sections), two_fa, status, now_iso()))
                 new_id = cur.lastrowid
                 emp_code = f"ARV-EMP-{int(new_id):04d}"
                 conn.execute("UPDATE admins SET employee_code=? WHERE id=?", (emp_code, new_id))
