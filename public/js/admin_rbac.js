@@ -7,7 +7,8 @@
     "tab-orders": ["orders.view", "shipping.manage", "finance.view"],
     "tab-appointments": ["customers.view", "support.manage", "catalog.manage"],
     "tab-customer-intel": ["customers.view", "crm.view"],
-    "tab-users": ["__super_admin__"],
+    "tab-users": ["customers.view", "customers.manage", "users.manage"],
+    "tab-employees": ["__super_admin__"],
     "tab-finance": ["finance.view", "payments.view"],
     "tab-shipping": ["shipping.view", "shipping.manage"],
     "tab-support": ["crm.view", "support.manage"],
@@ -174,7 +175,7 @@
   let _rbacData = { users: [], roles: [], modules: [], logs: [] };
 
   async function loadRbacCenter() {
-    const panel = document.getElementById("tab-users");
+    const panel = document.getElementById("rbac-center-panel") || document.getElementById("tab-employees") || document.getElementById("tab-users");
     if (!panel) return;
     const admin = getCurrentAdmin();
     if (!admin || admin.role !== "Super Admin") {
@@ -549,6 +550,10 @@
     enhanceLoginScreen();
     enforceSidebarVisibility();
     setInterval(enforceSidebarVisibility, 1200);
+    const empNav = document.querySelector('.sidebar-nav .nav-btn[data-tab="tab-employees"]');
+    if (empNav) {
+      empNav.addEventListener("click", () => setTimeout(loadRbacCenter, 50));
+    }
     const usersNav = document.querySelector('.sidebar-nav .nav-btn[data-tab="tab-users"]');
     if (usersNav) {
       usersNav.addEventListener("click", () => setTimeout(loadRbacCenter, 80));
